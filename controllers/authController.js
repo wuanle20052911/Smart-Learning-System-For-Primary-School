@@ -1,6 +1,7 @@
 const userModel = require('../models/userModel');
 const { clearAuthCache } = require('../middleware/requireAuth');
 const { normalizeVietnameseMobilePhone } = require('../services/phoneNumber');
+const { recordAdminActionOrRespond } = require('../services/adminAudit');
 
 function isMissingParentPhoneMigration(error) {
   return ['42703', 'PGRST204'].includes(error.code) && /phone_number/i.test(error.message || '');
@@ -122,6 +123,12 @@ async function createTeacher(req, res) {
 
   try {
     const teacher = await userModel.createTeacher(email.trim().toLowerCase(), password, fullName.trim());
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: 'teacher.created',
+      target_type: 'teacher',
+      target_id: teacher.id,
+      details: { full_name: teacher.full_name || fullName.trim(), email: teacher.email || email.trim().toLowerCase() }
+    })) return;
     return res.status(201).json({ teacher, message: 'Đã tạo tài khoản giáo viên.' });
   } catch (error) {
     if (error.code === 'email_exists') {
@@ -154,6 +161,12 @@ async function setManagedUserDisabled(req, res) {
   try {
     const user = await userModel.setManagedUserDisabled(req.params.id, req.body.disabled);
     clearAuthCache(req.params.id);
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: req.body.disabled ? 'account.disabled' : 'account.enabled',
+      target_type: 'user',
+      target_id: user.id,
+      details: { role: user.role, disabled: user.disabled, email: user.email || '' }
+    })) return;
     return res.json({ user });
   } catch (error) {
     console.error('Could not update managed user account status:', error);

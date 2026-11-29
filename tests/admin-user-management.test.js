@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const userModel = require('../models/userModel');
+const adminAuditLogModel = require('../models/adminAuditLogModel');
 const { listManagedUsers, setManagedUserDisabled } = require('../controllers/authController');
 
 function createResponse() {
@@ -39,24 +40,33 @@ test('managed user list is restricted to admins and returns account data', async
 
 test('account status updates require an admin and a boolean status', async (t) => {
   const originalUpdate = userModel.setManagedUserDisabled;
-  t.after(() => { userModel.setManagedUserDisabled = originalUpdate; });
+  const originalAuditCreate = adminAuditLogModel.create;
+  t.after(() => {
+    userModel.setManagedUserDisabled = originalUpdate;
+    adminAuditLogModel.create = originalAuditCreate;
+  });
   const calls = [];
+  const auditEntries = [];
+  adminAuditLogModel.create = async (entry) => { auditEntries.push(entry); };
   userModel.setManagedUserDisabled = async (id, disabled) => {
     calls.push({ id, disabled });
     return { id, role: 'teacher', disabled };
   };
 
   const denied = createResponse();
-  await setManagedUserDisabled({ profile: { role: 'teacher' }, params: { id: 'teacher-1' }, body: { disabled: true } }, denied);
+  await setManagedUserDisabled({ profile: { role: 'teacher' }, user: { id: 'teacher-1' }, params: { id: 'teacher-1' }, body: { disabled: true } }, denied);
   assert.equal(denied.statusCode, 403);
 
   const invalid = createResponse();
-  await setManagedUserDisabled({ profile: { role: 'admin' }, params: { id: 'teacher-1' }, body: { disabled: 'true' } }, invalid);
+  await setManagedUserDisabled({ profile: { role: 'admin' }, user: { id: 'admin-1' }, params: { id: 'teacher-1' }, body: { disabled: 'true' } }, invalid);
   assert.equal(invalid.statusCode, 400);
   assert.equal(calls.length, 0);
 
   const allowed = createResponse();
-  await setManagedUserDisabled({ profile: { role: 'admin' }, params: { id: 'teacher-1' }, body: { disabled: true } }, allowed);
+  await setManagedUserDisabled({ profile: { role: 'admin' }, user: { id: 'admin-1' }, params: { id: 'teacher-1' }, body: { disabled: true } }, allowed);
   assert.deepEqual(calls, [{ id: 'teacher-1', disabled: true }]);
   assert.deepEqual(allowed.body.user, { id: 'teacher-1', role: 'teacher', disabled: true });
+  assert.equal(auditEntries.length, 1);
+  assert.equal(auditEntries[0].action, 'account.disabled');
+  assert.equal(auditEntries[0].target_id, 'teacher-1');
 });

@@ -1,5 +1,7 @@
 const parentModel = require('../models/parentModel');
 const { normalizeVietnameseMobilePhone } = require('../services/phoneNumber');
+const { recordAdminActionOrRespond } = require('../services/adminAudit');
+const adminOnly = require('../middleware/adminOnly');
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -13,13 +15,6 @@ function parentOnly(req, res, next) {
 function studentOnly(req, res, next) {
   if (req.profile?.role !== 'student') {
     return res.status(403).json({ error: 'Chức năng này chỉ dành cho học sinh.' });
-  }
-  return next();
-}
-
-function adminOnly(req, res, next) {
-  if (req.profile?.role !== 'admin') {
-    return res.status(403).json({ error: 'Chỉ quản trị viên mới có thể quản lý liên kết phụ huynh–học sinh.' });
   }
   return next();
 }
@@ -52,9 +47,14 @@ async function createLink(req, res) {
     return res.status(400).json({ error: 'Tài khoản phụ huynh hoặc học sinh không hợp lệ.' });
   }
   try {
-    return res.status(201).json({
-      link: await parentModel.createLink(req.user.id, parentId, studentId)
-    });
+    const link = await parentModel.createLink(req.user.id, parentId, studentId);
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: 'parent_student_link.created',
+      target_type: 'parent_student_link',
+      target_id: `${parentId}:${studentId}`,
+      details: { parent_id: parentId, student_id: studentId }
+    })) return;
+    return res.status(201).json({ link });
   } catch (error) {
     if (error.code === 'LINK_EXISTS') return res.status(409).json({ error: error.message });
     if (error.code === 'INVALID_LINK') return res.status(400).json({ error: error.message });
@@ -69,7 +69,14 @@ async function removeLink(req, res) {
     return res.status(400).json({ error: 'Tài khoản phụ huynh hoặc học sinh không hợp lệ.' });
   }
   try {
-    return res.json({ link: await parentModel.removeLink(parentId, studentId) });
+    const link = await parentModel.removeLink(parentId, studentId);
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: 'parent_student_link.removed',
+      target_type: 'parent_student_link',
+      target_id: `${parentId}:${studentId}`,
+      details: { parent_id: parentId, student_id: studentId }
+    })) return;
+    return res.json({ link });
   } catch (error) {
     if (error.code === 'LINK_NOT_FOUND') return res.status(404).json({ error: error.message });
     console.error('Could not remove parent student link:', error);

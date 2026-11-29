@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const userModel = require('../models/userModel');
 const parentModel = require('../models/parentModel');
+const adminAuditLogModel = require('../models/adminAuditLogModel');
 const {
   dashboard, parentOnly, studentOnly, createLink, createRequest, respondToRequest
 } = require('../controllers/parentController');
@@ -47,8 +48,13 @@ test('parent dashboard authorization denies other roles and scopes data to the s
 
 test('parent-student links require admin authorization and valid account identifiers', async (t) => {
   const originalCreateLink = parentModel.createLink;
-  t.after(() => { parentModel.createLink = originalCreateLink; });
+  const originalAuditCreate = adminAuditLogModel.create;
+  t.after(() => {
+    parentModel.createLink = originalCreateLink;
+    adminAuditLogModel.create = originalAuditCreate;
+  });
   const calls = [];
+  adminAuditLogModel.create = async () => {};
   parentModel.createLink = async (...args) => {
     calls.push(args);
     return { parent_id: args[1], student_id: args[2] };
@@ -57,7 +63,12 @@ test('parent-student links require admin authorization and valid account identif
   const denied = createResponse();
   let nextCalled = false;
   const { adminOnly } = require('../controllers/parentController');
-  adminOnly({ profile: { role: 'teacher' } }, denied, () => { nextCalled = true; });
+  await adminOnly({
+    profile: { role: 'teacher' },
+    user: { id: 'teacher-1', email: 'teacher@example.com' },
+    method: 'POST',
+    originalUrl: '/api/parents/links'
+  }, denied, () => { nextCalled = true; });
   assert.equal(denied.statusCode, 403);
   assert.equal(nextCalled, false);
 
@@ -69,6 +80,7 @@ test('parent-student links require admin authorization and valid account identif
   const created = createResponse();
   await createLink({
     user: { id: 'admin-1' },
+    profile: { role: 'admin', email: 'admin@example.com' },
     body: {
       parent_id: '123e4567-e89b-42d3-a456-426614174000',
       student_id: '123e4567-e89b-42d3-a456-426614174001'

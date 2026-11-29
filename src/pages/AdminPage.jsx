@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { authHeaders, readSession } from '../services/api.js';
 import AdminAccountManagement from '../features/teacher/AdminAccountManagement.jsx';
+import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
 
 export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
   const [data, setData] = useState({ classes: [], teachers: [] });
@@ -363,6 +364,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▦ <span>Tổng quan</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}>♙ <span>Tài khoản</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▱ <span>Lớp học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▤ <span>Môn học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}>☷ <span>Nhật ký</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}>✧ <span>Quan sát AI</span></button>
       <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-settings')}>⚙ <span>Cài đặt</span></button>
       <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
@@ -416,6 +419,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-overview')}>▦ <span>Tổng quan</span></button>
       <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-accounts')}>♙ <span>Tài khoản</span></button>
       <button className="sidebar-item" type="button" onClick={() => scrollTo('quick-management')}>▱ <span>Lớp học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-subjects')}>▤ <span>Môn học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}>☷ <span>Nhật ký</span></button>
       <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-ai-usage')}>✧ <span>Quan sát AI</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin/settings')}>⚙ <span>Cài đặt</span></button>
       <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
@@ -586,6 +591,9 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           </form>
         </div>}
       </section>
+      <div className="admin-governance-grid">
+        <AdminSubjectManagement api={api} onError={(title, text) => addNotification(title, text)} />
+      </div>
       {toast && <div className="success-modal-backdrop" role="status" onClick={() => setToast('')}><div className="success-modal" role="alert" onClick={(event) => event.stopPropagation()}><div className="success-check">✓</div><h2>Thành công</h2><p>{toast}</p><button type="button" onClick={() => setToast('')}>Đã hiểu</button></div></div>}
     </section>
   </main>;
