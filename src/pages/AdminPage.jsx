@@ -2,9 +2,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { authHeaders, readSession } from '../services/api.js';
 import AdminAccountManagement from '../features/teacher/AdminAccountManagement.jsx';
 import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
+import SystemIcon from '../components/SystemIcon.jsx';
 
 export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
-  const [data, setData] = useState({ classes: [], teachers: [] });
+  const [data, setData] = useState({ classes: [], teachers: [], students: [] });
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [auditStatus, setAuditStatus] = useState('');
   const [managementLoading, setManagementLoading] = useState(true);
   const [managementError, setManagementError] = useState('');
   const [message, setMessage] = useState('');
@@ -93,8 +96,15 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     setManagementLoading(true);
     setManagementError('');
     try {
-      const result = await api('/api/catalog/management/options');
-      setData({ classes: result.classes || [], teachers: result.teachers || [] });
+      const [result, userResult] = await Promise.all([
+        api('/api/catalog/management/options'),
+        api('/api/auth/users')
+      ]);
+      setData({
+        classes: result.classes || [],
+        teachers: result.teachers || [],
+        students: (userResult.users || []).filter((user) => user.role === 'student')
+      });
     } catch (error) {
       setManagementError(error.message);
       addNotification('Không thể tải dữ liệu quản lý', error.message);
@@ -106,6 +116,23 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
   useEffect(() => {
     if (!settingsView) load();
   }, [settingsView]);
+
+  useEffect(() => {
+    if (settingsView) return undefined;
+    let active = true;
+    setAuditStatus('Đang tải...');
+    api('/api/admin/audit-logs?limit=200')
+      .then((result) => {
+        if (active) {
+          setAuditLogs(result.logs || []);
+          setAuditStatus('');
+        }
+      })
+      .catch((error) => {
+        if (active) setAuditStatus(error.message || 'Không thể tải nhật ký hoạt động.');
+      });
+    return () => { active = false; };
+  }, [api, settingsView]);
 
   useEffect(() => {
     let active = true;
@@ -362,12 +389,12 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       <Brand href="/admin" go={go} />
       <div className="sidebar-school">CỔNG QUẢN LÝ NHÀ TRƯỜNG</div>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▦ <span>Tổng quan</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>♙ <span>Tài khoản</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▱ <span>Lớp học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▤ <span>Môn học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}>☷ <span>Nhật ký</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>✧ <span>Quan sát AI</span></button>
-      <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-settings')}>⚙ <span>Cài đặt</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="user" /><span>Tài khoản</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="graduation-cap" /><span>Lớp học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="book" /><span>Môn học</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}><SystemIcon name="clipboard" /><span>Nhật ký</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="chat-blue" /><span>Quan sát AI</span></button>
+      <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-settings')}><SystemIcon name="settings" /><span>Cài đặt</span></button>
       <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
     </aside>
     <section className="admin-main admin-settings-page">
@@ -377,7 +404,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           <button type="button" onClick={() => go('/admin')}>← Quay lại tổng quan</button>
           <div className="admin-notification">
             <button className="admin-notification-button" type="button" aria-label="Thông báo quản trị" aria-expanded={notificationOpen} onClick={() => setNotificationOpen((open) => !open)}>
-              🔔
+              <SystemIcon name="bell" />
               {notifications.length > 0 && <span>{notifications.length > 99 ? '99+' : notifications.length}</span>}
             </button>
             {notificationOpen && <div className="admin-notification-panel" role="dialog" aria-label="Thông báo lỗi">
@@ -412,65 +439,75 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     </section>
   </main>;
 
-  return <main className="admin-dashboard">
-    <aside className="admin-sidebar">
-      <Brand href="/admin" go={go} />
-      <div className="sidebar-school">CỔNG QUẢN LÝ NHÀ TRƯỜNG</div>
-      <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-overview')}>▦ <span>Tổng quan</span></button>
-      <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-accounts')}>♙ <span>Tài khoản</span></button>
-      <button className="sidebar-item" type="button" onClick={() => scrollTo('quick-management')}>▱ <span>Lớp học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-subjects')}>▤ <span>Môn học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}>☷ <span>Nhật ký</span></button>
-      <button className="sidebar-item" type="button" onClick={() => scrollTo('admin-ai-usage')}>✧ <span>Quan sát AI</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin/settings')}>⚙ <span>Cài đặt</span></button>
-      <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
+  return <main className="ov">
+    <aside className="ov-side">
+      <div className="ov-brand"><img src="/img/logo.png" alt="" /><div><b>MathJoy</b><small>Quản trị hệ thống</small></div></div>
+      <nav>
+        <button className="active" type="button" onClick={() => scrollTo('admin-overview')}><span aria-hidden="true">⌂</span>Tổng quan</button>
+        <button type="button" onClick={() => scrollTo('admin-accounts')}><SystemIcon name="user" />Tài khoản</button>
+        <button type="button" onClick={() => scrollTo('quick-management')}><SystemIcon name="graduation-cap" />Lớp học</button>
+        <button type="button" onClick={() => scrollTo('admin-subjects')}><SystemIcon name="book" />Môn học</button>
+        <button type="button" onClick={() => go('/admin/audit-logs')}><SystemIcon name="clipboard" />Nhật ký</button>
+        <button type="button" onClick={() => scrollTo('admin-ai-usage')}><SystemIcon name="chat-blue" />Quan sát AI</button>
+        <button type="button" onClick={() => go('/admin/settings')}><SystemIcon name="settings" />Cài đặt</button>
+      </nav>
+      <div className="ov-art"><img className="ov-school" src="/img/anh truong hoc 2.png" alt="" /><img className="ov-kids" src="/img/students.png" alt="" /></div>
+      <div className="ov-user">
+        <span className="ov-initial">{session.profile?.full_name?.trim()?.[0]?.toUpperCase() || 'A'}</span>
+        <div><b>{session.profile?.full_name || 'Admin'}</b><small>Quản trị viên</small></div>
+        <button type="button" onClick={logout} aria-label="Đăng xuất">↪</button>
+      </div>
     </aside>
-    <section className="admin-main">
-      <header className="dashboard-header">
-        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Tổng quan</h1><p>Quản lý tài khoản, lớp học và theo dõi hoạt động AI.</p></div>
-        <div className="dashboard-actions">
-          <label className="admin-search"><span>⌕</span><input type="search" placeholder="Tìm tài khoản, lớp học..." aria-label="Tìm kiếm" /></label>
-          <div className="admin-notification">
-            <button
-              className="admin-notification-button"
-              type="button"
-              aria-label="Thông báo quản trị"
-              aria-expanded={notificationOpen}
-              onClick={() => setNotificationOpen((open) => !open)}
-            >
-              🔔
-              {notifications.length > 0 && <span>{notifications.length > 99 ? '99+' : notifications.length}</span>}
-            </button>
-            {notificationOpen && <div className="admin-notification-panel" role="dialog" aria-label="Thông báo lỗi">
-              <div className="admin-notification-head">
-                <strong>Thông báo lỗi</strong>
-                {notifications.length > 0 && <button type="button" onClick={() => setNotifications([])}>Xóa tất cả</button>}
-              </div>
-              {notifications.length ? <div className="admin-notification-list">
-                {notifications.map((item) => <article key={item.id}>
-                  <span aria-hidden="true">!</span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <p>{item.text}</p>
-                    <small>{item.time.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small>
-                  </div>
-                </article>)}
-              </div> : <p className="admin-notification-empty">Chưa có lỗi nào.</p>}
-            </div>}
-          </div>
-          <button className="dashboard-primary" type="button" onClick={() => scrollTo('quick-management')}>＋ Quản lý tài khoản và lớp</button>
-        </div>
+    <section className="ov-main">
+      <header>
+        <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! 👋</h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
+        <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
       </header>
 
       {message && <p className="message error" role="alert">{message}</p>}
 
       <div id="admin-overview" />
-      {!managementLoading && !managementError && <div className="dashboard-stats">
-        <article className="dashboard-stat"><span className="stat-icon violet">♙</span><div><small>Tổng học sinh</small><strong>—</strong><em>Đang theo dõi</em></div></article>
-        <article className="dashboard-stat"><span className="stat-icon purple">▱</span><div><small>Tổng lớp học</small><strong>{data.classes.length}</strong><em>Dữ liệu hệ thống</em></div></article>
-        <article className="dashboard-stat"><span className="stat-icon yellow">🎓</span><div><small>Giáo viên</small><strong>{data.teachers.length}</strong><em>Đang hoạt động</em></div></article>
-        <article className="dashboard-stat"><span className="stat-icon teal">✧</span><div><small>Yêu cầu AI</small><strong>{aiUsage?.requestCount || 0}</strong><em>30 ngày gần nhất</em></div></article>
+      {!managementLoading && !managementError && <div className="ov-stats">
+        <article className="purple"><span><SystemIcon name="user" /></span><div><small>Tổng học sinh</small><strong>{data.students.length}</strong></div></article>
+        <article className="yellow"><span><SystemIcon name="graduation-cap" /></span><div><small>Tổng lớp học</small><strong>{data.classes.length}</strong></div></article>
+        <article className="green"><span><SystemIcon name="user" /></span><div><small>Giáo viên</small><strong>{data.teachers.length}</strong></div></article>
+        <article className="pink"><span><SystemIcon name="chat-blue" /></span><div><small>Yêu cầu AI</small><strong>{aiUsage?.requestCount || 0}</strong></div></article>
       </div>}
+
+      <section className="ov-card">
+        <h3>Trợ lý AI cho nhà trường</h3>
+        <div className="ov-ai"><SystemIcon name="chat-blue" className="ov-ai-icon" />
+          <form onSubmit={(event) => { event.preventDefault(); scrollTo('admin-ai-usage'); }}>
+            <input placeholder="Hỏi về học sinh, lớp học, báo cáo..." aria-label="Câu hỏi" />
+            <button type="submit" aria-label="Gửi">➤</button>
+          </form>
+        </div>
+      </section>
+
+      <div className="ov-grid">
+        <section className="ov-card"><h3>Hoạt động gần đây</h3>
+          <div className="ov-scroll"><table><thead><tr><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Kết quả</th></tr></thead>
+            <tbody>{auditLogs.slice(0, 5).map((log) => <tr key={log.id}>
+              <td>{new Date(log.created_at).toLocaleString('vi-VN')}</td>
+              <td>{log.actor_name || log.actor_email || 'Không xác định'}</td>
+              <td>{log.action}</td>
+              <td className={log.decision === 'denied' ? 'bad' : 'good'}><SystemIcon name={log.decision === 'denied' ? 'close-red' : 'check-circle'} />{log.decision === 'denied' ? 'Bị từ chối' : 'Được phép'}</td>
+            </tr>)}
+            {!auditLogs.length && <tr><td colSpan="4">{auditStatus || 'Chưa có hoạt động nào.'}</td></tr>}</tbody></table></div>
+        </section>
+        <section className="ov-card"><h3>Thống kê nhanh</h3>
+          {(() => {
+            const denied = auditLogs.filter((log) => log.decision === 'denied').length;
+            const percent = auditLogs.length ? Math.round(((auditLogs.length - denied) / auditLogs.length) * 100) : 0;
+            return <>
+              <div className="ov-donut" style={{ background: auditLogs.length ? `conic-gradient(#3f7df0 ${percent}%, #f58aa0 0)` : '#e8eefa' }}>
+                <div><strong>{auditLogs.length ? `${percent}%` : '—'}</strong><small>Được phép</small></div>
+              </div>
+              <p className="ov-legend">{auditLogs.length - denied} được phép · {denied} bị từ chối</p>
+            </>;
+          })()}
+        </section>
+      </div>
 
       <div className="admin-dashboard-grid">
         <section className="dashboard-card ai-usage-card" id="admin-ai-usage">
@@ -562,7 +599,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           <div className="card-heading"><h2>Danh sách lớp</h2>{!managementLoading && !managementError && <span>{data.classes.length} lớp</span>}</div>
           {!managementLoading && !managementError && data.classes.length ? data.classes.map((item) => <article className="managed-class-row" key={item.id}>
             <div><strong>{item.name} · {item.grade}</strong><small>Giáo viên: {item.assigned_teacher_name || 'Chưa chỉ định'}</small></div>
-            <button className="secondary-action" type="button" onClick={() => setEditingClass(item)}>Chỉnh sửa</button>
+            <button className="secondary-action admin-icon-label" type="button" onClick={() => setEditingClass(item)}><SystemIcon name="edit" />Chỉnh sửa</button>
           </article>) : !managementLoading && !managementError && <p>Chưa có lớp học.</p>}
           {!managementLoading && !managementError && data.classes.length > 0 && <section className="managed-class-members">
             <div className="card-heading"><div><h2>Học sinh trong lớp</h2><small>Gỡ học sinh khỏi lớp sẽ không xóa tài khoản của các em.</small></div>
@@ -574,7 +611,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
             {rosterLoading ? <p>Đang tải danh sách học sinh...</p> : classStudents.length
               ? classStudents.map((student) => <article className="managed-class-row" key={student.id}>
                 <div><strong>{student.full_name || 'Chưa cập nhật tên'}</strong><small>{student.email}</small></div>
-                <button className="remove-class-member" type="button" disabled={removingStudentId === student.id} onClick={() => removeStudent(student)}>
+                <button className="remove-class-member admin-icon-label" type="button" disabled={removingStudentId === student.id} onClick={() => removeStudent(student)}>
+                  <SystemIcon name="delete" />
                   {removingStudentId === student.id ? 'Đang gỡ...' : 'Gỡ khỏi lớp'}
                 </button>
               </article>)

@@ -1,0 +1,282 @@
+{
+  "source": "/img/danh sach icon.png",
+  "count": 46,
+  "icons": [
+    {
+      "name": "toggle",
+      "src": "/img/icons/toggle.svg",
+      "width": 57,
+      "height": 53
+    },
+    {
+      "name": "status-complete",
+      "src": "/img/icons/status-complete.svg",
+      "width": 59,
+      "height": 53
+    },
+    {
+      "name": "alert",
+      "src": "/img/icons/alert.svg",
+      "width": 63,
+      "height": 53
+    },
+    {
+      "name": "number-1",
+      "src": "/img/icons/number-1.svg",
+      "width": 69,
+      "height": 53
+    },
+    {
+      "name": "number-5",
+      "src": "/img/icons/number-5.svg",
+      "width": 69,
+      "height": 53
+    },
+    {
+      "name": "number-2",
+      "src": "/img/icons/number-2.svg",
+      "width": 75,
+      "height": 53
+    },
+    {
+      "name": "back",
+      "src": "/img/icons/back.svg",
+      "width": 48,
+      "height": 53
+    },
+    {
+      "name": "badge-new",
+      "src": "/img/icons/badge-new.svg",
+      "width": 63,
+      "height": 53
+    },
+    {
+      "name": "radio",
+      "src": "/img/icons/radio.svg",
+      "width": 53,
+      "height": 63
+    },
+    {
+      "name": "notification",
+      "src": "/img/icons/notification.svg",
+      "width": 54,
+      "height": 63
+    },
+    {
+      "name": "shield",
+      "src": "/img/icons/shield.svg",
+      "width": 49,
+      "height": 63
+    },
+    {
+      "name": "checkbox",
+      "src": "/img/icons/checkbox.svg",
+      "width": 52,
+      "height": 63
+    },
+    {
+      "name": "book",
+      "src": "/img/icons/book.svg",
+      "width": 48,
+      "height": 63
+    },
+    {
+      "name": "bell",
+      "src": "/img/icons/bell.svg",
+      "width": 54,
+      "height": 63
+    },
+    {
+      "name": "settings",
+      "src": "/img/icons/settings.svg",
+      "width": 55,
+      "height": 63
+    },
+    {
+      "name": "email",
+      "src": "/img/icons/email.svg",
+      "width": 57,
+      "height": 63
+    },
+    {
+      "name": "search",
+      "src": "/img/icons/search.svg",
+      "width": 39,
+      "height": 63
+    },
+    {
+      "name": "family",
+      "src": "/img/icons/family.svg",
+      "width": 60,
+      "height": 63
+    },
+    {
+      "name": "graduation-cap",
+      "src": "/img/icons/graduation-cap.svg",
+      "width": 54,
+      "height": 63
+    },
+    {
+      "name": "book-green",
+      "src": "/img/icons/book-green.svg",
+      "width": 49,
+      "height": 63
+    },
+    {
+      "name": "clipboard",
+      "src": "/img/icons/clipboard.svg",
+      "width": 51,
+      "height": 63
+    },
+    {
+      "name": "check",
+      "src": "/img/icons/check.svg",
+      "width": 53,
+      "height": 63
+    },
+    {
+      "name": "close",
+      "src": "/img/icons/close.svg",
+      "width": 53,
+      "height": 63
+    },
+    {
+      "name": "chat-blue",
+      "src": "/img/icons/chat-blue.svg",
+      "width": 52,
+      "height": 63
+    },
+    {
+      "name": "chat-green",
+      "src": "/img/icons/chat-green.svg",
+      "width": 55,
+      "height": 63
+    },
+    {
+      "name": "chat-white",
+      "src": "/img/icons/chat-white.svg",
+      "width": 47,
+      "height": 63
+    },
+    {
+      "name": "clipboard-check",
+      "src": "/img/icons/clipboard-check.svg",
+      "width": 48,
+      "height": 61
+    },
+    {
+      "name": "trophy",
+      "src": "/img/icons/trophy.svg",
+      "width": 47,
+      "height": 61
+    },
+    {
+      "name": "check-blue",
+      "src": "/img/icons/check-blue.svg",
+      "width": 53,
+      "height": 61
+    },
+    {
+      "name": "bell-yellow",
+      "src": "/img/icons/bell-yellow.svg",
+      "width": 47,
+      "height": 61
+    },
+    {
+      "name": "user",
+      "src": "/img/icons/user.svg",
+      "width": 47,
+      "height": 61
+    },
+    {
+      "name": "unlock",
+      "src": "/img/icons/unlock.svg",
+      "width": 42,
+      "height": 61
+    },
+    {
+      "name": "close-red",
+      "src": "/img/icons/close-red.svg",
+      "width": 48,
+      "height": 61
+    },
+    {
+      "name": "face",
+      "src": "/img/icons/face.svg",
+      "width": 48,
+      "height": 61
+    },
+    {
+      "name": "check-circle",
+      "src": "/img/icons/check-circle.svg",
+      "width": 47,
+      "height": 61
+    },
+    {
+      "name": "more-green",
+      "src": "/img/icons/more-green.svg",
+      "width": 56,
+      "height": 61
+    },
+    {
+      "name": "info",
+      "src": "/img/icons/info.svg",
+      "width": 46,
+      "height": 58
+    },
+    {
+      "name": "help",
+      "src": "/img/icons/help.svg",
+      "width": 47,
+      "height": 58
+    },
+    {
+      "name": "delete",
+      "src": "/img/icons/delete.svg",
+      "width": 46,
+      "height": 58
+    },
+    {
+      "name": "copyright",
+      "src": "/img/icons/copyright.svg",
+      "width": 46,
+      "height": 58
+    },
+    {
+      "name": "edit",
+      "src": "/img/icons/edit.svg",
+      "width": 45,
+      "height": 58
+    },
+    {
+      "name": "alert-mark",
+      "src": "/img/icons/alert-mark.svg",
+      "width": 45,
+      "height": 58
+    },
+    {
+      "name": "check-circle-outline",
+      "src": "/img/icons/check-circle-outline.svg",
+      "width": 45,
+      "height": 58
+    },
+    {
+      "name": "undo",
+      "src": "/img/icons/undo.svg",
+      "width": 47,
+      "height": 58
+    },
+    {
+      "name": "arrow-up",
+      "src": "/img/icons/arrow-up.svg",
+      "width": 46,
+      "height": 58
+    },
+    {
+      "name": "more",
+      "src": "/img/icons/more.svg",
+      "width": 46,
+      "height": 58
+    }
+  ]
+}

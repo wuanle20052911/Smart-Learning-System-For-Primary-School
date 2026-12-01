@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 
 function AccountTable({ title, role, users, loading, updatingId, onToggle }) {
   const accounts = users.filter((user) => user.role === role);
   return <section className="card">
-    <h2>{title} ({accounts.length})</h2>
+    <h2><span className="admin-icon-label"><SystemIcon name="user" />{title} ({accounts.length})</span></h2>
     {loading ? <p>Đang tải danh sách...</p> : accounts.length ? <div className="managed-classes">
       {accounts.map((user) => <article className="managed-class-row" key={user.id}>
         <div>
@@ -129,7 +130,7 @@ export default function AdminAccountManagement({ api, onError }) {
       </form>
       {links.length ? <div className="managed-classes">{links.map((link) => <article className="managed-class-row" key={`${link.parent_id}-${link.student_id}`}>
         <div><strong>{link.parent?.full_name || 'Phụ huynh'}</strong><small>{link.parent?.email || '—'} ↔ {link.student?.full_name || 'Học sinh'} · {link.student?.email || '—'}</small><small>Liên kết ngày {new Date(link.linked_at).toLocaleDateString('vi-VN')}</small></div>
-        <button className="secondary-action" type="button" onClick={() => removeLink(link)}>Gỡ liên kết</button>
+        <button className="secondary-action admin-icon-label" type="button" onClick={() => removeLink(link)}><SystemIcon name="delete" />Gỡ liên kết</button>
       </article>)}</div> : !loading && <p>Chưa có liên kết phụ huynh–học sinh.</p>}
     </section>
   </section>;

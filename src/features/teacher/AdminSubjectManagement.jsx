@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 
 const emptyForm = { name: '', description: '' };
 
@@ -88,8 +89,8 @@ export default function AdminSubjectManagement({ api, onError }) {
       {subjects.map((subject) => <article className="managed-class-row" key={subject.id}>
         <div><strong>{subject.name}</strong><small>{subject.description || 'Chưa có mô tả'}</small></div>
         <div className="admin-subject-actions">
-          <button className="secondary-action" type="button" onClick={() => setEditing(subject)}>Sửa</button>
-          <button className="remove-class-member" type="button" onClick={() => remove(subject)}>Xóa</button>
+          <button className="secondary-action admin-icon-label" type="button" onClick={() => setEditing(subject)}><SystemIcon name="edit" />Sửa</button>
+          <button className="remove-class-member admin-icon-label" type="button" onClick={() => remove(subject)}><SystemIcon name="delete" />Xóa</button>
         </div>
       </article>)}
     </div> : <p>Chưa có môn học nào.</p>}

@@ -1,0 +1,62 @@
+.system-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+.ov-side nav .system-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.ov-stats .system-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.ov-ai img.system-icon {
+  width: 58px;
+  height: 58px;
+}
+
+.ov .good,
+.ov .bad {
+  white-space: nowrap;
+}
+
+.ov .good .system-icon,
+.ov .bad .system-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
+.admin-audit-stat-icon .system-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.admin-audit-decision .system-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
+.admin-subject-actions .system-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.admin-icon-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-notification-button .system-icon {
+  width: 24px;
+  height: 24px;
+}

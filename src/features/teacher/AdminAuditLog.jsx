@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 
 const actionLabels = {
   'teacher.created': 'Tạo giáo viên',
@@ -87,70 +88,102 @@ export default function AdminAuditLog({ api }) {
     const text = `${log.actor_name || ''} ${log.actor_email || ''} ${log.actor_id || ''}`.toLocaleLowerCase();
     return text.includes(filters.search.trim().toLocaleLowerCase());
   });
+  const permittedCount = visibleLogs.filter((log) => log.decision !== 'denied').length;
+  const deniedCount = visibleLogs.length - permittedCount;
+  const actionCount = new Set(visibleLogs.map((log) => log.action)).size;
 
   return <section className="admin-audit-page">
     <div className="admin-audit-heading">
       <div>
         <div className="admin-breadcrumb">Quản trị hệ thống <span>/</span> Bảo mật <span>/</span> Nhật ký</div>
-        <h2>Audit Log</h2>
-        <p>Tra cứu thao tác quản trị và các lần truy cập API bị từ chối.</p>
+        <h2>Nhật ký hoạt động</h2>
+        <p>Theo dõi thao tác quản trị và các lần truy cập API bị từ chối.</p>
       </div>
-      <button className="secondary-action" type="button" onClick={() => load(filters)} disabled={loading}>Làm mới</button>
+      <button className="admin-audit-refresh" type="button" onClick={() => load(filters)} disabled={loading}>
+        <SystemIcon name="undo" /> {loading ? 'Đang tải...' : 'Làm mới'}
+      </button>
     </div>
 
-    <form className="admin-audit-filters" onSubmit={submitFilters}>
-      <label className="admin-audit-search">Tìm người dùng
-        <input
-          type="search"
-          placeholder="Tên, email hoặc ID người dùng"
-          value={filters.search}
-          onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))}
-        />
-      </label>
-      <label>Từ ngày<input type="date" value={filters.from} onChange={(event) => setFilters((current) => ({ ...current, from: event.target.value }))} /></label>
-      <label>Đến ngày<input type="date" value={filters.to} onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))} /></label>
-      <label>Thao tác
-        <select value={filters.action} onChange={(event) => setFilters((current) => ({ ...current, action: event.target.value }))}>
-          <option value="">Tất cả thao tác</option>
-          {Object.entries(actionLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-        </select>
-      </label>
-      <label>Kết quả
-        <select value={filters.decision} onChange={(event) => setFilters((current) => ({ ...current, decision: event.target.value }))}>
-          <option value="">Tất cả kết quả</option>
-          <option value="permitted">Được phép</option>
-          <option value="denied">Bị từ chối</option>
-        </select>
-      </label>
-      <div className="admin-audit-actions">
-        <button className="primary" type="submit" disabled={loading}>Lọc nhật ký</button>
-        <button className="secondary-action" type="button" onClick={clearFilters} disabled={loading || !hasFilters}>Xóa bộ lọc</button>
-      </div>
-    </form>
-
-    {error && <p className="message error" role="alert">{error}</p>}
-    <div className="admin-audit-table-wrap">
-      <table className="admin-audit-table">
-        <thead><tr><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Tài nguyên</th><th>Phạm vi</th><th>Kết quả</th></tr></thead>
-        <tbody>
-          {loading ? <tr><td colSpan="6">Đang tải nhật ký...</td></tr> : visibleLogs.map((log) => <tr key={log.id}>
-            <td>{formatTimestamp(log.created_at)}</td>
-            <td>{log.actor_name || 'Tài khoản không còn tồn tại'}<small>{log.actor_email || log.actor_id}</small></td>
-            <td>{actionLabels[log.action] || log.action}</td>
-            <td>{log.target_type}{log.target_id ? ` · ${log.target_id}` : ''}<small>{describeDetails(log.details)}</small></td>
-            <td>Toàn hệ thống</td>
-            <td><span className={`admin-audit-decision ${log.decision === 'denied' ? 'denied' : 'permitted'}`}>
-              {log.decision === 'denied' ? 'DENIED' : 'PERMITTED'}
-            </span></td>
-          </tr>)}
-          {!loading && !visibleLogs.length && <tr><td colSpan="6">
-            {!logs.length && !hasFilters
-              ? 'Chưa có nhật ký nào. Các thao tác trước khi bật audit log không được ghi ngược trở lại.'
-              : 'Không tìm thấy nhật ký phù hợp. Hãy thử xóa bộ lọc hoặc chọn khoảng thời gian khác.'}
-          </td></tr>}
-        </tbody>
-      </table>
+    <div className="admin-audit-stats" aria-label="Thống kê nhật ký đang hiển thị">
+      <article className="admin-audit-stat purple">
+        <span className="admin-audit-stat-icon"><SystemIcon name="clipboard" /></span>
+        <div><small>Bản ghi hiển thị</small><strong>{loading ? '—' : visibleLogs.length}</strong><span>Theo bộ lọc hiện tại</span></div>
+      </article>
+      <article className="admin-audit-stat green">
+        <span className="admin-audit-stat-icon"><SystemIcon name="check-circle" /></span>
+        <div><small>Được cho phép</small><strong>{loading ? '—' : permittedCount}</strong><span>Hoạt động hợp lệ</span></div>
+      </article>
+      <article className="admin-audit-stat red">
+        <span className="admin-audit-stat-icon"><SystemIcon name="close-red" /></span>
+        <div><small>Bị từ chối</small><strong>{loading ? '—' : deniedCount}</strong><span>Truy cập không hợp lệ</span></div>
+      </article>
+      <article className="admin-audit-stat blue">
+        <span className="admin-audit-stat-icon"><SystemIcon name="info" /></span>
+        <div><small>Loại thao tác</small><strong>{loading ? '—' : actionCount}</strong><span>Trong dữ liệu hiển thị</span></div>
+      </article>
     </div>
-    <p className="admin-audit-note">Tối đa 200 bản ghi được tải cho mỗi lần tra cứu. Nhật ký chỉ hiển thị với quản trị viên; dữ liệu chỉ được ghi từ sau khi áp dụng migration audit log.</p>
+
+    <section className="admin-audit-panel">
+      <div className="admin-audit-panel-heading">
+        <div><h3>Lịch sử thao tác</h3><p>Lọc theo tài khoản, thời gian, hành động hoặc kết quả.</p></div>
+        <span className="admin-audit-count">{loading ? 'Đang tải' : `${visibleLogs.length} bản ghi`}</span>
+      </div>
+      <form className="admin-audit-filters" onSubmit={submitFilters}>
+        <label className="admin-audit-search">
+          <span className="admin-icon-label"><SystemIcon name="search" />Tìm người dùng</span>
+          <input
+            type="search"
+            placeholder="Tên, email hoặc ID người dùng"
+            value={filters.search}
+            onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))}
+          />
+        </label>
+        <label>Từ ngày<input type="date" value={filters.from} onChange={(event) => setFilters((current) => ({ ...current, from: event.target.value }))} /></label>
+        <label>Đến ngày<input type="date" value={filters.to} onChange={(event) => setFilters((current) => ({ ...current, to: event.target.value }))} /></label>
+        <label>Thao tác
+          <select value={filters.action} onChange={(event) => setFilters((current) => ({ ...current, action: event.target.value }))}>
+            <option value="">Tất cả thao tác</option>
+            {Object.entries(actionLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+          </select>
+        </label>
+        <label>Kết quả
+          <select value={filters.decision} onChange={(event) => setFilters((current) => ({ ...current, decision: event.target.value }))}>
+            <option value="">Tất cả kết quả</option>
+            <option value="permitted">Được phép</option>
+            <option value="denied">Bị từ chối</option>
+          </select>
+        </label>
+        <div className="admin-audit-actions">
+          <button className="primary" type="submit" disabled={loading}>Lọc nhật ký</button>
+          <button className="secondary-action" type="button" onClick={clearFilters} disabled={loading || !hasFilters}>Xóa bộ lọc</button>
+        </div>
+      </form>
+
+      {error && <p className="message error" role="alert">{error}</p>}
+      <div className="admin-audit-table-wrap">
+        <table className="admin-audit-table">
+          <thead><tr><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Tài nguyên</th><th>Phạm vi</th><th>Kết quả</th></tr></thead>
+          <tbody>
+            {loading ? <tr><td colSpan="6">Đang tải nhật ký...</td></tr> : visibleLogs.map((log) => <tr key={log.id}>
+              <td>{formatTimestamp(log.created_at)}</td>
+              <td>{log.actor_name || 'Tài khoản không còn tồn tại'}<small>{log.actor_email || log.actor_id}</small></td>
+              <td>{actionLabels[log.action] || log.action}</td>
+              <td>{log.target_type}{log.target_id ? ` · ${log.target_id}` : ''}<small>{describeDetails(log.details)}</small></td>
+              <td>Toàn hệ thống</td>
+              <td><span className={`admin-audit-decision ${log.decision === 'denied' ? 'denied' : 'permitted'}`}>
+                <SystemIcon name={log.decision === 'denied' ? 'close-red' : 'check-circle'} />
+                {log.decision === 'denied' ? 'BỊ TỪ CHỐI' : 'ĐƯỢC PHÉP'}
+              </span></td>
+            </tr>)}
+            {!loading && !visibleLogs.length && <tr><td colSpan="6">
+              {!logs.length && !hasFilters
+                ? 'Chưa có nhật ký nào. Các thao tác trước khi bật audit log không được ghi ngược trở lại.'
+                : 'Không tìm thấy nhật ký phù hợp. Hãy thử xóa bộ lọc hoặc chọn khoảng thời gian khác.'}
+            </td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <p className="admin-audit-note">Tối đa 200 bản ghi được tải cho mỗi lần tra cứu. Nhật ký chỉ hiển thị với quản trị viên; dữ liệu chỉ được ghi từ sau khi áp dụng migration audit log.</p>
+    </section>
   </section>;
 }
