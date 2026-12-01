@@ -476,7 +476,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
 
       <section className="ov-card">
         <h3>Trợ lý AI cho nhà trường</h3>
-        <div className="ov-ai"><SystemIcon name="chat-blue" className="ov-ai-icon" />
+        <div className="ov-ai"><img className="ov-ai-robot" src="/img/robot.png" alt="" />
           <form onSubmit={(event) => { event.preventDefault(); scrollTo('admin-ai-usage'); }}>
             <input placeholder="Hỏi về học sinh, lớp học, báo cáo..." aria-label="Câu hỏi" />
             <button type="submit" aria-label="Gửi">➤</button>
