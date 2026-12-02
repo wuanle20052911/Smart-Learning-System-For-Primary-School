@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import GradeExportPanel from './GradeExportPanel.jsx';
+import './GradeExportPanel.css';
 import { answerText, isAnswerCorrect } from '../games/gameAnswers.js';
 
 const answerLabel = answerText;
 const isCorrect = isAnswerCorrect;
 
-export default function TeacherSubmissions({ api, onMessage }) {
+export default function TeacherSubmissions({ api, onMessage, classes = [] }) {
   const [submissions, setSubmissions] = useState([]);
   const [selected, setSelected] = useState(null);
   const [comment, setComment] = useState('');
@@ -82,6 +84,7 @@ export default function TeacherSubmissions({ api, onMessage }) {
 
   return <section className="teacher-card submissions-panel">
     <div className="card-heading"><div><small>THEO DÕI KẾT QUẢ</small><h2>Bài nộp của học sinh</h2><p>Chọn một bài để xem từng câu trả lời và nhận xét.</p></div><button className="submission-refresh" type="button" onClick={load}>↻ Làm mới</button></div>
+    <GradeExportPanel api={api} classes={classes} onMessage={onMessage} />
     {submissions.length ? <div className="submission-list">{submissions.map((submission) => <button className="submission-row" type="button" key={submission.id} onClick={() => open(submission)}>
       <span><strong>{submission.student?.full_name || submission.student?.email || 'Học sinh'}</strong><small>{submission.assignment_title} · {new Date(submission.submitted_at).toLocaleString('vi-VN')}</small></span>
       <b>{submission.score}/100</b><i>{submission.correct_count}/{submission.total_questions} câu đúng</i><em className={submission.feedback_count ? 'review-status reviewed' : 'review-status'}>{submission.feedback_count ? '✓ Đã nhận xét' : 'Chưa nhận xét'}</em>

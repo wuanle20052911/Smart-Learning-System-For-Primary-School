@@ -1,0 +1,5 @@
+.grade-export-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; padding: 14px 16px; border: 1px solid #dbe6f7; border-radius: 12px; background: #f5f9ff; }
+.grade-export-panel > div { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
+.grade-export-panel small { color: #64748b; font-size: 12px; }
+.grade-export-panel select { flex: 1 1 180px; min-width: 0; max-width: 280px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; font: inherit; }
+.grade-export-panel button:disabled { opacity: .6; cursor: not-allowed; }
