@@ -25,7 +25,6 @@ import LessonStudio from './features/lessons/LessonStudio.jsx';
 import { api, readSession, sessionKey } from './services/api.js';
 import { go, logout } from './services/auth.js';
 import './styles.css';
-import '../admin-ui/AdminOverview.css';
 
 function App() {
   const [path, setPath] = useState(window.location.pathname);

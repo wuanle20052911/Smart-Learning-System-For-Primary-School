@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import './AdminAgentChat.css';
 
 const starterPrompts = [
   'Lớp 4A có bao nhiêu học sinh chưa nộp bài tuần này?',
@@ -67,7 +68,7 @@ export default function AdminAgentChat({ api, aiEnabled }) {
     }
   };
 
-  return <section className="ov-card admin-agent-card" id="admin-agent">
+  return <section className="admin-agent-card" id="admin-agent">
     <header className="admin-agent-header">
       <img src="/img/robot.png" alt="" />
       <div><h3>Trợ lý dữ liệu AI</h3><small>Hỏi về học sinh, lớp học, bài tập, điểm số và cảnh báo rủi ro.</small></div>
