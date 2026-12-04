@@ -5,6 +5,7 @@ const aiUsageController = require('../controllers/aiUsageController');
 const aiSettingsController = require('../controllers/aiSettingsController');
 const adminAuditController = require('../controllers/adminAuditController');
 const adminAgentController = require('../controllers/adminAgentController');
+const emailAutomationController = require('../controllers/emailAutomationController');
 
 const router = express.Router();
 router.use(requireAuth, adminOnly);
@@ -14,5 +15,8 @@ router.put('/ai-settings', aiSettingsController.updateSettings);
 router.get('/ai-usage/stream', aiUsageController.streamSummary);
 router.get('/ai-usage', aiUsageController.getSummary);
 router.post('/agent/chat', adminAgentController.chat);
+router.post('/email/reminders', emailAutomationController.runReminders);
+router.post('/email/weekly-reports', emailAutomationController.runWeeklyReports);
+router.post('/email/critical-test', emailAutomationController.sendCriticalTest);
 
 module.exports = router;

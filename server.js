@@ -17,6 +17,8 @@ const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const parentRoutes = require('./routes/parentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const requireAuth = require('./middleware/requireAuth');
+const { startEmailAutomationSchedule } = require('./services/emailAutomation');
+const { notifyCriticalError } = require('./services/emailNotification');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -131,4 +133,23 @@ app.listen(PORT, () => {
   console.log(`SmartLearning server running at http://localhost:${PORT}`);
   console.log(`Ollama endpoint: ${OLLAMA_BASE_URL}`);
   console.log(`Model: ${OLLAMA_MODEL}`);
+  startEmailAutomationSchedule();
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
+  notifyCriticalError({
+    title: 'Lỗi Promise nghiêm trọng',
+    message: 'Ứng dụng phát hiện một promise rejection chưa được xử lý.',
+    context: reason?.stack || String(reason)
+  }).catch(() => {});
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught exception:', error);
+  notifyCriticalError({
+    title: 'Lỗi nghiêm trọng của ứng dụng',
+    message: 'Ứng dụng phát hiện một ngoại lệ chưa được xử lý.',
+    context: error?.stack || error?.message || String(error)
+  }).finally(() => setTimeout(() => process.exit(1), 1000));
 });
