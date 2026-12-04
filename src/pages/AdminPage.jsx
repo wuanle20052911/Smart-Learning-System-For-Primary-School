@@ -464,7 +464,37 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     <section className="ov-main">
       <header>
         <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! 👋</h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
-        <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
+        <div className="ov-header-actions">
+          <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
+          <div className="admin-notification">
+            <button
+              className="admin-notification-button"
+              type="button"
+              aria-label={`Thông báo lỗi quản trị${notifications.length ? `, ${notifications.length} thông báo mới` : ''}`}
+              aria-expanded={notificationOpen}
+              onClick={() => setNotificationOpen((open) => !open)}
+            >
+              <SystemIcon name="bell" />
+              {notifications.length > 0 && <span>{notifications.length > 99 ? '99+' : notifications.length}</span>}
+            </button>
+            {notificationOpen && <div className="admin-notification-panel" role="dialog" aria-label="Thông báo lỗi">
+              <div className="admin-notification-head">
+                <strong>Thông báo lỗi</strong>
+                {notifications.length > 0 && <button type="button" onClick={() => setNotifications([])}>Xóa tất cả</button>}
+              </div>
+              {notifications.length ? <div className="admin-notification-list">
+                {notifications.map((item) => <article key={item.id}>
+                  <span aria-hidden="true">!</span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.text}</p>
+                    <small>{item.time.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small>
+                  </div>
+                </article>)}
+              </div> : <p className="admin-notification-empty">Chưa có lỗi nào.</p>}
+            </div>}
+          </div>
+        </div>
       </header>
 
       {message && <p className="message error" role="alert">{message}</p>}

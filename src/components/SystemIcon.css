@@ -63,3 +63,29 @@
   width: 24px;
   height: 24px;
 }
+
+.ov-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ov-header-actions .admin-notification {
+  z-index: 20;
+}
+
+.ov-header-actions .admin-notification-button {
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfe7f8;
+  border-radius: 10px;
+  background: #fff;
+  color: #52637b;
+}
+
+@media (max-width: 600px) {
+  .ov-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

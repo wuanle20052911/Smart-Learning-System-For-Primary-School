@@ -1945,3 +1945,37 @@ html[data-admin-theme='dark'] .admin-status-donut:after {
   min-height: 54px;
   background: #fff;
 }
+
+.ov .ov-side {
+  position: sticky;
+  top: 16px;
+  align-self: flex-start;
+  flex: 0 0 206px;
+  width: 206px;
+  height: calc(100vh - 32px);
+  min-height: 0;
+  max-height: calc(100vh - 32px);
+  padding: 14px;
+  border-radius: 16px;
+}
+
+.ov .ov-side nav {
+  flex: 0 0 auto;
+}
+
+.ov .ov-side .ov-art {
+  margin-top: auto !important;
+}
+
+@media (max-width: 900px) {
+  .ov .ov-side {
+    position: static;
+    top: auto;
+    align-self: stretch;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
