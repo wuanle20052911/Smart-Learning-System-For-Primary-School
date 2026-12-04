@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { authHeaders, readSession } from '../services/api.js';
 import AdminAccountManagement from '../features/teacher/AdminAccountManagement.jsx';
 import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
+import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 
 export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
@@ -393,6 +394,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="graduation-cap" /><span>Lớp học</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="book" /><span>Môn học</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}><SystemIcon name="clipboard" /><span>Nhật ký</span></button>
+      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="chat-blue" /><span>Trợ lý dữ liệu AI</span></button>
       <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="chat-blue" /><span>Quan sát AI</span></button>
       <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-settings')}><SystemIcon name="settings" /><span>Cài đặt</span></button>
       <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
@@ -444,6 +446,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       <div className="ov-brand"><img src="/img/logo.png" alt="" /><div><b>MathJoy</b><small>Quản trị hệ thống</small></div></div>
       <nav>
         <button className="active" type="button" onClick={() => scrollTo('admin-overview')}><span aria-hidden="true">⌂</span>Tổng quan</button>
+        <button type="button" onClick={() => scrollTo('admin-agent')}><SystemIcon name="chat-blue" />Trợ lý dữ liệu AI</button>
         <button type="button" onClick={() => scrollTo('admin-accounts')}><SystemIcon name="user" />Tài khoản</button>
         <button type="button" onClick={() => scrollTo('quick-management')}><SystemIcon name="graduation-cap" />Lớp học</button>
         <button type="button" onClick={() => scrollTo('admin-subjects')}><SystemIcon name="book" />Môn học</button>
@@ -461,7 +464,37 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     <section className="ov-main">
       <header>
         <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! 👋</h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
-        <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
+        <div className="ov-header-actions">
+          <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
+          <div className="admin-notification">
+            <button
+              className="admin-notification-button"
+              type="button"
+              aria-label={`Thông báo lỗi quản trị${notifications.length ? `, ${notifications.length} thông báo mới` : ''}`}
+              aria-expanded={notificationOpen}
+              onClick={() => setNotificationOpen((open) => !open)}
+            >
+              <SystemIcon name="bell" />
+              {notifications.length > 0 && <span>{notifications.length > 99 ? '99+' : notifications.length}</span>}
+            </button>
+            {notificationOpen && <div className="admin-notification-panel" role="dialog" aria-label="Thông báo lỗi">
+              <div className="admin-notification-head">
+                <strong>Thông báo lỗi</strong>
+                {notifications.length > 0 && <button type="button" onClick={() => setNotifications([])}>Xóa tất cả</button>}
+              </div>
+              {notifications.length ? <div className="admin-notification-list">
+                {notifications.map((item) => <article key={item.id}>
+                  <span aria-hidden="true">!</span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.text}</p>
+                    <small>{item.time.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</small>
+                  </div>
+                </article>)}
+              </div> : <p className="admin-notification-empty">Chưa có lỗi nào.</p>}
+            </div>}
+          </div>
+        </div>
       </header>
 
       {message && <p className="message error" role="alert">{message}</p>}
@@ -474,15 +507,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         <article className="pink"><span><SystemIcon name="chat-blue" /></span><div><small>Yêu cầu AI</small><strong>{aiUsage?.requestCount || 0}</strong></div></article>
       </div>}
 
-      <section className="ov-card">
-        <h3>Trợ lý AI cho nhà trường</h3>
-        <div className="ov-ai"><SystemIcon name="chat-blue" className="ov-ai-icon" />
-          <form onSubmit={(event) => { event.preventDefault(); scrollTo('admin-ai-usage'); }}>
-            <input placeholder="Hỏi về học sinh, lớp học, báo cáo..." aria-label="Câu hỏi" />
-            <button type="submit" aria-label="Gửi">➤</button>
-          </form>
-        </div>
-      </section>
+      <AdminAgentChat api={api} aiEnabled={aiEnabled} />
 
       <div className="ov-grid">
         <section className="ov-card"><h3>Hoạt động gần đây</h3>
@@ -518,7 +543,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         <div className="ai-feature-control">
           <div>
             <strong>Chức năng AI</strong>
-            <small>{aiEnabled === false ? 'Đang tắt chatbot, tạo câu hỏi AI và phân loại bằng mô hình.' : 'Bật chatbot học tập và tạo câu hỏi bằng AI.'}</small>
+            <small>{aiEnabled === false ? 'Đang tắt chatbot, trợ lý dữ liệu, tạo câu hỏi AI và phân loại bằng mô hình.' : 'Bật chatbot học tập, trợ lý dữ liệu và tạo câu hỏi bằng AI.'}</small>
           </div>
           <label className="ai-feature-switch">
             <span>{aiSettingsLoading ? 'Đang tải...' : aiEnabled ? 'Đang bật' : 'Đang tắt'}</span>
@@ -543,7 +568,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           {aiUsage.recentRequests?.length > 0 ? <div className="ai-usage-recent">
             <h3>Yêu cầu AI gần đây</h3>
             {aiUsage.recentRequests.map((request, index) => <div className="ai-usage-row" key={`${request.created_at}-${index}`}>
-              <span>{request.feature === 'ai-chat' ? 'Trợ lý học tập' : request.feature === 'study-plan' ? 'Diễn đạt gợi ý học' : 'Tạo câu hỏi'}</span>
+              <span>{request.feature === 'admin-agent' ? 'Trợ lý dữ liệu AI' : request.feature === 'ai-chat' ? 'Trợ lý học tập' : request.feature === 'study-plan' ? 'Diễn đạt gợi ý học' : 'Tạo câu hỏi'}</span>
               <span>{request.model} · {request.prompt_version}</span>
               <span>{Number(request.prompt_tokens + request.completion_tokens).toLocaleString()} token</span>
               <span>{formatLatency(request.latency_ms)}</span>
