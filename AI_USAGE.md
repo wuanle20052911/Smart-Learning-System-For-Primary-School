@@ -170,6 +170,7 @@ These are elapsed times and Ollama token counters for the generator/reviewer cal
 ## 6. Current runtime AI configuration
 
 - Student chat prompt: `ai-chat-v4`, defined in `services/aiPolicy.js`.
+- Admin data agent: `admin-agent-v1`; uses read-only, server-defined Supabase tools and logs aggregate token/tool usage without storing chat content. Configure `OLLAMA_AGENT_MODEL` to select an installed tool-capable model; otherwise the backend checks `qwen2.5:7b`, `qwen2.5:3b`, `llama3.1:8b`, then `llama3.2:3b`. Apply `supabase/051_ai_usage_admin_agent.sql` to enable its telemetry feature.
 - Quiz generator/reviewer prompt: `quiz-generator-v3`, defined in `prompts/quiz.js`.
 - Current quiz creation: multiple-choice only, exactly four options per accepted question; requested count 1–10; generation batches of at most three.
 - Quiz model: explicit `OLLAMA_QUIZ_MODEL` when configured and installed; otherwise installed-model preference begins with `qwen3:8b`, then `qwen2.5:7b`.

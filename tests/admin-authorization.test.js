@@ -39,6 +39,7 @@ test('non-admin users are denied by every admin API route', async (t) => {
     ['GET', '/api/admin/audit-logs'],
     ['GET', '/api/admin/ai-usage'],
     ['GET', '/api/admin/ai-usage/stream'],
+    ['POST', '/api/admin/agent/chat'],
     ['POST', '/api/auth/teachers'],
     ['GET', '/api/auth/users'],
     ['PATCH', '/api/auth/users/user-id/status'],
