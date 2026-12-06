@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo TTS tiếng Việt cho chatbox</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px}
+  #messages{border:1px solid #ddd;border-radius:12px;padding:12px;height:320px;overflow:auto}
+  .msg{margin:8px 0;padding:8px 12px;border-radius:10px;max-width:85%}
+  .user{background:#e8f0fe;margin-left:auto}
+  .bot{background:#f3f3f3}
+  form{display:flex;gap:8px;margin-top:12px}
+  input[type=text]{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px}
+  button{padding:10px 14px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+  .bar{display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<h2>Chatbox + TTS tiếng Việt</h2>
+<div class="bar">
+  <label><input type="checkbox" id="auto"> Tự động đọc tin bot</label>
+  <label>Giọng <select id="voice"></select></label>
+  <label>Tốc độ <input id="speed" type="range" min="0.7" max="1.5" step="0.1" value="1"></label>
+  <button id="stop" type="button">⏹ Dừng</button>
+</div>
+<div id="messages"><div class="msg bot">Xin chào! Hôm nay là 06/12/2026, giá vé là 150.000đ. Bạn cần hỗ trợ gì?</div></div>
+<form id="f"><input type="text" id="q" placeholder="Nhập tin nhắn..." autocomplete="off"><button>Gửi</button></form>
+
+<!-- Chỉ cần 1 dòng script + vài dòng khởi tạo dưới đây để gắn vào chatbox của bạn -->
+<script src="/vi-tts.js"></script>
+<script>
+  const tts = ViTTS.init({ server: location.origin, voice: "default" });
+  let handle = tts.attach({ container: "#messages", messageSelector: ".bot", autoRead: false });
+
+  document.getElementById("auto").onchange = e => {
+    handle.disconnect();
+    handle = tts.attach({ container: "#messages", messageSelector: ".bot", autoRead: e.target.checked });
+  };
+  document.getElementById("speed").oninput = e => tts.setSpeed(+e.target.value);
+  document.getElementById("stop").onclick = () => tts.stop();
+
+  tts.listVoices().then(d => {
+    const sel = document.getElementById("voice");
+    (d.voice_details || d.voices.map(v => ({ id: v, label: v }))).forEach(v => sel.add(new Option(v.label, v.id)));
+    sel.onchange = () => tts.setVoice(sel.value);
+    tts.setVoice(sel.value);
+  }).catch(() => {});
+
+  // Bot giả lập
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault();
+    const q = document.getElementById("q"); if (!q.value.trim()) return;
+    const box = document.getElementById("messages");
+    box.insertAdjacentHTML("beforeend", `<div class="msg user"></div>`);
+    box.lastElementChild.textContent = q.value;
+    const reply = "Bạn vừa nói: " + q.value + ". Mình đã nhận được lúc 17:30 ngày 06/12/2026.";
+    q.value = "";
+    const el = document.createElement("div"); el.className = "msg bot"; box.appendChild(el);
+    let i = 0; const t = setInterval(() => { el.firstChild ? el.firstChild.textContent = reply.slice(0, ++i) : el.prepend(reply.slice(0, ++i)); if (i >= reply.length) clearInterval(t); box.scrollTop = box.scrollHeight; }, 20);
+  };
+</script>
+</body>
+</html>

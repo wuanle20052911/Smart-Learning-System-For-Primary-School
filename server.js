@@ -25,6 +25,18 @@ const PORT = Number(process.env.PORT) || 3000;
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || 'http://localhost:11434').replace(/\/$/, '');
 const DEFAULT_MODEL = 'deepseek-r1:8b';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || DEFAULT_MODEL;
+const TTS_BASE_URL = (process.env.TTS_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const TTS_API_KEY = process.env.TTS_API_KEY || '';
+
+// Tự dò thư mục vi-tts-chatbox (chạy được dù bị lồng 1 hoặc 2 cấp sau khi giải nén zip).
+const TTS_DIR = [
+  path.join(__dirname, 'vi-tts-chatbox'),
+  path.join(__dirname, 'vi-tts-chatbox', 'vi-tts-chatbox')
+].find((dir) => fs.existsSync(path.join(dir, 'client', 'vi-tts.js')));
+
+if (!TTS_DIR) {
+  console.warn('[TTS] Không tìm thấy vi-tts-chatbox/client/vi-tts.js. Route /vi-tts.js sẽ trả 404.');
+}
 
 app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRoutes);
@@ -53,6 +65,57 @@ app.use('/api/submissions', submissionRoutes);
 app.use('/api/catalog', catalogRoutes);
 app.use('/api/questions', questionBankRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
+
+async function proxyTts(req, res, suffix) {
+  try {
+    const headers = {};
+    if (TTS_API_KEY) headers.Authorization = `Bearer ${TTS_API_KEY}`;
+    if (req.body && Object.keys(req.body).length) {
+      headers['Content-Type'] = 'application/json';
+    }
+    const response = await fetch(`${TTS_BASE_URL}${suffix}`, {
+      method: req.method,
+      headers,
+      body: req.method === 'GET' ? undefined : JSON.stringify(req.body || {})
+    });
+    res.status(response.status);
+    const contentType = response.headers.get('content-type');
+    if (contentType) res.setHeader('Content-Type', contentType);
+    if (response.headers.get('cache-control')) {
+      res.setHeader('Cache-Control', response.headers.get('cache-control'));
+    }
+    // Chuyển tiếp header của TTS server. X-TTS-Speed-Applied=0 nghĩa là widget phải tự chỉnh tốc độ.
+    for (const name of ['x-tts-voice', 'x-tts-speed-applied']) {
+      const value = response.headers.get(name);
+      if (value) res.setHeader(name, value);
+    }
+    res.setHeader('Access-Control-Expose-Headers', 'X-TTS-Voice, X-TTS-Speed-Applied');
+    const data = Buffer.from(await response.arrayBuffer());
+    return res.send(data);
+  } catch (error) {
+    console.error('TTS proxy error:', error);
+    return res.status(502).json({
+      error: 'Máy chủ TTS chưa sẵn sàng.',
+      detail: `Không kết nối được TTS tại ${TTS_BASE_URL}. Chạy npm run dev, npm run serve hoặc npm start để khởi động cùng project.`
+    });
+  }
+}
+
+app.post('/v1/audio/speech', express.json({ limit: '2mb' }), (req, res) => proxyTts(req, res, '/v1/audio/speech'));
+app.post('/v1/audio/speech/chunks', express.json({ limit: '2mb' }), (req, res) => proxyTts(req, res, '/v1/audio/speech/chunks'));
+app.get('/v1/voices', (req, res) => proxyTts(req, res, '/v1/voices'));
+app.get('/vi-tts.js', (req, res) => {
+  if (!TTS_DIR) {
+    return res.status(404).send('Không tìm thấy client/vi-tts.js trong thư mục vi-tts-chatbox');
+  }
+  return res.sendFile(path.join(TTS_DIR, 'client', 'vi-tts.js'));
+});
+app.get('/tts-demo', (req, res) => {
+  if (!TTS_DIR) {
+    return res.status(404).send('Không tìm thấy thư mục vi-tts-chatbox');
+  }
+  return res.sendFile(path.join(TTS_DIR, 'examples', 'demo.html'));
+});
 
 app.get('/health', (req, res) => {
   res.json({ ok: true, status: 'healthy', ollama: OLLAMA_BASE_URL, model: OLLAMA_MODEL });

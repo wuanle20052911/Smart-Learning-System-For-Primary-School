@@ -111,6 +111,9 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
    npm run dev
    ```
 
+   Lần chạy đầu, tạo môi trường TTS theo hướng dẫn bên dưới trước. Lệnh này khởi động cùng lúc Vite,
+   backend và TTS; nhấn `Ctrl+C` để dừng tất cả.
+
 9. Tạo hoặc cập nhật vector store cho chatbot từ Supabase Storage:
 
    ```bash
@@ -125,14 +128,38 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
 
    Cả embedding lẫn model trả lời đều chạy qua Ollama. Chatbot chỉ gửi các đoạn có bằng chứng vào model, kiểm tra ID nguồn model trả về và từ chối câu trả lời không có trích dẫn hợp lệ. Nút **Xem các đoạn truy xuất** trong cửa sổ chat hiển thị các đoạn top‑K cùng điểm tương đồng để kiểm tra luồng tìm kiếm.
 
-   Vite sẽ chạy tại `http://localhost:5173` và chuyển tiếp các request `/api`
-   tới backend ở port `3000`. Trong một terminal khác, chạy backend:
+   Vite chạy tại `http://localhost:5173`, backend tại port `3000` và TTS tại port `8000`.
+
+   ### TTS tiếng Việt cho chatbox học tập
+
+   Chatbox trợ lý học tập dùng widget `vi-tts-chatbox` nằm trong thư mục `vi-tts-chatbox/vi-tts-chatbox`.
+   Mỗi tin bot có nút đọc, có thể bật tự đọc và điều chỉnh tốc độ, âm lượng. Chatbox dùng một giọng
+   Edge Neural tiếng Việt cố định, không có lựa chọn giọng hay hiệu ứng robot và không tự chuyển sang
+   giọng trình duyệt khi server TTS không khả dụng; lỗi sẽ được hiển thị trong chatbox.
+
+   Tạo virtualenv riêng cho server TTS từ thư mục gốc repo. Nếu terminal đang hiện `(.venv)` của
+   virtualenv khác, thoát bằng `deactivate` trước. Trong Git Bash dùng dấu `/`:
 
    ```bash
-   npm run serve
+   py -3 -m venv vi-tts-chatbox/vi-tts-chatbox/server/.venv
+   ./vi-tts-chatbox/vi-tts-chatbox/server/.venv/Scripts/python.exe -m pip install -r vi-tts-chatbox/vi-tts-chatbox/server/requirements.txt
    ```
 
-   Hoặc chạy cả quy trình production:
+   Trong Windows PowerShell, dùng dấu `\` và toán tử `&` để chạy Python trong virtualenv:
+
+   ```powershell
+   py -3 -m venv vi-tts-chatbox\vi-tts-chatbox\server\.venv
+   & .\vi-tts-chatbox\vi-tts-chatbox\server\.venv\Scripts\python.exe -m pip install -r vi-tts-chatbox\vi-tts-chatbox\server\requirements.txt
+   ```
+
+   Việc tạo môi trường và cài dependencies chỉ cần làm một lần. `npm run dev`, `npm run serve` và
+   `npm start` đều tự khởi động server Edge TTS (cần internet); `npm run tts` vẫn có thể dùng riêng
+   nếu chỉ muốn chạy TTS.
+
+   Demo độc lập: `http://localhost:3000/tts-demo`. Có thể đặt `TTS_BASE_URL` và `TTS_API_KEY` trong
+   `.env` nếu server TTS chạy ở máy/cổng khác.
+
+   Hoặc chạy bản production; lệnh này build frontend rồi tự khởi động backend và TTS:
 
    ```bash
    npm start
