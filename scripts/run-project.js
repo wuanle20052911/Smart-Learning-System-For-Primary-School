@@ -31,10 +31,10 @@ function stopAll(code) {
   finishIfStopped();
 }
 
-function start(label, script) {
+function start(label, script, extraEnv = {}) {
   const child = spawn(process.execPath, [script], {
     cwd: root,
-    env: process.env,
+    env: { ...process.env, ...extraEnv },
     stdio: 'inherit'
   });
   const entry = { child, exited: false };
@@ -88,7 +88,7 @@ async function run() {
   if (apiHealth) {
     console.log(`[API] Reusing the existing server on port ${port}.`);
   } else {
-    start('API', path.join(root, 'server.js'));
+    start('API', path.join(root, 'server.js'), { TTS_MANAGED_EXTERNALLY: '1' });
   }
 
   if (ttsHealth) {

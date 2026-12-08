@@ -34,7 +34,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [showRetrievedChunks, setShowRetrievedChunks] = useState(false);
-  const [autoRead, setAutoRead] = useState(false);
+  const [autoRead, setAutoRead] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const [speed, setSpeed] = useState(0.95);
   const [volume, setVolume] = useState(1);
@@ -80,7 +80,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
     ttsAttachRef.current?.disconnect();
     ttsAttachRef.current = ttsRef.current.attach({
       container: messageListRef.current,
-      messageSelector: '.study-chat-message.assistant',
+      messageSelector: '.study-chat-message.assistant:not([role="status"])',
       autoRead,
       debounceMs: 900,
       button: true,
@@ -160,7 +160,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
         <label className="study-chat-volume"><span aria-hidden="true">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span><input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="Âm lượng đọc" /></label>
       </div>
       {ttsError && <p className="study-chat-tts-error" role="alert">{ttsError}</p>}
-      <div className="study-chat-messages" ref={messageListRef}>{messages.map((message, index) => <div className={`study-chat-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.plan?.assignments?.map((assignment) => <button className="study-chat-action" type="button" key={assignment.id} onClick={() => onOpenAssignment(assignment.id)}>📝 Mở {assignment.title}</button>)}{message.plan?.lesson && <button className="study-chat-action" type="button" onClick={() => onOpenLesson(message.plan.lesson.id)}>📘 Mở bài học</button>}{message.plan?.assignment && <button className="study-chat-action" type="button" onClick={() => onOpenAssignment(message.plan.assignment.id)}>📝 Mở bài tập</button>}{message.sources?.length > 0 && <div className="study-chat-sources"><strong>Nguồn:</strong>{message.sources.map((source) => <details key={source.id}><summary>{source.label}</summary><p>{source.excerpt}</p></details>)}</div>}{showRetrievedChunks && message.chunks?.length > 0 && <details className="study-chat-retrieved"><summary>Các đoạn đã truy xuất ({message.chunks.length})</summary>{message.chunks.map((chunk) => <div className="study-chat-retrieved-chunk" key={chunk.id}><strong>{chunk.label}</strong><span>Độ tương đồng: {Number(chunk.similarity).toFixed(3)}</span><p>{chunk.excerpt}</p></div>)}</details>}</div>)}{busy && <div className="study-chat-message assistant"><p className="study-chat-typing">Đang đọc câu hỏi và dữ liệu học tập...</p></div>}</div>
+      <div className="study-chat-messages" ref={messageListRef}>{messages.map((message, index) => <div className={`study-chat-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.plan?.assignments?.map((assignment) => <button className="study-chat-action" type="button" key={assignment.id} onClick={() => onOpenAssignment(assignment.id)}>📝 Mở {assignment.title}</button>)}{message.plan?.lesson && <button className="study-chat-action" type="button" onClick={() => onOpenLesson(message.plan.lesson.id)}>📘 Mở bài học</button>}{message.plan?.assignment && <button className="study-chat-action" type="button" onClick={() => onOpenAssignment(message.plan.assignment.id)}>📝 Mở bài tập</button>}{message.sources?.length > 0 && <div className="study-chat-sources"><strong>Nguồn:</strong>{message.sources.map((source) => <details key={source.id}><summary>{source.label}</summary><p>{source.excerpt}</p></details>)}</div>}{showRetrievedChunks && message.chunks?.length > 0 && <details className="study-chat-retrieved"><summary>Các đoạn đã truy xuất ({message.chunks.length})</summary>{message.chunks.map((chunk) => <div className="study-chat-retrieved-chunk" key={chunk.id}><strong>{chunk.label}</strong><span>Độ tương đồng: {Number(chunk.similarity).toFixed(3)}</span><p>{chunk.excerpt}</p></div>)}</details>}</div>)}      {busy && <div className="study-chat-message assistant" role="status"><p className="study-chat-typing">Đang đọc câu hỏi và dữ liệu học tập...</p></div>}</div>
       <div className="study-chat-starters">{starterPrompts.map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)}>{prompt}</button>)}</div>
       <button className="study-chat-debug-toggle" type="button" aria-pressed={showRetrievedChunks} onClick={() => setShowRetrievedChunks((value) => !value)}>{showRetrievedChunks ? 'Ẩn các đoạn truy xuất' : 'Xem các đoạn truy xuất'}</button>
       <form onSubmit={(event) => { event.preventDefault(); ask(input); }}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Hỏi trợ lý học tập..." aria-label="Tin nhắn" /><button type="submit" disabled={busy || !input.trim()} aria-label="Gửi tin nhắn">→</button></form>

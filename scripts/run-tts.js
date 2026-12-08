@@ -1,16 +1,46 @@
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const serverDirectory = path.resolve(__dirname, '..', 'vi-tts-chatbox', 'vi-tts-chatbox', 'server');
+const root = path.resolve(__dirname, '..');
+const serverDirectory = [
+  path.join(root, 'vi-tts-chatbox', 'server'),
+  path.join(root, 'vi-tts-chatbox', 'vi-tts-chatbox', 'server')
+].find((directory) => fs.existsSync(path.join(directory, 'app.py'))
+  && fs.existsSync(path.join(directory, 'requirements.txt')));
+
+if (!serverDirectory) {
+  console.error('[TTS] Could not find vi-tts-chatbox/server/app.py and requirements.txt.');
+  process.exit(1);
+}
+
+const virtualenvDirectory = path.join(serverDirectory, '.venv');
 const pythonPath = process.platform === 'win32'
-  ? path.join(serverDirectory, '.venv', 'Scripts', 'python.exe')
-  : path.join(serverDirectory, '.venv', 'bin', 'python');
+  ? path.join(virtualenvDirectory, 'Scripts', 'python.exe')
+  : path.join(virtualenvDirectory, 'bin', 'python');
+
+function runSetupCommand(command, args, label) {
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+  if (result.error || result.status !== 0) {
+    console.error(`[TTS] ${label} failed${result.error ? `: ${result.error.message}` : '.'}`);
+    process.exit(1);
+  }
+}
 
 if (!fs.existsSync(pythonPath)) {
-  console.error('TTS virtualenv not found. Create it with:');
-  console.error('py -3 -m venv vi-tts-chatbox/vi-tts-chatbox/server/.venv');
-  process.exit(1);
+  const pythonCommand = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
+  const pythonArgs = process.platform === 'win32' && !process.env.PYTHON ? ['-3'] : [];
+  runSetupCommand(pythonCommand, [...pythonArgs, '-m', 'venv', virtualenvDirectory], 'Creating Python virtual environment');
+}
+
+const dependenciesCheck = spawnSync(
+  pythonPath,
+  ['-c', 'import fastapi, uvicorn, pydantic, gtts, edge_tts'],
+  { cwd: serverDirectory, stdio: 'ignore' }
+);
+if (dependenciesCheck.error || dependenciesCheck.status !== 0) {
+  console.log('[TTS] Installing Python dependencies from vi-tts-chatbox/server/requirements.txt...');
+  runSetupCommand(pythonPath, ['-m', 'pip', 'install', '-r', path.join(serverDirectory, 'requirements.txt')], 'Installing Python dependencies');
 }
 
 const server = spawn(pythonPath, ['-m', 'uvicorn', 'app:app', '--port', '8000'], {
