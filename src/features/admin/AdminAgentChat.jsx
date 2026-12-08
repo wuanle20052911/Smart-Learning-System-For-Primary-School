@@ -25,7 +25,55 @@ export default function AdminAgentChat({ api, aiEnabled }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [speed, setSpeed] = useState(0.95);
+  const [ttsError, setTtsError] = useState('');
   const messageListRef = useRef(null);
+  const ttsRef = useRef(null);
+  const ttsAttachRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    const initializeTts = () => {
+      if (!active || !window.ViTTS) return;
+      const tts = window.ViTTS.init({ server: '', speed, volume });
+      ttsRef.current = tts;
+      tts.on('start', () => setTtsError(''));
+      tts.on('error', (error) => setTtsError(error?.message || 'Không thể phát giọng AI.'));
+      if (messageListRef.current) {
+        ttsAttachRef.current = tts.attach({
+          container: messageListRef.current,
+          messageSelector: '.admin-agent-message.assistant',
+          autoRead: false,
+          button: true,
+          textOf: (element) => element.querySelector(':scope > p')?.innerText || ''
+        });
+      }
+    };
+
+    if (window.ViTTS) initializeTts();
+    else {
+      const script = document.createElement('script');
+      script.src = '/vi-tts.js';
+      script.async = true;
+      script.onload = initializeTts;
+      document.head.appendChild(script);
+    }
+
+    return () => {
+      active = false;
+      ttsAttachRef.current?.disconnect();
+      ttsRef.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    ttsRef.current?.setVolume(volume);
+  }, [volume]);
+
+  useEffect(() => {
+    ttsRef.current?.setSpeed(speed);
+  }, [speed]);
 
   useEffect(() => {
     if (messageListRef.current) {
@@ -70,10 +118,32 @@ export default function AdminAgentChat({ api, aiEnabled }) {
 
   return <section className="admin-agent-card" id="admin-agent">
     <header className="admin-agent-header">
-      <img src="/img/robot.png" alt="" />
+      <div className="admin-agent-audio">
+        <img src="/img/robot.png" alt="" />
+        <label className="admin-agent-volume" title={`Âm lượng đọc: ${Math.round(volume * 100)}%`}>
+          <span aria-hidden="true">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={volume}
+            onChange={(event) => setVolume(Number(event.target.value))}
+            aria-label="Âm lượng đọc câu trả lời"
+          />
+          <output>{Math.round(volume * 100)}%</output>
+        </label>
+        <span className="admin-agent-voice-mode"></span>
+        <label className="admin-agent-speed">
+          <span>Tốc độ</span>
+          <input type="range" min="0.8" max="1.2" step="0.05" value={speed} onChange={(event) => setSpeed(Number(event.target.value))} aria-label="Tốc độ đọc" />
+          <output>{speed.toFixed(2)}×</output>
+        </label>
+      </div>
       <div><h3>Trợ lý dữ liệu AI</h3><small>Hỏi về học sinh, lớp học, bài tập, điểm số và cảnh báo rủi ro.</small></div>
     </header>
     <div className="admin-agent-panel">
+      {ttsError && <p className="admin-agent-tts-error" role="alert">{ttsError}</p>}
       <div className="admin-agent-messages" ref={messageListRef} aria-live="polite">
         {!messages.length && <article className="admin-agent-message assistant">
           <p>Xin chào! Mình có thể giúp tra cứu dữ liệu học tập của nhà trường.</p>

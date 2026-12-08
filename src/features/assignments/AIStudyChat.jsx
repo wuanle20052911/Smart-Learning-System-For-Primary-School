@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const starterPrompts = ['Nay nên học bài gì?', 'Hôm nay con có bài tập gì không?', 'Hôm nay con nên luyện tập gì?', 'Bài học này nói về nội dung gì?'];
 
@@ -34,6 +34,77 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [showRetrievedChunks, setShowRetrievedChunks] = useState(false);
+  const [autoRead, setAutoRead] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [speed, setSpeed] = useState(0.95);
+  const [volume, setVolume] = useState(1);
+  const [ttsError, setTtsError] = useState('');
+  const ttsRef = useRef(null);
+  const ttsAttachRef = useRef(null);
+  const messageListRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    const initialize = () => {
+      if (!active || !window.ViTTS) return;
+      const tts = window.ViTTS.init({
+        server: '',
+        speed,
+        volume,
+        autoRead: false
+      });
+      ttsRef.current = tts;
+      tts.on('start', () => { setSpeaking(true); setTtsError(''); });
+      tts.on('end', () => setSpeaking(false));
+      tts.on('stop', () => setSpeaking(false));
+      tts.on('error', (error) => { setSpeaking(false); setTtsError(error?.message || 'Không thể phát giọng AI.'); });
+    };
+
+    if (window.ViTTS) initialize();
+    else {
+      const script = document.createElement('script');
+      script.src = '/vi-tts.js';
+      script.async = true;
+      script.onload = initialize;
+      document.head.appendChild(script);
+    }
+    return () => {
+      active = false;
+      ttsAttachRef.current?.disconnect();
+      ttsRef.current?.stop();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open || !ttsRef.current || !messageListRef.current) return;
+    ttsAttachRef.current?.disconnect();
+    ttsAttachRef.current = ttsRef.current.attach({
+      container: messageListRef.current,
+      messageSelector: '.study-chat-message.assistant',
+      autoRead,
+      debounceMs: 900,
+      button: true,
+      textOf: (element) => element.querySelector(':scope > p')?.innerText || ''
+    });
+  }, [open, autoRead]);
+
+  useEffect(() => {
+    if (messageListRef.current) {
+      messageListRef.current.scrollTop = messageListRef.current.scrollHeight;
+    }
+  }, [messages, busy]);
+
+  const stopSpeaking = () => ttsRef.current?.stop();
+
+  const changeSpeed = (nextSpeed) => {
+    setSpeed(nextSpeed);
+    ttsRef.current?.setSpeed(nextSpeed);
+  };
+
+  const changeVolume = (nextVolume) => {
+    setVolume(nextVolume);
+    ttsRef.current?.setVolume(nextVolume);
+  };
 
   const ask = async (question) => {
     const text = question.trim();
@@ -81,8 +152,15 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
   };
   return <div className={`study-chat ${open ? 'is-open' : ''}`}>
     {open && <section className="study-chat-panel" aria-label="Trợ lý học tập AI">
-      <header><div><span>✨</span><div><strong>Trợ lý MathJoy</strong><small>Hỏi bài và nhận gợi ý học tập cá nhân</small></div></div><button type="button" onClick={() => setOpen(false)} aria-label="Đóng chat">×</button></header>
-      <div className="study-chat-messages">{messages.map((message, index) => <div className={`study-chat-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.plan?.assignments?.map((assignment) => <button className="study-chat-action" type="button" key={assignment.id} onClick={() => onOpenAssignment(assignment.id)}>📝 Mở {assignment.title}</button>)}{message.plan?.lesson && <button className="study-chat-action" type="button" onClick={() => onOpenLesson(message.plan.lesson.id)}>📘 Mở bài học</button>}{message.plan?.assignment && <button className="study-chat-action" type="button" onClick={() => onOpenAssignment(message.plan.assignment.id)}>📝 Mở bài tập</button>}{message.sources?.length > 0 && <div className="study-chat-sources"><strong>Nguồn:</strong>{message.sources.map((source) => <details key={source.id}><summary>{source.label}</summary><p>{source.excerpt}</p></details>)}</div>}{showRetrievedChunks && message.chunks?.length > 0 && <details className="study-chat-retrieved"><summary>Các đoạn đã truy xuất ({message.chunks.length})</summary>{message.chunks.map((chunk) => <div className="study-chat-retrieved-chunk" key={chunk.id}><strong>{chunk.label}</strong><span>Độ tương đồng: {Number(chunk.similarity).toFixed(3)}</span><p>{chunk.excerpt}</p></div>)}</details>}</div>)}{busy && <div className="study-chat-message assistant"><p className="study-chat-typing">Đang đọc câu hỏi và dữ liệu học tập...</p></div>}</div>
+      <header><div><span>✨</span><div><strong>Trợ lý MathJoy</strong><small>Hỏi bài và nhận gợi ý học tập cá nhân</small></div></div><div className="study-chat-header-actions"><button type="button" className={speaking ? 'is-speaking' : ''} onClick={stopSpeaking} aria-label="Dừng đọc" title="Dừng đọc">🔇</button><button type="button" onClick={() => setOpen(false)} aria-label="Đóng chat">×</button></div></header>
+      <div className="study-chat-tts-controls" aria-label="Cài đặt đọc tiếng Việt">
+        <label><input type="checkbox" checked={autoRead} onChange={(event) => setAutoRead(event.target.checked)} /> Tự đọc</label>
+        <span className="study-chat-voice-mode"></span>
+        <label className="study-chat-speed"><span>Tốc độ</span><input type="range" min="0.8" max="1.2" step="0.05" value={speed} onChange={(event) => changeSpeed(Number(event.target.value))} /></label>
+        <label className="study-chat-volume"><span aria-hidden="true">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span><input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => changeVolume(Number(event.target.value))} aria-label="Âm lượng đọc" /></label>
+      </div>
+      {ttsError && <p className="study-chat-tts-error" role="alert">{ttsError}</p>}
+      <div className="study-chat-messages" ref={messageListRef}>{messages.map((message, index) => <div className={`study-chat-message ${message.role}`} key={`${message.role}-${index}`}><p>{message.text}</p>{message.plan?.assignments?.map((assignment) => <button className="study-chat-action" type="button" key={assignment.id} onClick={() => onOpenAssignment(assignment.id)}>📝 Mở {assignment.title}</button>)}{message.plan?.lesson && <button className="study-chat-action" type="button" onClick={() => onOpenLesson(message.plan.lesson.id)}>📘 Mở bài học</button>}{message.plan?.assignment && <button className="study-chat-action" type="button" onClick={() => onOpenAssignment(message.plan.assignment.id)}>📝 Mở bài tập</button>}{message.sources?.length > 0 && <div className="study-chat-sources"><strong>Nguồn:</strong>{message.sources.map((source) => <details key={source.id}><summary>{source.label}</summary><p>{source.excerpt}</p></details>)}</div>}{showRetrievedChunks && message.chunks?.length > 0 && <details className="study-chat-retrieved"><summary>Các đoạn đã truy xuất ({message.chunks.length})</summary>{message.chunks.map((chunk) => <div className="study-chat-retrieved-chunk" key={chunk.id}><strong>{chunk.label}</strong><span>Độ tương đồng: {Number(chunk.similarity).toFixed(3)}</span><p>{chunk.excerpt}</p></div>)}</details>}</div>)}{busy && <div className="study-chat-message assistant"><p className="study-chat-typing">Đang đọc câu hỏi và dữ liệu học tập...</p></div>}</div>
       <div className="study-chat-starters">{starterPrompts.map((prompt) => <button type="button" key={prompt} onClick={() => ask(prompt)}>{prompt}</button>)}</div>
       <button className="study-chat-debug-toggle" type="button" aria-pressed={showRetrievedChunks} onClick={() => setShowRetrievedChunks((value) => !value)}>{showRetrievedChunks ? 'Ẩn các đoạn truy xuất' : 'Xem các đoạn truy xuất'}</button>
       <form onSubmit={(event) => { event.preventDefault(); ask(input); }}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Hỏi trợ lý học tập..." aria-label="Tin nhắn" /><button type="submit" disabled={busy || !input.trim()} aria-label="Gửi tin nhắn">→</button></form>

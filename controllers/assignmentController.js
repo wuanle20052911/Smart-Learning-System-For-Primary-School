@@ -6,6 +6,7 @@ const { getSupabaseClient } = require('../models/supabaseClient');
 const { normalizeDueAt } = require('../services/assignmentDeadline');
 const { buildPersonalizedDraft } = require('../services/personalizedAssignment');
 const { GAME_TYPES, normalizeGameQuestions, normalizeGameSettings } = require('../services/gameAssignments');
+const { notifyAssignmentRecipients } = require('../services/emailAutomation');
 
 function normalize(body = {}) {
   const questions = Array.isArray(body.questions) ? body.questions : [];
@@ -91,7 +92,13 @@ async function create(req, res) {
       if (error) throw error;
       if (!lesson) throw new Error('Chỉ được liên kết bài tập với bài học của giáo viên hiện tại.');
     }
-    return res.status(201).json({ assignment: await assignmentModel.create(req.accessToken, req.user.id, payload.assignment, payload.questions) });
+    const assignment = await assignmentModel.create(req.accessToken, req.user.id, payload.assignment, payload.questions);
+    if (assignment.published) {
+      notifyAssignmentRecipients(assignment).catch((error) => {
+        console.error('Could not send new-assignment Gmail notifications:', error);
+      });
+    }
+    return res.status(201).json({ assignment });
   } catch (error) {
     console.error('Could not create assignment:', error);
     return res.status(400).json({ error: error.message || 'Không thể tạo bài tập.' });

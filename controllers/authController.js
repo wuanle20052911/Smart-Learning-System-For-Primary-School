@@ -2,6 +2,7 @@ const userModel = require('../models/userModel');
 const { clearAuthCache } = require('../middleware/requireAuth');
 const { normalizeVietnameseMobilePhone } = require('../services/phoneNumber');
 const { recordAdminActionOrRespond } = require('../services/adminAudit');
+const { notifyAccountCreated } = require('../services/emailNotification');
 
 function isMissingParentPhoneMigration(error) {
   return ['42703', 'PGRST204'].includes(error.code) && /phone_number/i.test(error.message || '');
@@ -82,6 +83,12 @@ async function registerParent(req, res) {
 
   try {
     const data = await userModel.registerParent(normalizedEmail, password, fullName.trim());
+    notifyAccountCreated({
+      email: normalizedEmail,
+      fullName: fullName.trim(),
+      role: 'parent',
+      loginUrl: process.env.APP_PUBLIC_URL || null
+    }).catch((error) => console.error('Could not send parent account Gmail:', error));
     return res.status(201).json({
       user: data.user,
       profile: data.profile,
@@ -123,6 +130,13 @@ async function createTeacher(req, res) {
 
   try {
     const teacher = await userModel.createTeacher(email.trim().toLowerCase(), password, fullName.trim());
+    notifyAccountCreated({
+      email: teacher.email || email.trim().toLowerCase(),
+      fullName: teacher.full_name || fullName.trim(),
+      role: 'teacher',
+      password,
+      loginUrl: process.env.APP_PUBLIC_URL || null
+    }).catch((error) => console.error('Could not send teacher account Gmail:', error));
     if (!await recordAdminActionOrRespond(req, res, {
       action: 'teacher.created',
       target_type: 'teacher',
