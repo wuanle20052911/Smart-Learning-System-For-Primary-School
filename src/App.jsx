@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import AdminPage from './pages/AdminPage.jsx';
+import AdminAuditLogPage from './pages/AdminAuditLogPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import StudentHomePage from './pages/StudentHomePage.jsx';
@@ -24,6 +25,7 @@ import LessonStudio from './features/lessons/LessonStudio.jsx';
 import { api, readSession, sessionKey } from './services/api.js';
 import { go, logout } from './services/auth.js';
 import './styles.css';
+import './pages/AdminPage.css';
 
 function App() {
   const [path, setPath] = useState(window.location.pathname);
@@ -33,10 +35,13 @@ function App() {
     return () => window.removeEventListener('popstate', update);
   }, []);
   useEffect(() => {
+    const adminStyles = import.meta.env.DEV
+      ? ['/css/admin.css', '/css/admin-dashboard.css']
+      : ['/public/css/admin.css', '/public/css/admin-dashboard.css'];
     const styles = path === '/' || path === '/auth' || path === '/auth/callback'
       ? ['/public/css/auth.css']
-      : path === '/admin' || path === '/admin/settings'
-        ? ['/public/css/admin.css', '/public/css/admin-dashboard.css']
+      : path === '/admin' || path === '/admin/settings' || path === '/admin/audit-logs'
+        ? adminStyles
         : path === '/teacher'
           ? ['/public/css/teacher.css']
           : path === '/parent'
@@ -68,6 +73,10 @@ function App() {
   if (path === '/admin/settings') {
     if (role !== 'admin') return <AccessDenied destination={homePath} go={go} />;
     return <AdminPage Brand={Brand} api={api} logout={logout} go={go} settingsView />;
+  }
+  if (path === '/admin/audit-logs') {
+    if (role !== 'admin') return <AccessDenied destination={homePath} go={go} />;
+    return <AdminAuditLogPage Brand={Brand} api={api} logout={logout} go={go} />;
   }
   if (path === '/teacher') {
     if (!['teacher', 'admin'].includes(role)) return <AccessDenied destination={homePath} go={go} />;

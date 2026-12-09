@@ -1,15 +1,7 @@
 const { getAIFeaturesEnabled, setAIFeaturesEnabled } = require('../services/aiFeatureSettings');
-
-function adminOnly(req, res) {
-  if (req.profile?.role !== 'admin') {
-    res.status(403).json({ error: 'Chỉ quản trị viên mới được thay đổi cài đặt AI.' });
-    return false;
-  }
-  return true;
-}
+const { recordAdminActionOrRespond } = require('../services/adminAudit');
 
 async function getSettings(req, res) {
-  if (!adminOnly(req, res)) return;
   try {
     return res.json({ enabled: await getAIFeaturesEnabled() });
   } catch (error) {
@@ -19,12 +11,17 @@ async function getSettings(req, res) {
 }
 
 async function updateSettings(req, res) {
-  if (!adminOnly(req, res)) return;
   if (typeof req.body?.enabled !== 'boolean') {
     return res.status(400).json({ error: 'Trạng thái AI phải là true hoặc false.' });
   }
   try {
     const enabled = await setAIFeaturesEnabled(req.body.enabled, req.user.id);
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: enabled ? 'ai.enabled' : 'ai.disabled',
+      target_type: 'system_setting',
+      target_id: 'ai_features_enabled',
+      details: { enabled }
+    })) return;
     return res.json({ enabled, message: enabled ? 'Đã bật các chức năng AI.' : 'Đã tắt các chức năng AI.' });
   } catch (error) {
     console.error('Could not update AI feature settings:', error);

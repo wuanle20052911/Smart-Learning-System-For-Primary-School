@@ -1,5 +1,6 @@
 const express = require('express');
 const requireAuth = require('../middleware/requireAuth');
+const adminOnly = require('../middleware/adminOnly');
 const parentController = require('../controllers/parentController');
 
 const router = express.Router();
@@ -14,8 +15,8 @@ router.delete('/children/:studentId', parentController.parentOnly, parentControl
 router.patch('/requests/:requestId', parentController.parentOnly, parentController.respondToRequest);
 router.get('/requests/mine', parentController.studentOnly, parentController.myRequests);
 router.post('/requests', parentController.studentOnly, parentController.createRequest);
-router.get('/links', parentController.adminOnly, parentController.listLinks);
-router.post('/links', parentController.adminOnly, parentController.createLink);
-router.delete('/links/:parentId/:studentId', parentController.adminOnly, parentController.removeLink);
+router.get('/links', adminOnly, parentController.listLinks);
+router.post('/links', adminOnly, parentController.createLink);
+router.delete('/links/:parentId/:studentId', adminOnly, parentController.removeLink);
 
 module.exports = router;

@@ -254,6 +254,38 @@ async function managerUpdateClass(client, classId, name, grade, teacherId) {
   }
 }
 
+async function updateSubject(client, subjectId, name, description) {
+  const { data, error } = await client
+    .from('subjects')
+    .update({ name, description })
+    .eq('id', subjectId)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function createSubject(client, payload) {
+  const { data, error } = await client
+    .from('subjects')
+    .insert(payload)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+async function removeSubject(client, subjectId) {
+  const { data, error } = await client
+    .from('subjects')
+    .delete()
+    .eq('id', subjectId)
+    .select('id,name')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
 module.exports = {
   getSupabaseClient,
   list,
@@ -268,6 +300,9 @@ module.exports = {
   managerAddClassMember,
   managerListClassStudents,
   managerRemoveClassMember,
+  createSubject,
+  updateSubject,
+  removeSubject,
   createLocalSchoolClass,
   addLocalStudentToClass,
   listLocalClasses,

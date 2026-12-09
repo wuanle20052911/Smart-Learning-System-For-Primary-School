@@ -25,6 +25,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || 'http://localhost:11434').replace(/\/$/, '');
 const DEFAULT_MODEL = 'deepseek-r1:8b';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || DEFAULT_MODEL;
+const TTS_BASE_URL = (process.env.TTS_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const TTS_API_KEY = process.env.TTS_API_KEY || '';
 
 app.use(express.json({ limit: '10mb' }));
 app.use('/api/auth', authRoutes);
