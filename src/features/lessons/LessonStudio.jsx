@@ -5,7 +5,6 @@ import LessonGameSession from './LessonGameSession.jsx';
 import { compressStoryImage } from '../../services/imageCompression.js';
 
 const MAX_FILE_BYTES = 6 * 1024 * 1024;
-const MAX_STORY_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_STORY_SLIDES = 20;
 const storyImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const fileTypes = {
@@ -66,6 +65,8 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
   const [draggedSlide, setDraggedSlide] = useState(null);
   const storySlidesContainerRef = useRef(null);
   const storySlidePositionsRef = useRef(null);
+  const storyDragAutoScrollRef = useRef(null);
+  const storyDragPointerXRef = useRef(null);
   const [file, setFile] = useState(null);
   const [sourceMode, setSourceMode] = useState('local');
   const [sampleBucket, setSampleBucket] = useState('Math4');
@@ -149,6 +150,30 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       .catch((error) => onMessage(`Không thể tải chương: ${error.message}`));
   }, [subjectId]);
 
+  useEffect(() => () => stopStoryDragAutoScroll(), []);
+
+  // Theo dõi con trỏ trên toàn trang khi đang kéo ảnh, để vẫn tự cuộn khi kéo ra ngoài mép khung.
+  useEffect(() => {
+    if (!draggedSlide) return undefined;
+    const handleDocumentDragOver = (event) => {
+      const container = storySlidesContainerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const verticalMargin = 80;
+      if (event.clientY < rect.top - verticalMargin || event.clientY > rect.bottom + verticalMargin) {
+        storyDragPointerXRef.current = null;
+        return;
+      }
+      event.preventDefault();
+      autoScrollStorySlides(event.clientX);
+    };
+    document.addEventListener('dragover', handleDocumentDragOver);
+    return () => {
+      document.removeEventListener('dragover', handleDocumentDragOver);
+      stopStoryDragAutoScroll();
+    };
+  }, [draggedSlide]);
+
   useEffect(() => {
     if (sourceMode !== 'sample') return;
     setSampleLoading(true);
@@ -223,8 +248,8 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
-    if (files.some((image) => !storyImageTypes.has(image.type) || image.size > MAX_STORY_IMAGE_BYTES)) {
-      onMessage('Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF, tối đa 5 MB mỗi ảnh.');
+    if (files.some((image) => !storyImageTypes.has(image.type))) {
+      onMessage('Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.');
       return;
     }
     const availableSlots = MAX_STORY_SLIDES - storySlides.length;
@@ -268,6 +293,52 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       nextSlides.splice(toIndex, 0, movedSlide);
       return nextSlides;
     });
+  };
+
+  const stopStoryDragAutoScroll = () => {
+    if (storyDragAutoScrollRef.current !== null) {
+      cancelAnimationFrame(storyDragAutoScrollRef.current);
+      storyDragAutoScrollRef.current = null;
+    }
+    storyDragPointerXRef.current = null;
+  };
+
+  const autoScrollStorySlides = (clientX) => {
+    const container = storySlidesContainerRef.current;
+    if (!container) return;
+    storyDragPointerXRef.current = clientX;
+    if (storyDragAutoScrollRef.current !== null) return;
+
+    const scrollEdge = 110;
+    const tick = () => {
+      const pointerX = storyDragPointerXRef.current;
+      if (pointerX === null) {
+        storyDragAutoScrollRef.current = null;
+        return;
+      }
+      const rect = container.getBoundingClientRect();
+      const edge = Math.min(scrollEdge, rect.width / 3);
+      // Khoảng cách âm nghĩa là con trỏ đã ra ngoài mép khung: cuộn tốc độ tối đa.
+      const distanceFromLeft = Math.max(0, pointerX - rect.left);
+      const distanceFromRight = Math.max(0, rect.right - pointerX);
+      const maxScrollLeft = container.scrollWidth - container.clientWidth;
+      let speed = 0;
+
+      if (distanceFromLeft < edge && container.scrollLeft > 0) {
+        speed = -Math.max(4, Math.ceil((edge - distanceFromLeft) / 6));
+      } else if (distanceFromRight < edge && container.scrollLeft < maxScrollLeft) {
+        speed = Math.max(4, Math.ceil((edge - distanceFromRight) / 6));
+      }
+
+      if (speed) {
+        container.scrollLeft += speed;
+        storyDragAutoScrollRef.current = requestAnimationFrame(tick);
+      } else {
+        storyDragAutoScrollRef.current = null;
+      }
+    };
+
+    tick();
   };
 
   const selectSampleFile = async (objectPath) => {
@@ -381,8 +452,12 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       onMessage('Hãy chọn môn học và tạo/chọn chương trước.');
       return;
     }
-    if (!title.trim() || (!content.trim() && !file && !sampleSource && !editingLesson?.source_path)) {
-      onMessage('Nhập tên bài học và nội dung hoặc chọn tài liệu.');
+    if (!title.trim()) {
+      onMessage('Nhập tên bài học.');
+      return;
+    }
+    if (!content.trim() && !file && !sampleSource && !editingLesson?.source_path && storySlides.length === 0) {
+      onMessage('Nhập nội dung, chọn tài liệu hoặc thêm ít nhất một ảnh slide.');
       return;
     }
     setBusy(true);
@@ -476,13 +551,17 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
         <label>Nội dung cho học sinh<textarea rows="6" value={content} onChange={(event) => setContent(event.target.value)} placeholder="Nội dung được trích từ tài liệu hoặc nhập trực tiếp. Nội dung này giúp AI tạo bài tập." /></label>
         <section className="lesson-story-editor">
           <div className="lesson-story-editor-heading"><div><strong>Truyện tranh mở đầu bài học</strong><small>Kéo thả các ảnh trên hàng để thay đổi thứ tự như các slide.</small></div><span>{storySlides.length}/{MAX_STORY_SLIDES}</span></div>
-          <label className="lesson-story-picker"><span>＋</span><b>Thêm ảnh vào câu chuyện</b><small>JPG, PNG, WEBP hoặc GIF · tối đa 5 MB mỗi ảnh</small><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={selectStoryImages} disabled={busy || storySlides.length >= MAX_STORY_SLIDES} /></label>
-          {storySlides.length > 0 && <div className="lesson-story-slides" ref={storySlidesContainerRef}>{storySlides.map((slide, index) => <article
+          <label className="lesson-story-picker"><span>＋</span><b>Thêm ảnh vào câu chuyện</b><small>JPG, PNG, WEBP hoặc GIF</small><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={selectStoryImages} disabled={busy || storySlides.length >= MAX_STORY_SLIDES} /></label>
+          {storySlides.length > 0 && <div
+            className={`lesson-story-slides${draggedSlide ? ' is-reordering' : ''}`}
+            ref={storySlidesContainerRef}
+            onDragOver={(event) => { event.preventDefault(); }}
+          >{storySlides.map((slide, index) => <article
             className={`lesson-story-slide${draggedSlide === slide.id ? ' is-dragged' : ''}${dropSlideId === slide.id ? ' is-drop-target' : ''}`}
             key={slide.id}
             data-slide-id={slide.id}
             draggable
-            onDragStart={(event) => { setDraggedSlide(slide.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', slide.id); }}
+            onDragStart={(event) => { setDraggedSlide(slide.id); storyDragPointerXRef.current = event.clientX; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', slide.id); }}
             onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
             onDragEnter={(event) => {
               event.preventDefault();
@@ -490,8 +569,8 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
               setDropSlideId(slide.id);
               moveStorySlide(draggedSlide, slide.id);
             }}
-            onDrop={(event) => { event.preventDefault(); setDraggedSlide(null); setDropSlideId(null); }}
-            onDragEnd={() => { setDraggedSlide(null); setDropSlideId(null); }}
+            onDrop={(event) => { event.preventDefault(); stopStoryDragAutoScroll(); setDraggedSlide(null); setDropSlideId(null); }}
+            onDragEnd={() => { stopStoryDragAutoScroll(); setDraggedSlide(null); setDropSlideId(null); }}
           >
             <div className="lesson-story-slide-top"><span className="lesson-story-drag-handle" aria-hidden="true" title="Kéo để đổi thứ tự">⠿</span><strong>Slide {index + 1}</strong><button type="button" className="lesson-story-remove" disabled={busy} onClick={() => removeStorySlide(index)}>Xóa</button></div>
             <img src={slide.previewUrl} alt={`Ảnh ${index + 1}: ${slide.file?.name || 'trong câu chuyện'}`} />

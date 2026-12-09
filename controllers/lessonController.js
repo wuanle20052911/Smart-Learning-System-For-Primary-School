@@ -209,8 +209,8 @@ async function uploadStoryImage(req, res) {
   if (!allowedStoryImageTypes.has(contentType)) {
     return res.status(400).json({ error: 'Chỉ hỗ trợ ảnh JPG, PNG, WEBP hoặc GIF.' });
   }
-  if (contentBase64.length > 7 * 1024 * 1024 || !/^[\da-z+/]+={0,2}$/i.test(contentBase64)) {
-    return res.status(413).json({ error: 'Ảnh trống hoặc vượt quá 5 MB.' });
+  if (!/^[\da-z+/]+={0,2}$/i.test(contentBase64)) {
+    return res.status(413).json({ error: 'Ảnh không hợp lệ.' });
   }
 
   try {
@@ -221,8 +221,8 @@ async function uploadStoryImage(req, res) {
       'image/webp': buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP',
       'image/gif': buffer.length >= 6 && ['GIF87a', 'GIF89a'].includes(buffer.toString('ascii', 0, 6))
     };
-    if (!buffer.length || buffer.length > 5 * 1024 * 1024 || !signatures[contentType]) {
-      return res.status(400).json({ error: 'Ảnh không hợp lệ hoặc vượt quá 5 MB.' });
+    if (!buffer.length || !signatures[contentType]) {
+      return res.status(400).json({ error: 'Ảnh không hợp lệ.' });
     }
     const originalName = path.basename(fileName.trim()).slice(0, 255);
     const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-120) || 'story-image';
