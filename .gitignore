@@ -9,3 +9,4 @@ dist/
 /data/knowledge-base.sqlite3.tmp
 /data/chat-history.sqlite3
 /data/chat-history.sqlite3.tmp
+__pycache__/

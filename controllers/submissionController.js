@@ -2,6 +2,8 @@ const assignmentModel = require('../models/assignmentModel');
 const submissionModel = require('../models/submissionModel');
 const { isAssignmentClosed } = require('../services/assignmentDeadline');
 const { isCorrect } = require('../services/answerReview');
+const gradeExportModel = require('../models/gradeExportModel');
+const gradeExport = require('../services/gradeExport');
 
 async function create(req, res) {
   try {
@@ -54,4 +56,56 @@ async function addFeedback(req, res) {
   }
 }
 
-module.exports = { create, listForStudent, listForTeacher, getForTeacher, addFeedback };
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Chỉ giáo viên phụ trách (người tạo hoặc giáo viên được phân công) mới được xuất điểm của lớp.
+function canExportClass(profile, classRow) {
+  if (profile?.role !== 'teacher' || !classRow) return false;
+  return classRow.created_by === profile.id || classRow.assigned_teacher_id === profile.id;
+}
+
+async function exportGrades(req, res) {
+  const classId = typeof req.query?.class_id === 'string' ? req.query.class_id : '';
+  const assignmentId = typeof req.query?.assignment_id === 'string' && req.query.assignment_id ? req.query.assignment_id : null;
+  if (req.profile?.role !== 'teacher') {
+    return res.status(403).json({ error: 'Chỉ giáo viên phụ trách lớp mới được xuất file điểm.' });
+  }
+  if (!UUID_PATTERN.test(classId) || (assignmentId && !UUID_PATTERN.test(assignmentId))) {
+    return res.status(400).json({ error: 'Hãy chọn lớp (và bài tập) hợp lệ để xuất điểm.' });
+  }
+  try {
+    const classRow = await gradeExportModel.getClass(req.accessToken, classId);
+    if (!canExportClass(req.profile, classRow)) {
+      return res.status(403).json({ error: 'Bạn không có quyền xuất điểm của lớp này.' });
+    }
+    const data = await gradeExportModel.loadExportData(req.accessToken, req.user.id, classId, assignmentId);
+    const assignment = assignmentId ? data.assignments[0] : null;
+    if (assignmentId && !assignment) {
+      return res.status(404).json({ error: 'Không tìm thấy bài tập đã giao cho lớp này.' });
+    }
+    const now = Date.now();
+    const sheet = gradeExport.buildGradeSheet({
+      classInfo: classRow,
+      teacherName: req.profile.full_name || req.profile.email,
+      students: data.students,
+      assignments: data.assignments,
+      assignment,
+      submissions: data.submissions,
+      feedback: data.feedback,
+      now
+    });
+    const buffer = await gradeExport.writeGradeWorkbook(sheet);
+    const fileName = gradeExport.buildExportFileName({ className: classRow.name, assignmentTitle: assignment?.title, now });
+    res.set({
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': gradeExport.contentDisposition(fileName),
+      'Cache-Control': 'no-store'
+    });
+    return res.send(buffer);
+  } catch (error) {
+    console.error('Could not export grades:', error);
+    return res.status(500).json({ error: 'Không thể xuất file điểm.' });
+  }
+}
+
+module.exports = { create, listForStudent, listForTeacher, getForTeacher, addFeedback, exportGrades, canExportClass };

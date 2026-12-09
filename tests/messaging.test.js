@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildContacts, summarizeThreads, findContact, normalizeMessageBody } = require('../services/messaging');
+const { buildContacts, summarizeThreads, findContact, normalizeMessageBody, createTtlCache } = require('../services/messaging');
 
 const users = [
   { id: 'p1', full_name: 'Chị Lan', role: 'parent' },
@@ -87,4 +87,35 @@ test('message bodies are trimmed and limited to 2000 characters', () => {
   assert.throws(() => normalizeMessageBody(42), /không được để trống/);
   assert.throws(() => normalizeMessageBody('a'.repeat(2001)), /2000/);
   assert.equal(normalizeMessageBody('a'.repeat(2000)).length, 2000);
+});
+
+test('contact cache reuses a loaded value until it expires, and shares concurrent loads', async () => {
+  let clock = 0;
+  let loads = 0;
+  const cache = createTtlCache({ ttlMs: 1000, now: () => clock });
+  const load = async () => { loads += 1; return `v${loads}`; };
+  const [first, second] = await Promise.all([cache.get('t1', load), cache.get('t1', load)]);
+  assert.equal(first, 'v1');
+  assert.equal(second, 'v1');
+  assert.equal(await cache.get('t1', load), 'v1');
+  clock = 1001;
+  assert.equal(await cache.get('t1', load), 'v2');
+  assert.equal(loads, 2);
+});
+
+test('contact cache can be bypassed with fresh and cleared', async () => {
+  let loads = 0;
+  const cache = createTtlCache({ ttlMs: 60000 });
+  const load = async () => { loads += 1; return loads; };
+  assert.equal(await cache.get('k', load), 1);
+  assert.equal(await cache.get('k', load, { fresh: true }), 2);
+  assert.equal(await cache.get('k', load), 2);
+  cache.clear();
+  assert.equal(await cache.get('k', load), 3);
+});
+
+test('a failed load is not cached', async () => {
+  const cache = createTtlCache({ ttlMs: 60000 });
+  await assert.rejects(cache.get('k', async () => { throw new Error('down'); }));
+  assert.equal(await cache.get('k', async () => 'ok'), 'ok');
 });

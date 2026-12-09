@@ -1,9 +1,15 @@
 const { getSupabaseAdminClient } = require('./supabaseAdminClient');
-const { buildContacts, summarizeThreads, findContact, normalizeMessageBody } = require('../services/messaging');
+const { buildContacts, summarizeThreads, findContact, normalizeMessageBody, createTtlCache } = require('../services/messaging');
 const { notifyMessage } = require('../services/emailNotification');
 
 const MESSAGE_FIELDS = 'id,student_id,parent_id,teacher_id,sender_id,body,created_at,read_at';
 const THREAD_PAGE = 200;
+
+// Danh bạ (ai được nhắn với ai) cần ~6 lượt hỏi Supabase nối tiếp nhau nhưng hiếm khi đổi,
+// nên nhớ 60 giây cho mỗi tài khoản. Khi không tìm thấy cuộc trò chuyện thì tải lại ngay một lần
+// để liên kết phụ huynh hay lớp mới vẫn dùng được liền.
+const CONTACTS_TTL_MS = 60 * 1000;
+const contactsCache = createTtlCache({ ttlMs: CONTACTS_TTL_MS });
 
 async function fetchAll(buildQuery) {
   const rows = [];
@@ -73,17 +79,35 @@ async function loadContacts(client, viewer) {
     .filter((contact) => (viewer.role === 'parent' ? contact.parent.id : contact.teacher.id) === viewer.id);
 }
 
+function cachedContacts(client, viewer, options) {
+  return contactsCache.get(`${viewer.role}:${viewer.id}`, () => loadContacts(client, viewer), options);
+}
+
+async function resolveContact(client, viewer, studentId, otherId) {
+  const contact = findContact(await cachedContacts(client, viewer), viewer, studentId, otherId)
+    || findContact(await cachedContacts(client, viewer, { fresh: true }), viewer, studentId, otherId);
+  if (!contact) throw forbidden();
+  return contact;
+}
+
+function clearContactsCache() {
+  contactsCache.clear();
+}
+
 async function listThreads(viewer) {
   const client = getSupabaseAdminClient();
-  const contacts = await loadContacts(client, viewer);
-  if (!contacts.length) return [];
   const column = viewer.role === 'parent' ? 'parent_id' : 'teacher_id';
-  const { data: messages, error } = await client.from('parent_teacher_messages')
-    .select(MESSAGE_FIELDS)
-    .eq(column, viewer.id)
-    .order('created_at', { ascending: false })
-    .limit(3000);
+  // Danh bạ và tin nhắn không phụ thuộc nhau nên tải song song.
+  const [contacts, { data: messages, error }] = await Promise.all([
+    cachedContacts(client, viewer),
+    client.from('parent_teacher_messages')
+      .select(MESSAGE_FIELDS)
+      .eq(column, viewer.id)
+      .order('created_at', { ascending: false })
+      .limit(3000)
+  ]);
   if (error) throw error;
+  if (!contacts.length) return [];
   return summarizeThreads(contacts, messages || [], viewer.id);
 }
 
@@ -107,10 +131,52 @@ function threadQuery(client, contact) {
     .eq('teacher_id', contact.teacher.id);
 }
 
+const publicMessage = (message, viewerId) => ({
+  id: message.id,
+  body: message.body,
+  created_at: message.created_at,
+  read_at: message.read_at,
+  from_me: message.sender_id === viewerId
+});
+
+async function markRead(client, viewer, messages) {
+  const unreadIds = messages.filter((message) => message.sender_id !== viewer.id && !message.read_at).map((message) => message.id);
+  if (!unreadIds.length) return;
+  const readAt = new Date().toISOString();
+  const { error } = await client.from('parent_teacher_messages')
+    .update({ read_at: readAt }).in('id', unreadIds);
+  if (error) throw error;
+  messages.forEach((message) => { if (unreadIds.includes(message.id)) message.read_at = readAt; });
+}
+
+// Chỉ lấy tin từ mốc `after` trở đi (kèm trạng thái "đã xem" của tin cuối mình gửi) để hỏi tin mới thật nhẹ.
+async function getThreadUpdates(viewer, studentId, otherId, after) {
+  const client = getSupabaseAdminClient();
+  const contact = await resolveContact(client, viewer, studentId, otherId);
+  const [{ data, error }, { data: mine, error: mineError }] = await Promise.all([
+    threadQuery(client, contact)
+      .gte('created_at', after)
+      .order('created_at', { ascending: true })
+      .limit(THREAD_PAGE),
+    threadQuery(client, contact)
+      .eq('sender_id', viewer.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+  ]);
+  if (error) throw error;
+  if (mineError) throw mineError;
+  const messages = data || [];
+  await markRead(client, viewer, messages);
+  const latestMine = mine?.[0];
+  return {
+    messages: messages.map((message) => publicMessage(message, viewer.id)),
+    latest_mine: latestMine ? { id: latestMine.id, read_at: latestMine.read_at } : null
+  };
+}
+
 async function getThread(viewer, studentId, otherId) {
   const client = getSupabaseAdminClient();
-  const contact = findContact(await loadContacts(client, viewer), viewer, studentId, otherId);
-  if (!contact) throw forbidden();
+  const contact = await resolveContact(client, viewer, studentId, otherId);
 
   const { data, error } = await threadQuery(client, contact)
     .order('created_at', { ascending: false })
@@ -118,24 +184,11 @@ async function getThread(viewer, studentId, otherId) {
   if (error) throw error;
   const messages = (data || []).reverse();
 
-  const unreadIds = messages.filter((message) => message.sender_id !== viewer.id && !message.read_at).map((message) => message.id);
-  if (unreadIds.length) {
-    const readAt = new Date().toISOString();
-    const { error: readError } = await client.from('parent_teacher_messages')
-      .update({ read_at: readAt }).in('id', unreadIds);
-    if (readError) throw readError;
-    messages.forEach((message) => { if (unreadIds.includes(message.id)) message.read_at = readAt; });
-  }
+  await markRead(client, viewer, messages);
 
   return {
     contact,
-    messages: messages.map((message) => ({
-      id: message.id,
-      body: message.body,
-      created_at: message.created_at,
-      read_at: message.read_at,
-      from_me: message.sender_id === viewer.id
-    })),
+    messages: messages.map((message) => publicMessage(message, viewer.id)),
     truncated: messages.length === THREAD_PAGE
   };
 }
@@ -143,8 +196,7 @@ async function getThread(viewer, studentId, otherId) {
 async function sendMessage(viewer, studentId, otherId, rawBody) {
   const body = normalizeMessageBody(rawBody);
   const client = getSupabaseAdminClient();
-  const contact = findContact(await loadContacts(client, viewer), viewer, studentId, otherId);
-  if (!contact) throw forbidden();
+  const contact = await resolveContact(client, viewer, studentId, otherId);
   const { data, error } = await client.from('parent_teacher_messages')
     .insert({
       student_id: contact.student.id,
@@ -171,4 +223,4 @@ async function sendMessage(viewer, studentId, otherId, rawBody) {
   return { id: data.id, body: data.body, created_at: data.created_at, read_at: data.read_at, from_me: true };
 }
 
-module.exports = { listThreads, countUnread, getThread, sendMessage };
+module.exports = { listThreads, countUnread, getThread, getThreadUpdates, sendMessage, clearContactsCache };
