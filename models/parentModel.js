@@ -277,6 +277,8 @@ async function removeLink(parentId, studentId) {
     notFoundError.code = 'LINK_NOT_FOUND';
     throw notFoundError;
   }
+  // Gỡ liên kết thì phụ huynh và giáo viên phải mất quyền nhắn tin ngay, không đợi danh bạ hết hạn.
+  require('./messageModel').clearContactsCache();
   return data;
 }
 

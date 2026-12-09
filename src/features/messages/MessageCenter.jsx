@@ -2,6 +2,29 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const MAX_LENGTH = 2000;
 const POLL_MS = 15000;
+// Khi đang mở một cuộc trò chuyện thì hỏi tin mới thường hơn, mỗi lần chỉ lấy phần mới.
+const ACTIVE_POLL_MS = 4000;
+
+// Gộp tin mới vào cuộc trò chuyện (bỏ trùng theo id) và cập nhật "đã xem" cho tin cuối mình gửi.
+function mergeUpdates(conversation, update) {
+  const known = new Set(conversation.messages.map((message) => message.id));
+  const added = update.messages.filter((message) => !known.has(message.id));
+  const latestMine = update.latest_mine;
+  const needsRead = latestMine?.read_at && conversation.messages.some((message) => message.id === latestMine.id && !message.read_at);
+  if (!added.length && !needsRead) return conversation;
+  // Tin mình vừa gửi có thể về qua lượt hỏi trước khi lượt gửi trả lời: bỏ bản "Đang gửi" trùng nội dung.
+  const arrivedMine = added.filter((message) => message.from_me).map((message) => message.body);
+  const messages = [...conversation.messages.filter((message) => {
+    if (!message.pending) return true;
+    const index = arrivedMine.indexOf(message.body);
+    if (index === -1) return true;
+    arrivedMine.splice(index, 1);
+    return false;
+  }), ...added]
+    .map((message) => (needsRead && message.id === latestMine.id ? { ...message, read_at: latestMine.read_at } : message))
+    .sort((left, right) => (left.pending ? 1 : 0) - (right.pending ? 1 : 0) || new Date(left.created_at) - new Date(right.created_at));
+  return { ...conversation, messages };
+}
 
 function initials(name) {
   return (name || '?').trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
@@ -43,11 +66,14 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
   const [conversationLoading, setConversationLoading] = useState(false);
   const [conversationError, setConversationError] = useState('');
   const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const listEndRef = useRef(null);
   const activeKeyRef = useRef('');
   activeKeyRef.current = activeKey;
+  const threadsRef = useRef(threads);
+  threadsRef.current = threads;
+  const conversationRef = useRef(conversation);
+  conversationRef.current = conversation;
 
   const activeThread = threads.find((thread) => thread.key === activeKey) || null;
 
@@ -82,16 +108,46 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
 
   useEffect(() => { loadThreads(); }, [loadThreads]);
 
-  // Kiểm tra tin mới định kỳ khi tab đang mở
+  // Kiểm tra danh sách cuộc trò chuyện định kỳ khi tab đang mở
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      loadThreads(true);
-      const current = threads.find((thread) => thread.key === activeKeyRef.current);
-      if (current) loadConversation(current, true);
+      if (!document.hidden) loadThreads(true);
     }, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [loadThreads, loadConversation, threads]);
+  }, [loadThreads]);
+
+  // Cuộc trò chuyện đang mở: chỉ hỏi những tin từ tin cuối cùng đã có trở đi
+  useEffect(() => {
+    if (!activeKey) return undefined;
+    let busy = false;
+    const poll = async () => {
+      const thread = threadsRef.current.find((item) => item.key === activeKey);
+      const current = conversationRef.current;
+      if (busy || document.hidden || !thread || !current) return;
+      const last = [...current.messages].reverse().find((message) => !message.pending);
+      if (!last) { loadConversation(thread, true); return; }
+      busy = true;
+      try {
+        const { otherId } = describe(thread, viewerRole);
+        const update = await api(`/api/messages/threads/${thread.student.id}/${otherId}?after=${encodeURIComponent(last.created_at)}`);
+        if (activeKeyRef.current !== activeKey) return;
+        setConversation((value) => (value ? mergeUpdates(value, update) : value));
+        const incoming = update.messages.filter((message) => !message.from_me);
+        if (incoming.length) {
+          const newest = incoming[incoming.length - 1];
+          setThreads((list) => list.map((item) => (item.key === activeKey
+            ? { ...item, unread: 0, last_message: { body: newest.body.slice(0, 140), created_at: newest.created_at, from_me: false } }
+            : item)));
+        }
+      } catch {
+        // Lần sau hỏi lại; không làm phiền người dùng vì lỗi mạng thoáng qua.
+      } finally {
+        busy = false;
+      }
+    };
+    const timer = window.setInterval(poll, ACTIVE_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [activeKey, api, viewerRole, loadConversation]);
 
   useEffect(() => {
     onUnreadChange?.(threads.reduce((sum, thread) => sum + thread.unread, 0));
@@ -109,29 +165,38 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     loadConversation(thread);
   };
 
+  // Hiện tin ngay khi bấm gửi (trạng thái "Đang gửi"), rồi thay bằng tin thật khi server trả về.
   const send = async (event) => {
     event?.preventDefault();
     const body = draft.trim();
-    if (!body || !activeThread || sending) return;
-    const { otherId } = describe(activeThread, viewerRole);
-    setSending(true);
+    if (!body || !activeThread) return;
+    const thread = activeThread;
+    const { otherId } = describe(thread, viewerRole);
+    const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const createdAt = new Date().toISOString();
+    setDraft('');
     setSendError('');
+    setConversation((current) => (current ? { ...current, messages: [...current.messages, { id: tempId, body, created_at: createdAt, read_at: null, from_me: true, pending: true }] } : current));
     try {
-      const data = await api(`/api/messages/threads/${activeThread.student.id}/${otherId}`, {
+      const data = await api(`/api/messages/threads/${thread.student.id}/${otherId}`, {
         method: 'POST',
         body: JSON.stringify({ body })
       });
-      setDraft('');
-      setConversation((current) => (current && !current.messages.some((item) => item.id === data.message.id)
-        ? { ...current, messages: [...current.messages, data.message] }
-        : current));
+      setConversation((current) => {
+        if (!current) return current;
+        const alreadyHere = current.messages.some((item) => item.id === data.message.id);
+        const messages = alreadyHere
+          ? current.messages.filter((item) => item.id !== tempId)
+          : current.messages.map((item) => (item.id === tempId ? data.message : item));
+        return { ...current, messages };
+      });
       setThreads((current) => current
-        .map((item) => (item.key === activeThread.key ? { ...item, last_message: { body: body.slice(0, 140), created_at: data.message.created_at, from_me: true } } : item))
+        .map((item) => (item.key === thread.key ? { ...item, last_message: { body: body.slice(0, 140), created_at: data.message.created_at, from_me: true } } : item))
         .sort((left, right) => new Date(right.last_message?.created_at || 0) - new Date(left.last_message?.created_at || 0)));
     } catch (sendFailure) {
+      setConversation((current) => (current ? { ...current, messages: current.messages.filter((item) => item.id !== tempId) } : current));
+      setDraft((current) => (current ? `${body}\n${current}` : body));
       setSendError(sendFailure.message || 'Không thể gửi tin nhắn.');
-    } finally {
-      setSending(false);
     }
   };
 
@@ -157,7 +222,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     return items;
   }, [conversation]);
 
-  const lastMine = [...(conversation?.messages || [])].reverse().find((message) => message.from_me);
+  const lastMine = [...(conversation?.messages || [])].reverse().find((message) => message.from_me && !message.pending);
 
   if (loading) return <div className="msg-center msg-state">Đang tải tin nhắn...</div>;
   if (error) return <div className="msg-center msg-state msg-error" role="alert">{error}<button type="button" onClick={() => loadThreads()}>Thử lại</button></div>;
@@ -209,9 +274,9 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
                   {conversation?.truncated && <p className="msg-hint">Đang hiện 200 tin nhắn gần nhất.</p>}
                   {grouped.map((item) => item.type === 'day'
                     ? <div className="msg-day" key={item.key}><span>{item.label}</span></div>
-                    : <div className={`msg-bubble${item.message.from_me ? ' mine' : ''}`} key={item.key}>
+                    : <div className={`msg-bubble${item.message.from_me ? ' mine' : ''}${item.message.pending ? ' pending' : ''}`} key={item.key}>
                       <p>{item.message.body}</p>
-                      <time>{new Date(item.message.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}{item.message.from_me && item.message.id === lastMine?.id && item.message.read_at ? ' · Đã xem' : ''}</time>
+                      <time>{item.message.pending ? 'Đang gửi...' : <>{new Date(item.message.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}{item.message.from_me && item.message.id === lastMine?.id && item.message.read_at ? ' · Đã xem' : ''}</>}</time>
                     </div>)}
                 </>}
           <span ref={listEndRef} />
@@ -225,9 +290,8 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
             placeholder="Nhập tin nhắn..."
             title="Enter để gửi, Shift+Enter để xuống dòng"
             aria-label="Nội dung tin nhắn"
-            disabled={sending}
           />
-          <button type="submit" disabled={sending || !draft.trim()}>{sending ? 'Đang gửi...' : 'Gửi'}</button>
+          <button type="submit" disabled={!draft.trim()}>Gửi</button>
           <div className="msg-composer-meta">
             {sendError ? <span className="msg-error" role="alert">{sendError}</span> : <span />}
             {draft.length > MAX_LENGTH - 200 && <span>{draft.length}/{MAX_LENGTH}</span>}

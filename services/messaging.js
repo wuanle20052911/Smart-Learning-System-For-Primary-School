@@ -101,4 +101,29 @@ function findContact(contacts, viewer, studentId, otherId) {
   )) || null;
 }
 
-module.exports = { MAX_MESSAGE_LENGTH, normalizeMessageBody, buildContacts, summarizeThreads, findContact, threadKey };
+// Nhớ kết quả theo khóa trong một khoảng ngắn; các lượt gọi trùng khóa cùng lúc dùng chung một lần tải.
+function createTtlCache({ ttlMs, maxEntries = 1000, now = () => Date.now() }) {
+  const entries = new Map();
+  const pending = new Map();
+  return {
+    async get(key, load, { fresh = false } = {}) {
+      const entry = entries.get(key);
+      if (!fresh && entry && entry.expiresAt > now()) return entry.value;
+      if (!fresh && pending.has(key)) return pending.get(key);
+      const promise = Promise.resolve().then(load).then((value) => {
+        entries.delete(key);
+        if (entries.size >= maxEntries) entries.delete(entries.keys().next().value);
+        entries.set(key, { value, expiresAt: now() + ttlMs });
+        return value;
+      }).finally(() => { if (pending.get(key) === promise) pending.delete(key); });
+      pending.set(key, promise);
+      return promise;
+    },
+    clear(key) {
+      if (key === undefined) entries.clear();
+      else entries.delete(key);
+    }
+  };
+}
+
+module.exports = { MAX_MESSAGE_LENGTH, normalizeMessageBody, buildContacts, summarizeThreads, findContact, threadKey, createTtlCache };

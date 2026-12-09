@@ -52,7 +52,14 @@ async function unread(req, res) {
 async function thread(req, res) {
   res.set('Cache-Control', 'no-store');
   if (!validIds(req, res)) return undefined;
+  const { after } = req.query;
+  if (after !== undefined && (typeof after !== 'string' || Number.isNaN(Date.parse(after)))) {
+    return res.status(400).json({ error: 'Mốc thời gian không hợp lệ.' });
+  }
   try {
+    if (after) {
+      return res.json(await messageModel.getThreadUpdates(viewerOf(req), req.params.studentId, req.params.otherId, new Date(after).toISOString()));
+    }
     return res.json(await messageModel.getThread(viewerOf(req), req.params.studentId, req.params.otherId));
   } catch (error) {
     return handleError(res, error, 'Không thể tải cuộc trò chuyện.');
