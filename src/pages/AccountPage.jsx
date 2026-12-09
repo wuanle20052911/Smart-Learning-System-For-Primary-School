@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { updateStoredProfile } from '../services/api.js';
 
 export default function AccountPage({ history = false, api, readSession, sessionKey, Header, Brand, go, logout }) {
   const session = readSession(); const [profile, setProfile] = useState(session?.profile || {}); const [studentClass, setStudentClass] = useState(null); const [avatars, setAvatars] = useState([]); const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar_url || ''); const [showAvatarPicker, setShowAvatarPicker] = useState(false); const [message, setMessage] = useState(''); const [attempts, setAttempts] = useState([]); const [selectedAttemptId, setSelectedAttemptId] = useState(null);
@@ -26,8 +27,7 @@ export default function AccountPage({ history = false, api, readSession, session
     if (profile.role === 'parent') body.phoneNumber = profile.phone_number || '';
     try {
       const data = await api('/api/auth/profile', { method: 'PUT', body: JSON.stringify(body) });
-      const next = { ...session, profile: data.profile };
-      localStorage.setItem(sessionKey, JSON.stringify(next));
+      updateStoredProfile(data.profile);
       setProfile(data.profile);
       setMessage('Đã lưu thông tin thành công.');
     } catch (error) { setMessage(error.message); }
