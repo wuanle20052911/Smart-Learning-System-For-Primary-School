@@ -1,5 +1,6 @@
 const { getSupabaseAdminClient } = require('./supabaseAdminClient');
 const { buildContacts, summarizeThreads, findContact, normalizeMessageBody } = require('../services/messaging');
+const { notifyMessage } = require('../services/emailNotification');
 
 const MESSAGE_FIELDS = 'id,student_id,parent_id,teacher_id,sender_id,body,created_at,read_at';
 const THREAD_PAGE = 200;
@@ -155,6 +156,18 @@ async function sendMessage(viewer, studentId, otherId, rawBody) {
     .select(MESSAGE_FIELDS)
     .single();
   if (error) throw error;
+  const sender = viewer.role === 'parent'
+    ? contact.parent
+    : contact.teacher;
+  notifyMessage({
+    senderName: sender.full_name,
+    senderRole: viewer.role,
+    studentName: contact.student.full_name,
+    teacherName: contact.teacher.full_name,
+    body
+  }).catch((emailError) => {
+    console.error('Gmail notification promise failed:', emailError);
+  });
   return { id: data.id, body: data.body, created_at: data.created_at, read_at: data.read_at, from_me: true };
 }
 

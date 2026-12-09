@@ -176,6 +176,12 @@ README chỉ mô tả mục đích biến; `.env.example` là mẫu để sao ch
 | `PORT` | Cổng HTTP của ứng dụng |
 | `OLLAMA_BASE_URL` | Địa chỉ Ollama; Compose tự trỏ app tới service `ollama` |
 | `OLLAMA_MODEL` | Model dự phòng cho chatbot và tạo câu hỏi |
+| `GMAIL_USER` | Gmail dùng làm người gửi SMTP |
+| `GMAIL_APP_PASSWORD` | App Password 16 ký tự của Gmail (không phải mật khẩu đăng nhập) |
+| `GMAIL_NOTIFICATION_TO` | Gmail nhận thông báo tin nhắn; bỏ trống để mặc định gửi về `GMAIL_USER` |
+| `GMAIL_CRITICAL_TO` | Gmail nhận cảnh báo lỗi nghiêm trọng; mặc định dùng `GMAIL_NOTIFICATION_TO` |
+| `APP_PUBLIC_URL` | Đường dẫn ứng dụng gửi trong email tài khoản |
+| `EMAIL_AUTOMATION_ENABLED` | `true` để chạy nhắc nhở hàng ngày và báo cáo tuần; `false` để tắt |
 | `OLLAMA_QUIZ_MODEL` | Model riêng cho tạo và kiểm tra bài tập; mặc định ưu tiên qwen3:8b nếu đã tải |
 | `OLLAMA_QUIZ_TIMEOUT_MS` | Thời gian chờ mỗi lần tạo/kiểm tra, tính bằng mili giây; mặc định 300000 |
 | `OLLAMA_CHAT_MODEL` | Model ưu tiên cho chatbot |
