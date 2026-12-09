@@ -8,6 +8,44 @@ export const readSession = () => {
   }
 };
 
+// Báo cho các thành phần (như Header) biết hồ sơ trong phiên đã đổi để vẽ lại.
+export const PROFILE_UPDATED_EVENT = 'session-profile-updated';
+
+export const updateStoredProfile = (profile) => {
+  const session = readSession();
+  if (!session || !profile) return;
+  localStorage.setItem(sessionKey, JSON.stringify({ ...session, profile: { ...session.profile, ...profile } }));
+  window.dispatchEvent(new CustomEvent(PROFILE_UPDATED_EVENT));
+};
+
+const PROFILE_REFRESH_MS = 30 * 1000;
+let lastProfileRefresh = 0;
+let profileRefresh = null;
+
+// Hồ sơ (avatar, tên...) lưu trên server; bản trong localStorage chỉ là bản sao lúc đăng nhập.
+// Tải lại từ server để thay đổi làm trên máy khác cũng hiện ở máy này.
+export const refreshProfile = ({ force = false } = {}) => {
+  const session = readSession();
+  if (!session?.access_token) return Promise.resolve(null);
+  if (profileRefresh) return profileRefresh;
+  if (!force && Date.now() - lastProfileRefresh < PROFILE_REFRESH_MS) return Promise.resolve(session.profile);
+  lastProfileRefresh = Date.now();
+  profileRefresh = fetch('/api/auth/profile', { headers: authHeaders(), cache: 'no-store' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      const profile = data?.profile;
+      const current = readSession();
+      // Bỏ qua nếu đã đăng xuất hoặc đổi tài khoản trong lúc chờ.
+      if (!profile || current?.access_token !== session.access_token) return null;
+      const changed = Object.keys(profile).some((key) => profile[key] !== current.profile?.[key]);
+      if (changed) updateStoredProfile(profile);
+      return profile;
+    })
+    .catch(() => null)
+    .finally(() => { profileRefresh = null; });
+  return profileRefresh;
+};
+
 export const authHeaders = (json = false) => {
   const session = readSession();
   return {

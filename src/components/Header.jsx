@@ -1,6 +1,25 @@
 import React, { useEffect, useState } from 'react';
+import { PROFILE_UPDATED_EVENT, refreshProfile, sessionKey } from '../services/api.js';
 
 export default function Header({ title = 'MathJoy', children, Brand, readSession, go, logout }) {
+  const [, setProfileVersion] = useState(0);
+  // Lấy hồ sơ mới từ server khi mở trang và khi quay lại tab, để avatar đổi ở máy khác cũng hiện ở đây.
+  useEffect(() => {
+    const rerender = () => setProfileVersion((value) => value + 1);
+    const onStorage = (event) => { if (event.key === sessionKey) rerender(); };
+    const onVisible = () => { if (!document.hidden) refreshProfile(); };
+    window.addEventListener(PROFILE_UPDATED_EVENT, rerender);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    refreshProfile();
+    return () => {
+      window.removeEventListener(PROFILE_UPDATED_EVENT, rerender);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, []);
   const session = readSession();
   const avatarUrl = session?.profile?.avatar_url || '/public/img/avt/0ccb37e913a1419dc0063d7251243783.jpg';
   const [menuOpen, setMenuOpen] = useState(false);
