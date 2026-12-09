@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu phiếu điểm học sinh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #33305a; --muted: #7c7a9c; --line: #ece8fb;
+    --green: #1d8f45; --green-bg: #eefaf0; --green-edge: #d0eed7;
+    --purple: #6b46d9; --purple-bg: #f4f1ff; --purple-edge: #e1d8fc;
+    --yellow: #d28a00; --yellow-bg: #fff8e6; --yellow-edge: #fbe9b4;
+    --pink: #e23d66; --pink-bg: #fff0f3; --pink-edge: #fdd7e0;
+    --blue: #2f80ed; --blue-bg: #edf5ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f3ff; color: var(--ink); font: 13.5px/1.5 "Nunito", "Segoe UI", Arial, sans-serif; }
+  h1, h2, h3, .num { font-family: "Baloo 2", "Nunito", sans-serif; }
+
+  /* Thanh chọn của trang giáo viên (không in) */
+  .toolbar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 2px solid var(--line);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .toolbar h2 { margin: 0 12px 0 0; font-size: 18px; color: var(--purple); align-self: center; }
+  .field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .field select { font: inherit; font-weight: 600; font-size: 14px; color: var(--ink); padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; min-width: 140px; background: #fff; }
+  .spacer { flex: 1; }
+  .btn { font: inherit; font-weight: 800; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--purple-edge); background: #fff; color: var(--purple); cursor: pointer; }
+  .btn.primary { background: var(--purple); border-color: var(--purple); color: #fff; box-shadow: 0 3px 0 #4f2fb8; }
+
+  /* Trang A4 */
+  .page { width: 210mm; min-height: 297mm; margin: 22px auto; background: #fff; padding: 9mm 12mm 7mm;
+    border-radius: 18px; box-shadow: 0 10px 30px rgba(107,70,217,.12); position: relative; overflow: hidden; }
+  .page::before, .page::after { content: ""; position: absolute; border-radius: 50%; z-index: 0; }
+  .page::before { width: 220px; height: 220px; background: var(--yellow-bg); top: -90px; right: -70px; }
+  .page::after { width: 160px; height: 160px; background: var(--green-bg); bottom: -70px; left: -60px; }
+  .page > * { position: relative; z-index: 1; }
+
+  .school { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .hero { display: flex; align-items: center; gap: 16px; margin: 6px 0 8px; }
+  .hero img, .hero .ava { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 4px solid var(--purple-edge); background: var(--purple-bg); flex: none; }
+  .hero h1 { margin: 0; font-size: 30px; line-height: 1.05; color: var(--purple); }
+  .hero h1 small { display: block; font-size: 14px; color: var(--muted); font-weight: 700; }
+  .hero .name { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { background: var(--purple-bg); color: var(--purple); border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 700; }
+  .chip.g { background: var(--green-bg); color: var(--green); }
+  .chip.y { background: var(--yellow-bg); color: var(--yellow); }
+  .medal { margin-left: auto; text-align: center; flex: none; }
+  .medal .ring { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(var(--green) 0 84%, var(--green-edge) 84% 100%); }
+  .medal .inner { width: 72px; height: 72px; border-radius: 50%; background: #fff; display: grid; place-items: center; line-height: 1; }
+  .medal .num { font-size: 28px; color: var(--green); font-weight: 800; }
+  .medal .inner small { font-size: 10px; color: var(--muted); font-weight: 700; display: block; }
+  .medal .lv { margin-top: 4px; font-size: 12px; font-weight: 800; color: var(--green); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { border-radius: 16px; padding: 8px 10px; border: 2px solid; display: flex; align-items: center; gap: 8px; }
+  .stat .emo { font-size: 24px; }
+  .stat .num { font-size: 22px; font-weight: 800; line-height: 1; }
+  .stat .l { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .s1 { background: var(--green-bg); border-color: var(--green-edge); } .s1 .num { color: var(--green); }
+  .s2 { background: var(--purple-bg); border-color: var(--purple-edge); } .s2 .num { color: var(--purple); }
+  .s3 { background: var(--yellow-bg); border-color: var(--yellow-edge); } .s3 .num { color: var(--yellow); }
+  .s4 { background: var(--pink-bg); border-color: var(--pink-edge); } .s4 .num { color: var(--pink); }
+
+  .grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; margin-top: 8px; }
+  .card { border: 2px solid var(--line); border-radius: 16px; padding: 8px 12px 10px; background: #fff; }
+  .card h3 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .card h3 .dot { width: 10px; height: 10px; border-radius: 50%; }
+  svg text { font-family: "Nunito", sans-serif; }
+  .legend { display: flex; gap: 10px; font-size: 11px; font-weight: 700; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  .subjects { display: grid; gap: 7px; margin-top: 4px; }
+  .subj { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; }
+  .subj .ic { font-size: 18px; }
+  .subj .nm { font-weight: 800; font-size: 12.5px; display: flex; justify-content: space-between; }
+  .bar { height: 12px; border-radius: 999px; background: #f1eff8; overflow: hidden; margin-top: 2px; }
+  .bar span { display: block; height: 100%; border-radius: 999px; }
+  .subj .sc { font-family: "Baloo 2", sans-serif; font-size: 20px; font-weight: 800; min-width: 34px; text-align: right; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 800; padding: 4px 6px; border-bottom: 2px solid var(--line); }
+  td { padding: 2.5px 6px; border-bottom: 1px dashed var(--line); vertical-align: middle; }
+  td.c, th.c { text-align: center; }
+  .pill { display: inline-block; min-width: 34px; text-align: center; border-radius: 999px; padding: 0 8px; font-weight: 800; font-family: "Baloo 2", sans-serif; font-size: 13.5px; }
+  .p-a { background: var(--green-bg); color: var(--green); }
+  .p-b { background: var(--blue-bg); color: var(--blue); }
+  .p-c { background: var(--yellow-bg); color: var(--yellow); }
+  .p-x { background: var(--pink-bg); color: var(--pink); font-family: "Nunito", sans-serif; font-size: 11px; }
+  .sub-tag { font-size: 11px; font-weight: 800; border-radius: 8px; padding: 0 6px; white-space: nowrap; }
+  .t-math { background: var(--purple-bg); color: var(--purple); }
+  .t-viet { background: var(--pink-bg); color: var(--pink); }
+  .t-tnxh { background: var(--green-bg); color: var(--green); }
+  .stars { color: #f5b301; letter-spacing: -1px; white-space: nowrap; }
+  .stars .off { color: #e6e2f3; }
+
+  .badges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .badge { text-align: center; border-radius: 14px; padding: 6px 4px; background: var(--yellow-bg); border: 2px dashed var(--yellow-edge); }
+  .badge .e { font-size: 22px; line-height: 1.2; }
+  .badge b { display: block; font-size: 11.5px; }
+  .badge small { color: var(--muted); font-size: 10.5px; }
+  .badge.lock { background: #faf9fd; border-color: var(--line); opacity: .55; }
+
+  .note { background: var(--purple-bg); border-radius: 16px; padding: 10px 14px; position: relative; }
+  .note p { margin: 0 0 4px; }
+  .note .who { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--purple); margin-bottom: 4px; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 10px; font-size: 12.5px; }
+  .sign b { display: block; }
+  .sign .space { height: 36px; }
+  .foot { margin-top: 6px; font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar, .hint { display: none; }
+    .page { margin: 0; box-shadow: none; border-radius: 0; width: auto; min-height: auto; }
+    @page { size: A4; margin: 0; }
+  }
+  .hint { max-width: 210mm; margin: 0 auto 30px; font-size: 13px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h2>🌈 Phiếu điểm học sinh</h2>
+  <label class="field">Lớp<select><option>Lớp 3A</option></select></label>
+  <label class="field">Học sinh<select><option>Nguyễn Minh An</option><option>Trần Bảo Ngọc</option></select></label>
+  <label class="field">Kỳ<select><option>Học kỳ I · 2026–2027</option><option>Tháng 11/2026</option><option>Tùy chọn…</option></select></label>
+  <div class="spacer"></div>
+  <button class="btn">Xuất PDF cả lớp</button>
+  <button class="btn primary" onclick="window.print()">🖨️ In phiếu</button>
+</div>
+
+<div class="page">
+  <div class="school"><span>Trường Tiểu học ………………… · Lớp 3A</span><span>Học kỳ I · Năm học 2026–2027</span></div>
+
+  <div class="hero">
+    <img src="../../public/img/avatar%20hs%20nam.png" alt="" onerror="this.outerHTML='<div class=ava></div>'">
+    <div>
+      <h1>Phiếu điểm của em <small>Từ 01/09/2026 đến 09/12/2026</small></h1>
+      <div class="name">Nguyễn Minh An</div>
+      <div class="chips"><span class="chip">Lớp 3A</span><span class="chip g">GV: Lê Thu Hà</span><span class="chip y">🔥 Nộp bài 6 tuần liền</span></div>
+    </div>
+    <div class="medal">
+      <div class="ring"><div class="inner"><div><div class="num">8,4</div><small>điểm TB</small></div></div></div>
+      <div class="lv">⭐ Hoàn thành tốt</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat s1"><span class="emo">📚</span><div><div class="num">11/12</div><div class="l">bài đã nộp</div></div></div>
+    <div class="stat s2"><span class="emo">🎯</span><div><div class="num">87%</div><div class="l">câu trả lời đúng</div></div></div>
+    <div class="stat s3"><span class="emo">🏆</span><div><div class="num">10</div><div class="l">điểm cao nhất</div></div></div>
+    <div class="stat s4"><span class="emo">⏰</span><div><div class="num">1</div><div class="l">bài quá hạn</div></div></div>
+  </div>
+
+  <div class="grid">
+    <!-- Biểu đồ đường: điểm theo thời gian -->
+    <div class="card">
+      <h3><span class="dot" style="background:var(--purple)"></span>Hành trình điểm số</h3>
+      <svg viewBox="0 0 440 172" width="100%" style="max-height:150px" role="img" aria-label="Điểm từng bài theo thời gian">
+        <defs>
+          <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6b46d9" stop-opacity=".22"/><stop offset="1" stop-color="#6b46d9" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g stroke="#ece8fb" stroke-width="1">
+          <line x1="30" y1="25" x2="430" y2="25"/><line x1="30" y1="50" x2="430" y2="50"/><line x1="30" y1="75" x2="430" y2="75"/>
+          <line x1="30" y1="100" x2="430" y2="100"/><line x1="30" y1="125" x2="430" y2="125"/><line x1="30" y1="150" x2="430" y2="150"/>
+        </g>
+        <!-- vùng Hoàn thành tốt (>= 8,5) -->
+        <rect x="30" y="25" width="400" height="37.5" fill="#eefaf0" opacity=".7"/>
+        <text x="426" y="36" text-anchor="end" font-size="9" font-weight="700" fill="#1d8f45">Hoàn thành tốt ≥ 8,5</text>
+        <g font-size="10" fill="#7c7a9c" text-anchor="end" font-weight="700">
+          <text x="24" y="29">10</text><text x="24" y="54">9</text><text x="24" y="79">8</text><text x="24" y="104">7</text><text x="24" y="129">6</text><text x="24" y="154">5</text>
+        </g>
+        <path d="M40,25 L78.8,50 L117.6,50 L156.4,112.5 L195.2,50 L234,87.5 L272.8,75 L311.6,62.5 L350.4,75 L389.2,50 L420,75 L420,150 L40,150 Z" fill="url(#area)"/>
+        <path d="M40,25 L78.8,50 L117.6,50 L156.4,112.5 L195.2,50 L234,87.5 L272.8,75 L311.6,62.5 L350.4,75 L389.2,50 L420,75" fill="none" stroke="#6b46d9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <g stroke="#fff" stroke-width="2">
+          <circle cx="40" cy="25" r="5.5" fill="#6b46d9"/><circle cx="78.8" cy="50" r="5.5" fill="#e23d66"/>
+          <circle cx="117.6" cy="50" r="5.5" fill="#6b46d9"/><circle cx="156.4" cy="112.5" r="5.5" fill="#e23d66"/>
+          <circle cx="195.2" cy="50" r="5.5" fill="#1d8f45"/><circle cx="234" cy="87.5" r="5.5" fill="#6b46d9"/>
+          <circle cx="272.8" cy="75" r="5.5" fill="#e23d66"/><circle cx="311.6" cy="62.5" r="5.5" fill="#6b46d9"/>
+          <circle cx="350.4" cy="75" r="5.5" fill="#e23d66"/><circle cx="389.2" cy="50" r="5.5" fill="#6b46d9"/>
+          <circle cx="420" cy="75" r="5.5" fill="#1d8f45"/>
+        </g>
+        <text x="40" y="16" text-anchor="middle" font-size="12">⭐</text>
+        <g font-size="9.5" fill="#7c7a9c" text-anchor="middle" font-weight="700">
+          <text x="40" y="166">T9</text><text x="195.2" y="166">T10</text><text x="311.6" y="166">T11</text><text x="420" y="166">T12</text>
+        </g>
+      </svg>
+      <div class="legend"><span><i style="background:#6b46d9"></i>Toán</span><span><i style="background:#e23d66"></i>Tiếng Việt</span><span><i style="background:#1d8f45"></i>Tự nhiên &amp; Xã hội</span></div>
+    </div>
+
+    <!-- Điểm theo môn + donut nộp bài -->
+    <div class="card">
+      <h3><span class="dot" style="background:var(--green)"></span>Điểm theo môn</h3>
+      <div class="subjects">
+        <div class="subj"><span class="ic">🔢</span><div><div class="nm"><span>Toán</span><span class="stars">★★★★★</span></div><div class="bar"><span style="width:88%;background:#6b46d9"></span></div></div><span class="sc" style="color:var(--purple)">8,8</span></div>
+        <div class="subj"><span class="ic">📖</span><div><div class="nm"><span>Tiếng Việt</span><span class="stars">★★★★<span class="off">★</span></span></div><div class="bar"><span style="width:79%;background:#e23d66"></span></div></div><span class="sc" style="color:var(--pink)">7,9</span></div>
+        <div class="subj"><span class="ic">🌱</span><div><div class="nm"><span>TN &amp; XH</span><span class="stars">★★★★★</span></div><div class="bar"><span style="width:85%;background:#1d8f45"></span></div></div><span class="sc" style="color:var(--green)">8,5</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:10px;border-top:2px dashed var(--line);padding-top:8px">
+        <svg viewBox="0 0 100 100" width="74" height="74" role="img" aria-label="11 bài đúng hạn, 1 bài quá hạn">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#fdd7e0" stroke-width="14"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#1d8f45" stroke-width="14" stroke-linecap="round"
+            stroke-dasharray="226 251.3" transform="rotate(-90 50 50)"/>
+          <text x="50" y="55" text-anchor="middle" font-size="18" font-weight="800" fill="#33305a">92%</text>
+        </svg>
+        <div style="font-size:12px;font-weight:700">
+          <div><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#1d8f45"></i> 11 bài nộp đúng hạn</div>
+          <div><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#fdd7e0"></i> 1 bài quá hạn</div>
+          <div class="muted" style="color:var(--muted)">Tỉ lệ nộp bài cả lớp: 88%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1.45fr 1fr">
+    <div class="card">
+      <h3><span class="dot" style="background:var(--pink)"></span>Bảng điểm từng bài</h3>
+      <table>
+        <thead><tr><th>Bài tập</th><th>Môn</th><th class="c">Ngày nộp</th><th class="c">Đúng</th><th class="c">Điểm</th></tr></thead>
+        <tbody>
+          <tr><td>Phép cộng có nhớ trong phạm vi 1000</td><td><span class="sub-tag t-math">Toán</span></td><td class="c">11/09</td><td class="c">10/10</td><td class="c"><span class="pill p-a">10</span></td></tr>
+          <tr><td>Đọc hiểu: Chiếc áo len</td><td><span class="sub-tag t-viet">TV</span></td><td class="c">18/09</td><td class="c">9/10</td><td class="c"><span class="pill p-a">9</span></td></tr>
+          <tr><td>Bảng nhân 6, 7</td><td><span class="sub-tag t-math">Toán</span></td><td class="c">25/09</td><td class="c">9/10</td><td class="c"><span class="pill p-a">9</span></td></tr>
+          <tr><td>Từ chỉ sự vật, hoạt động</td><td><span class="sub-tag t-viet">TV</span></td><td class="c">03/10</td><td class="c">13/20</td><td class="c"><span class="pill p-c">6,5</span></td></tr>
+          <tr><td>Các thế hệ trong gia đình</td><td><span class="sub-tag t-tnxh">TNXH</span></td><td class="c">07/10</td><td class="c">9/10</td><td class="c"><span class="pill p-a">9</span></td></tr>
+          <tr><td>Đo độ dài – mi-li-mét</td><td><span class="sub-tag t-math">Toán</span></td><td class="c">10/10</td><td class="c">15/20</td><td class="c"><span class="pill p-b">7,5</span></td></tr>
+          <tr><td>Chính tả: phân biệt s/x</td><td><span class="sub-tag t-viet">TV</span></td><td class="c">22/10</td><td class="c">8/10</td><td class="c"><span class="pill p-b">8</span></td></tr>
+          <tr><td>🎮 Đua xe tính nhẩm</td><td><span class="sub-tag t-math">Toán</span></td><td class="c">29/10</td><td class="c">17/20</td><td class="c"><span class="pill p-a">8,5</span></td></tr>
+          <tr><td>Câu kiểu Ai làm gì?</td><td><span class="sub-tag t-viet">TV</span></td><td class="c">13/11</td><td class="c">8/10</td><td class="c"><span class="pill p-b">8</span></td></tr>
+          <tr><td>Chia số có hai chữ số</td><td><span class="sub-tag t-math">Toán</span></td><td class="c">20/11</td><td class="c">9/10</td><td class="c"><span class="pill p-a">9</span></td></tr>
+          <tr><td>Thực vật quanh em</td><td><span class="sub-tag t-tnxh">TNXH</span></td><td class="c">27/11</td><td class="c">8/10</td><td class="c"><span class="pill p-b">8</span></td></tr>
+          <tr><td>Viết đoạn văn kể về gia đình</td><td><span class="sub-tag t-viet">TV</span></td><td class="c">—</td><td class="c">—</td><td class="c"><span class="pill p-x">Quá hạn</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:grid;gap:10px;align-content:start">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--yellow)"></span>Huy hiệu của em</h3>
+        <div class="badges">
+          <div class="badge"><div class="e">⚡</div><b>Tính nhẩm siêu tốc</b><small>3 bài Toán ≥ 9</small></div>
+          <div class="badge"><div class="e">📅</div><b>Chăm chỉ</b><small>Nộp đúng hạn</small></div>
+          <div class="badge"><div class="e">💯</div><b>Điểm tuyệt đối</b><small>Có bài 10 điểm</small></div>
+          <div class="badge lock"><div class="e">✍️</div><b>Cây bút nhỏ</b><small>Chưa mở khóa</small></div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="who">💬 Cô Thu Hà nhắn An</div>
+        <p>🌟 <b>Con làm tốt:</b> tính toán nhanh, nộp bài đúng hạn, rất hăng hái với trò chơi học tập.</p>
+        <p>🌱 <b>Cố gắng thêm:</b> luyện từ chỉ hoạt động và viết đoạn văn. Nhớ nộp bù bài “Kể về gia đình” nhé!</p>
+        <p style="margin:0">🏠 <b>Gửi bố mẹ:</b> cùng con đọc sách 15 phút mỗi tối.</p>
+      </div>
+
+      <div class="sign">
+        <div><b>Phụ huynh</b><div class="space"></div></div>
+        <div><b>Giáo viên chủ nhiệm</b><div class="space"></div>Lê Thu Hà</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span>Điểm quy đổi thang 10 · lấy bài nộp gần nhất · lập ngày 09/12/2026</span><span>Smart Learning System 🎈</span></div>
+</div>
+
+<p class="hint">Bản mẫu, dữ liệu giả lập. Thanh chọn phía trên mô phỏng vị trí trong trang Giáo viên và được ẩn khi in.</p>
+</body>
+</html>
