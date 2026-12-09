@@ -111,8 +111,8 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
    npm run dev
    ```
 
-   Lần chạy đầu, tạo môi trường TTS theo hướng dẫn bên dưới trước. Lệnh này khởi động cùng lúc Vite,
-   backend và TTS; nhấn `Ctrl+C` để dừng tất cả.
+   Lệnh này tự tạo môi trường Python và cài dependencies TTS ở lần chạy đầu, sau đó khởi động cùng
+   lúc Vite, backend và TTS; nhấn `Ctrl+C` để dừng tất cả.
 
 9. Tạo hoặc cập nhật vector store cho chatbot từ Supabase Storage:
 
@@ -132,32 +132,18 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
 
    ### TTS tiếng Việt cho chatbox học tập
 
-   Chatbox trợ lý học tập dùng widget `vi-tts-chatbox` nằm trong thư mục `vi-tts-chatbox` (server Python ở `vi-tts-chatbox/server`).
+   Chatbox trợ lý học tập dùng widget `vi-tts-chatbox` nằm trong thư mục `vi-tts-chatbox`.
    Mỗi tin bot có nút đọc, có thể bật tự đọc và điều chỉnh tốc độ, âm lượng. Chatbox dùng một giọng
    Edge Neural tiếng Việt cố định, không có lựa chọn giọng hay hiệu ứng robot và không tự chuyển sang
    giọng trình duyệt khi server TTS không khả dụng; lỗi sẽ được hiển thị trong chatbox.
 
-   Tạo virtualenv riêng cho server TTS từ thư mục gốc repo. Nếu terminal đang hiện `(.venv)` của
-   virtualenv khác, thoát bằng `deactivate` trước. Trong Git Bash dùng dấu `/`:
-
-   ```bash
-   py -3 -m venv vi-tts-chatbox/server/.venv
-   ./vi-tts-chatbox/server/.venv/Scripts/python.exe -m pip install -r vi-tts-chatbox/server/requirements.txt
-   ```
-
-   Trong Windows PowerShell, dùng dấu `\` và toán tử `&` để chạy Python trong virtualenv:
-
-   ```powershell
-   py -3 -m venv vi-tts-chatbox\server\.venv
-   & .\vi-tts-chatbox\server\.venv\Scripts\python.exe -m pip install -r vi-tts-chatbox\server\requirements.txt
-   ```
-
-   Việc tạo môi trường và cài dependencies chỉ cần làm một lần. `npm run dev`, `npm run serve` và
-   `npm start` đều tự khởi động server Edge TTS (cần internet); `npm run tts` vẫn có thể dùng riêng
-   nếu chỉ muốn chạy TTS.
+   `npm run dev`, `npm run serve`, `npm start` và `node server.js` tự khởi động backend TTS;
+   ở lần chạy đầu, script tự tạo virtualenv riêng và cài các gói từ
+   `vi-tts-chatbox/server/requirements.txt`. Cần cài Python trước (Windows: `py -3`; macOS/Linux:
+   `python3`). Backend TTS mặc định là Edge (cần internet). Dùng `npm run tts` nếu chỉ muốn chạy TTS.
 
    Demo độc lập: `http://localhost:3000/tts-demo`. Có thể đặt `TTS_BASE_URL` và `TTS_API_KEY` trong
-   `.env` nếu server TTS chạy ở máy/cổng khác.
+   `.env` nếu server TTS chạy ở máy khác; khi dùng TTS external, ứng dụng không tự khởi động server TTS local.
 
    Hoặc chạy bản production; lệnh này build frontend rồi tự khởi động backend và TTS:
 
@@ -286,6 +272,20 @@ Response mẫu:
   }
 }
 ```
+
+### POST /api/generate-story-adventure
+
+Học sinh tạo truyện học tập dạng nhiều khung và một minigame dựa trên nội dung bài đã xuất bản. Màn giới thiệu trước minigame cho biết chủ đề và cách chơi; đây là phần xem trước trong ứng dụng, không phải quảng cáo bên thứ ba.
+
+```json
+{
+  "lessonId": "id-bai-hoc-da-xuat-ban"
+}
+```
+
+Minigame được chọn theo từng bài: trắc nghiệm, đúng/sai hoặc sắp xếp thứ tự. Truyện có 4 khung đối thoại giữa hai nhân vật xuyên suốt; mỗi khung có bảng ghi quy tắc/ví dụ, bóng thoại và minh họa nhân vật dạng SVG trên giao diện. Giới hạn nội dung được áp dụng ngay trong schema; nếu đầu ra sai định dạng hoặc lệch tiêu đề bài, AI được yêu cầu sửa một lần trước bước rà soát nội dung. API yêu cầu access token của học sinh và nội dung bài học đủ để tạo hoạt động.
+
+Thời gian chờ mặc định cho cả lượt tạo và rà soát là 5 phút (`OLLAMA_STORY_TIMEOUT_MS`, tính bằng mili giây). Khi không chỉ định `OLLAMA_STORY_MODEL`, hệ thống ưu tiên model local 3B nếu có; có thể cấu hình model khác bằng biến môi trường này.
 
 ### Truyện ảnh bài học và trò chơi nối tiếp
 

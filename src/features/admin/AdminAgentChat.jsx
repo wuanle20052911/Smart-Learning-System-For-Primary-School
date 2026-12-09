@@ -43,8 +43,8 @@ export default function AdminAgentChat({ api, aiEnabled }) {
       if (messageListRef.current) {
         ttsAttachRef.current = tts.attach({
           container: messageListRef.current,
-          messageSelector: '.admin-agent-message.assistant',
-          autoRead: false,
+          messageSelector: '.admin-agent-message.assistant:not(.error):not([role="status"])',
+          autoRead: true,
           button: true,
           textOf: (element) => element.querySelector(':scope > p')?.innerText || ''
         });

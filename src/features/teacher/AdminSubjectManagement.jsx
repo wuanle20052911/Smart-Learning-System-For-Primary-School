@@ -72,22 +72,23 @@ export default function AdminSubjectManagement({ api, onError }) {
   };
 
   return <section className="dashboard-card admin-subject-card" id="admin-subjects">
-    <div className="card-heading">
-      <div><h2>Quản lý môn học</h2><small>Thêm, chỉnh sửa hoặc xóa môn học trong danh mục</small></div>
-      <button className="secondary-action" type="button" onClick={load} disabled={loading}>Làm mới</button>
+    <div className="card-heading admin-subject-heading">
+      <div className="admin-subject-title"><span aria-hidden="true">📚</span><div><h2>Quản lý môn học</h2><small>Thêm, chỉnh sửa hoặc xóa môn học trong danh mục</small></div></div>
+      <button className="secondary-action" type="button" onClick={load} disabled={loading}><span aria-hidden="true">↻</span>Làm mới</button>
     </div>
     {error && <p className="message error" role="alert">{error}</p>}
     <form className="admin-subject-form" onSubmit={save} key={editing?.id || 'new-subject'}>
-      <label>Tên môn học<input name="name" required maxLength="120" defaultValue={editing?.name || emptyForm.name} /></label>
-      <label>Mô tả<input name="description" maxLength="1000" defaultValue={editing?.description || emptyForm.description} /></label>
+      <label>Tên môn học<input name="name" placeholder="Ví dụ: Toán, Tiếng Việt..." required maxLength="120" defaultValue={editing?.name || emptyForm.name} /></label>
+      <label>Mô tả<input name="description" placeholder="Mô tả ngắn về môn học" maxLength="1000" defaultValue={editing?.description || emptyForm.description} /></label>
       <div>
-        <button className="primary" type="submit" disabled={saving}>{saving ? 'Đang lưu...' : editing ? 'Lưu môn học' : 'Thêm môn học'}</button>
+        <button className="primary" type="submit" disabled={saving}><span aria-hidden="true">{saving ? '…' : editing ? '✓' : '⊕'}</span>{saving ? 'Đang lưu...' : editing ? 'Lưu môn học' : 'Thêm môn học'}</button>
         {editing && <button className="secondary-action" type="button" onClick={() => setEditing(null)}>Hủy sửa</button>}
       </div>
     </form>
-    {loading ? <p>Đang tải môn học...</p> : subjects.length ? <div className="managed-classes">
-      {subjects.map((subject) => <article className="managed-class-row" key={subject.id}>
-        <div><strong>{subject.name}</strong><small>{subject.description || 'Chưa có mô tả'}</small></div>
+    {loading ? <p>Đang tải môn học...</p> : subjects.length ? <div className="managed-classes admin-subject-list">
+      {subjects.map((subject, index) => <article className="managed-class-row admin-subject-row" key={subject.id}>
+        <span className={`admin-subject-icon subject-tone-${index % 4}`} aria-hidden="true">{['📐', '🔤', '🔬', '🎨'][index % 4]}</span>
+        <div className="admin-subject-details"><strong>{subject.name}</strong><small>{subject.description || 'Chưa có mô tả'}</small></div>
         <div className="admin-subject-actions">
           <button className="secondary-action admin-icon-label" type="button" onClick={() => setEditing(subject)}><SystemIcon name="edit" />Sửa</button>
           <button className="remove-class-member admin-icon-label" type="button" onClick={() => remove(subject)}><SystemIcon name="delete" />Xóa</button>
