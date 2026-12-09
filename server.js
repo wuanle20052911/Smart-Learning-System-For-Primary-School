@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const { spawn } = require('child_process');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -27,6 +28,64 @@ const DEFAULT_MODEL = 'deepseek-r1:8b';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || DEFAULT_MODEL;
 const TTS_BASE_URL = (process.env.TTS_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
 const TTS_API_KEY = process.env.TTS_API_KEY || '';
+let managedTtsProcess = null;
+
+async function startManagedTts() {
+  if (process.env.TTS_MANAGED_EXTERNALLY === '1') return;
+
+  let ttsUrl;
+  try {
+    ttsUrl = new URL(TTS_BASE_URL);
+  } catch (error) {
+    console.error(`[TTS] Invalid TTS_BASE_URL "${TTS_BASE_URL}": ${error.message}`);
+    return;
+  }
+
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(ttsUrl.hostname)) {
+    console.log(`[TTS] Using external server at ${TTS_BASE_URL}.`);
+    return;
+  }
+
+  try {
+    const response = await fetch(`${TTS_BASE_URL}/health`);
+    if (response.ok) {
+      console.log(`[TTS] Reusing the existing server at ${TTS_BASE_URL}.`);
+      return;
+    }
+  } catch {
+    // The local TTS server is not running yet; start the bundled service below.
+  }
+
+  const runner = path.join(__dirname, 'scripts', 'run-tts.js');
+  managedTtsProcess = spawn(process.execPath, [runner], {
+    cwd: __dirname,
+    env: process.env,
+    stdio: 'inherit'
+  });
+  managedTtsProcess.on('error', (error) => {
+    console.error(`[TTS] Could not start: ${error.message}`);
+  });
+  managedTtsProcess.on('exit', (code, signal) => {
+    managedTtsProcess = null;
+    if (code !== 0 && code !== null) {
+      console.error(`[TTS] Exited unexpectedly (${signal || code}).`);
+    }
+  });
+}
+
+function stopManagedTts(signal) {
+  if (!managedTtsProcess || managedTtsProcess.exitCode !== null || managedTtsProcess.signalCode !== null) {
+    process.exit(signal === 'SIGINT' ? 130 : 0);
+    return;
+  }
+
+  managedTtsProcess.once('exit', () => process.exit(signal === 'SIGINT' ? 130 : 0));
+  managedTtsProcess.kill(signal);
+  setTimeout(() => process.exit(signal === 'SIGINT' ? 130 : 0), 5000).unref();
+}
+
+process.on('SIGINT', () => stopManagedTts('SIGINT'));
+process.on('SIGTERM', () => stopManagedTts('SIGTERM'));
 
 // Tự dò thư mục vi-tts-chatbox (chạy được dù bị lồng 1 hoặc 2 cấp sau khi giải nén zip).
 const TTS_DIR = [
@@ -197,6 +256,7 @@ app.listen(PORT, () => {
   console.log(`Ollama endpoint: ${OLLAMA_BASE_URL}`);
   console.log(`Model: ${OLLAMA_MODEL}`);
   startEmailAutomationSchedule();
+  startManagedTts();
 });
 
 process.on('unhandledRejection', (reason) => {
