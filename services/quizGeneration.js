@@ -42,18 +42,6 @@ function normalizeQuestion(q, type) {
   result.answer = result.correctIndex;
   return verifyArithmetic(result);
 }
-function chooseModel(installed, configured = process.env.OLLAMA_QUIZ_MODEL) {
-  const available = installed.filter(x => typeof x === 'string' && !/embed|nomic|bge|all-minilm/i.test(x));
-  if (configured) {
-    const match = available.find(x => x === configured || x === configured + ':latest');
-    if (!match) throw new Error(`Model tạo bài tập ${configured} chưa được tải. Kiểm tra OLLAMA_QUIZ_MODEL.`);
-    return match;
-  }
-  const order = ['qwen3:8b', 'qwen2.5:7b', process.env.OLLAMA_MODEL, 'deepseek-r1:8b', 'qwen2.5:3b', 'llama3.2:3b'].filter(Boolean);
-  const model = order.find(x => available.includes(x)) || available[0];
-  if (!model) throw new Error('Chưa có model sinh văn bản. Hãy tải qwen3:8b hoặc cấu hình OLLAMA_QUIZ_MODEL.');
-  return model;
-}
 function validateInput(body = {}) {
   if (!body || typeof body !== 'object') throw new Error('Dữ liệu tạo bài tập không hợp lệ.');
   let material = text(body.material);
@@ -72,39 +60,95 @@ function validateInput(body = {}) {
   return { material, type, count, grade, difficulty, instructions: text(body.instructions), lessonTitle: text(body.lessonTitle).slice(0, 200) };
 }
 const reviewSchema = { type:'object', properties:{reviews:{type:'array',items:{type:'object',properties:{index:{type:'integer'},approved:{type:'boolean'},reason:stringSchema},required:['index','approved','reason'],additionalProperties:false}}},required:['reviews'],additionalProperties:false };
-async function generateQuiz(input, { fetchImpl = fetch, baseUrl = process.env.OLLAMA_BASE_URL || 'http://localhost:11434', timeoutMs = Number(process.env.OLLAMA_QUIZ_TIMEOUT_MS) || 300000, configuredModel, onUsage = () => {} } = {}) {
+async function generateQuiz(input, { fetchImpl = fetch, sleepImpl = ms => new Promise(resolve => setTimeout(resolve, ms)), apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_QUIZ_MODEL || 'gemini-3.5-flash-lite', timeoutMs = Number(process.env.GEMINI_QUIZ_TIMEOUT_MS) || 300000, onUsage = () => {} } = {}) {
   const { generator, reviewer } = getQuizPrompts(input.type);
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Thời gian chờ AI phải là số dương.');
-  const url = baseUrl.replace(/\/$/, '');
-  let model;
+  if (typeof apiKey !== 'string' || !apiKey.trim()) throw new Error('Chưa cấu hình GEMINI_API_KEY để tạo đề bằng Gemini.');
+  if (typeof model !== 'string' || !model.trim()) throw new Error('GEMINI_QUIZ_MODEL không hợp lệ.');
+  model = model.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const questions=[];let attempts=0;
   const completed = () => ({questions,model,attempts,requestedCount:input.count,partial:questions.length<input.count,promptVersion:VERSION});
-  async function requestJson(path, options, stage, limit = timeoutMs) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), limit);
-    try {
-      const response = await fetchImpl(url+path, {...options,signal:controller.signal});
-      if (!response.ok) throw new Error(`Ollama trả lỗi ${response.status} ở bước ${stage}. Kiểm tra model rồi thử lại.`);
-      return await response.json();
-    } catch (error) {
-      if (controller.signal.aborted) {
-        const failure = new Error(`AI quá thời gian chờ ở bước ${stage}${model ? ` (model ${model})` : ''} sau ${limit/1000} giây. Hãy giảm số câu hoặc tăng OLLAMA_QUIZ_TIMEOUT_MS.`);
-        failure.code = 'QUIZ_TIMEOUT';
-        throw failure;
+  onUsage({model,promptTokens:0,completionTokens:0});
+  async function requestJson(body, stage, limit = timeoutMs) {
+    let retries = 0;
+    while (true) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), limit);
+      let retryUnavailable = false;
+      try {
+        const response = await fetchImpl(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey.trim() },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          let errorBody;
+          try {
+            errorBody = await response.json();
+          } catch {
+            throw new Error(`Gemini trả lỗi ${response.status} ở bước ${stage}, nhưng không đọc được nội dung lỗi từ API.`);
+          }
+          if (response.status === 503 && retries < 2) {
+            retryUnavailable = true;
+          } else {
+            const detail = typeof errorBody?.error?.message === 'string'
+              ? `: ${errorBody.error.message.slice(0, 500)}`
+              : '';
+            const hint = response.status === 401 || response.status === 403
+              ? ' Kiểm tra GEMINI_API_KEY.'
+              : response.status === 429 ? ' Kiểm tra quota Gemini API.' : '';
+            const retryHint = response.status === 503
+              ? ' Gemini vẫn tạm thời không khả dụng sau 2 lần thử lại; hãy thử lại sau.'
+              : '';
+            const failure = new Error(`Gemini trả lỗi ${response.status} ở bước ${stage}${detail}.${hint}${retryHint}`);
+            failure.statusCode = response.status;
+            throw failure;
+          }
+        } else {
+          return await response.json();
+        }
+      } catch (error) {
+        if (controller.signal.aborted) {
+          const failure = new Error(`Gemini quá thời gian chờ ở bước ${stage} (model ${model}) sau ${limit/1000} giây. Hãy giảm số câu hoặc tăng GEMINI_QUIZ_TIMEOUT_MS.`);
+          failure.code = 'QUIZ_TIMEOUT';
+          throw failure;
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeout);
       }
-      throw error;
-    } finally {clearTimeout(timeout);}
+      if (retryUnavailable) {
+        await sleepImpl(500 * (2 ** retries));
+        retries++;
+      }
+    }
   }
   try {
-    const data = await requestJson('/api/tags', {}, 'đọc danh sách model', Math.min(timeoutMs, 10000));
-    model = chooseModel((data.models || []).map(x=>x.name||x.model), configuredModel);
-    onUsage({model,promptTokens:0,completionTokens:0});
     async function ask(system, prompt, schema, stage, count) {
-      const result = await requestJson('/api/chat', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model, messages:[{role:'system',content:system},{role:'user',content:prompt}],format:schema,stream:false,keep_alive:'10m',...(/^qwen3:/.test(model) ? {think:false} : {}),options:{temperature:0.15,num_ctx:16384,num_predict:stage==='tạo câu hỏi' ? 600+count*700 : 300+count*300}})}, stage);
-      onUsage({model,promptTokens:result.prompt_eval_count||0,completionTokens:result.eval_count||0});
-      if (result.done_reason === 'length') throw new SyntaxError('Model hết giới hạn đầu ra trước khi hoàn thành JSON.');
-      const content = result.message?.content;
-      if (typeof content !== 'string' || !content.trim()) throw new Error('Model không trả nội dung câu hỏi.');
+      const result = await requestJson({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: stage === 'tạo câu hỏi' ? 600 + count * 700 : 300 + count * 300,
+          responseMimeType: 'application/json',
+          responseJsonSchema: schema
+        }
+      }, stage);
+      onUsage({
+        model,
+        promptTokens: result.usageMetadata?.promptTokenCount || 0,
+        completionTokens: result.usageMetadata?.candidatesTokenCount || 0
+      });
+      const candidate = result.candidates?.[0];
+      if (candidate?.finishReason === 'MAX_TOKENS') throw new SyntaxError('Gemini hết giới hạn đầu ra trước khi hoàn thành JSON.');
+      if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+        throw new Error(`Gemini dừng ở bước ${stage} với lý do ${candidate.finishReason}.`);
+      }
+      const content = candidate?.content?.parts?.map(part => part.text || '').join('');
+      if (typeof content !== 'string' || !content.trim()) throw new Error(`Gemini không trả nội dung ở bước ${stage}.`);
       return JSON.parse(content.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/^```(?:json)?\s*|\s*```$/g,'').trim());
     }
     const rejected=[];const seen=new Set();
@@ -150,4 +194,4 @@ async function generateQuiz(input, { fetchImpl = fetch, baseUrl = process.env.OL
     throw error;
   }
 }
-module.exports={VERSION,validateInput,chooseModel,questionSchema,normalizeQuestion,generateQuiz,shuffleChoices};
+module.exports={VERSION,validateInput,questionSchema,normalizeQuestion,generateQuiz,shuffleChoices};

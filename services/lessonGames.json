@@ -12,5 +12,26 @@
     "icon": "⚖️",
     "title": "So sánh số",
     "description": "So sánh các số có nhiều chữ số bằng dấu >, < hoặc =."
+  },
+  {
+    "slug": "trang-ti-bieu-thuc-chua-chu",
+    "href": "/public/games/trang-ti-bieu-thuc-chua-chu.html",
+    "icon": "🔤",
+    "title": "Trạng Tí: Biểu thức chứa chữ",
+    "description": "Toán lớp 4, Bài 4: thay chữ bằng số để tính giá trị biểu thức cùng Trạng Tí."
+  },
+  {
+    "slug": "trang-ti-giai-toan-nhieu-buoc",
+    "href": "/public/games/trang-ti-giai-toan-nhieu-buoc.html",
+    "icon": "📜",
+    "title": "Trạng Tí: Giải toán nhiều bước",
+    "description": "Toán lớp 4, Bài 5: giải bài toán có 3 bước theo đúng trình tự và viết đáp số."
+  },
+  {
+    "slug": "trang-ti-luyen-tap-chung",
+    "href": "/public/games/trang-ti-luyen-tap-chung.html",
+    "icon": "🏆",
+    "title": "Trạng Tí: Luyện tập chung",
+    "description": "Toán lớp 4, Bài 6: ôn tập cuối chương với các thử thách cùng Trạng Tí."
   }
 ]

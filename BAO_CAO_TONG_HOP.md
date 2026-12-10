@@ -79,7 +79,7 @@ Quản trị viên có thể quản lý tài khoản học sinh và giáo viên,
 
 ### 4.1. Hỗ trợ tạo câu hỏi
 
-Giáo viên có thể cung cấp nội dung bài học bằng cách nhập văn bản hoặc sử dụng tài liệu được hỗ trợ, chẳng hạn PDF, DOCX, TXT và Markdown. Hệ thống gọi Ollama local để hỗ trợ sinh câu hỏi trắc nghiệm nhiều lựa chọn. Các loại câu hỏi khác chưa được hỗ trợ trong luồng tạo hiện tại.
+Giáo viên có thể cung cấp nội dung bài học bằng cách nhập văn bản hoặc sử dụng tài liệu được hỗ trợ, chẳng hạn PDF, DOCX, TXT và Markdown. Hệ thống gọi Gemini API để hỗ trợ sinh câu hỏi trắc nghiệm nhiều lựa chọn. Các loại câu hỏi khác chưa được hỗ trợ trong luồng tạo hiện tại.
 
 Sau khi sinh, hệ thống có các bước kiểm tra cấu trúc và đáp án, đồng thời có thể loại câu không đạt điều kiện. Số câu thực tế được trả về có thể ít hơn số lượng yêu cầu. Giáo viên cần xem lại và chỉnh sửa nội dung trước khi giao cho học sinh.
 
@@ -125,8 +125,8 @@ Các ngưỡng cụ thể được mô tả trong tài liệu brief hiện tại
 | Backend | Node.js và Express; cung cấp API, xử lý nghiệp vụ và kết nối dịch vụ |
 | Xác thực và dữ liệu | Supabase Auth và PostgreSQL |
 | Phân quyền dữ liệu | Supabase Row Level Security (RLS) cùng kiểm tra vai trò trong ứng dụng |
-| AI | Ollama local cho tạo câu hỏi, embedding và hỏi đáp theo học liệu |
-| Đóng gói môi trường | Có Dockerfile và Docker Compose; Supabase vẫn là dịch vụ bên ngoài cần cấu hình |
+| AI | Gemini API cho tạo câu hỏi; Ollama local cho embedding và hỏi đáp theo học liệu |
+| Triển khai | Render Web Service theo `render.yaml`; Supabase vẫn là dịch vụ bên ngoài cần cấu hình |
 
 ### 6.2. Luồng kiến trúc tổng quát
 
@@ -185,7 +185,7 @@ Việc repository có test không đồng nghĩa với việc đã có kết qu�
 - Hỗ trợ AI tạo câu hỏi, có bước kiểm tra và giáo viên duyệt.
 - Chatbot truy xuất học liệu Markdown theo hướng RAG.
 - Hồ sơ năng lực, phân tích lớp và cảnh báo theo quy tắc.
-- Migration Supabase, một số test và cấu hình Docker Compose.
+- Migration Supabase, một số test và cấu hình deploy Render.
 
 ### 9.2. Hạn chế cần trình bày
 
@@ -269,7 +269,7 @@ Trong khu vực lớp/học sinh, giáo viên xem lớp được phân công, th
 | **US03 — API bài học/Storage** | `controllers/lessonController.js`: `normalizeLesson`, `uploadMaterial`, `create`, `update`, `remove`, `listPublished`, `listMine`, `getMaterial`; `routes/lessonRoutes.js`; `models/lessonModel.js` | Kiểm tra dữ liệu và quyền giáo viên; lưu metadata, upload Storage; cung cấp bài học của giáo viên/bài đã xuất bản và URL tài liệu có thời hạn. |
 | **US04 — Soạn và xuất bản bài** | `src/features/assignments/AssignmentStudio.jsx`: `selectLesson`, `generate`, `publish`, `saveToQuestionBank`; `src/features/assignments/AssignmentQuestionReview.jsx` | Lấy học liệu, gọi API tạo câu hỏi, hiển thị trình biên tập câu hỏi, lưu câu hỏi và gửi bài tập cùng lớp/hạn nộp lên backend. |
 | **US04 — Kiểm tra hạn và nhận bài** | `controllers/assignmentController.js`: `normalize`, `create`; `services/assignmentDeadline.js`: `normalizeDueAt`, `isAssignmentClosed`; `controllers/submissionController.js`: `create`, `addFeedback`; `routes/assignmentRoutes.js`, `routes/submissionRoutes.js` | Xác thực dữ liệu bài; từ chối hạn không hợp lệ hoặc đã qua khi xuất bản; chấm bài, lưu bài nộp và phản hồi; từ chối bài nộp đã hết hạn. |
-| **US06 — Tạo/duyệt câu hỏi AI** | `server.js`: endpoint `POST /api/generate-quiz`; `services/quizGeneration.js`: `validateInput`, `chooseModel`, `generateQuiz` và hàm nội bộ `ask`; `prompts/quiz.js` | Endpoint giới hạn quyền teacher/admin; chọn model Ollama; gọi bước tạo và reviewer; kiểm tra schema/đáp án, thử lại có giới hạn và trả trạng thái kết quả một phần. |
+| **US06 — Tạo/duyệt câu hỏi AI** | `server.js`: endpoint `POST /api/generate-quiz`; `services/quizGeneration.js`: `validateInput`, `generateQuiz` và hàm nội bộ `ask`; `prompts/quiz.js` | Endpoint giới hạn quyền teacher/admin; gọi Gemini ở bước tạo và reviewer; kiểm tra schema/đáp án, thử lại có giới hạn và trả trạng thái kết quả một phần. |
 | **US06 — Sửa/lưu câu hỏi** | `src/features/assignments/AssignmentQuestionReview.jsx`; `src/features/assignments/TeacherQuestionBank.jsx`; `controllers/questionBankController.js`; `models/questionBankModel.js` | Cho phép giáo viên sửa câu hỏi trước khi giao, lưu câu được chọn và quản lý/xóa câu hỏi trong ngân hàng. |
 | **US09 — Dashboard và số liệu** | `src/features/teacher/TeacherOverview.jsx`; `src/features/teacher/TeacherAnalytics.jsx`; `src/features/teacher/TeacherStudents.jsx`; `controllers/quizAttemptController.js`: `analyticsForTeacher` | Kết hợp lượt làm, bài giao/nộp, roster; tính/hiển thị chỉ số tổng quan, kết quả chủ đề, xu hướng tuần, hồ sơ học sinh và cảnh báo. |
 | **US09 — Quy tắc cảnh báo** | `services/riskAssessment.js`: `assessStudentRisk`, `MIN_SCORE_ATTEMPTS`, `MIN_OVERDUE_ASSIGNMENTS`; `models/riskAlertModel.js`: `syncTeacherRiskAlerts`, `alertPayload` | Đánh giá theo số lượt làm/điểm và bài quá hạn; lưu lý do, cập nhật cảnh báo đang mở, giữ lịch sử cảnh báo đã đóng. |
@@ -298,7 +298,7 @@ Số token là **mức sử dụng/tính toán của model**, không phải số
 
 Trong lần kiểm tra cục bộ ngày 27/10/2026, bộ kiểm thử tự động đạt **76/76, 0 lỗi**, và bản build frontend hoàn tất. Smoke test với `node server.js` xác nhận `/health` hoạt động và `GET /api/lessons/mine` không có Bearer token bị từ chối với HTTP 401. Đây là kiểm tra cục bộ, không thay thế kiểm thử giao diện end-to-end hoặc nghiệm thu tích hợp quyền truy cập/Storage trên Supabase. Chưa chạy CRUD với phiên đăng nhập giáo viên/học sinh hoặc kiểm tra kết quả Storage; các ngưỡng cảnh báo ở US09 cũng chưa được giáo viên rà soát.
 
-Để so sánh phiên bản prompt tạo câu hỏi, em chạy [tests/quiz-generation-evaluation.js](./tests/quiz-generation-evaluation.js) với model `qwen2.5:3b`, prompt nền `quiz-generator-v2` (commit `5a786d7`) và prompt hiện tại `quiz-generator-v3`. Bộ cố định gồm 22 ca: 8 bình thường, 6 biên và 8 ca đầu vào phải từ chối. Kết quả tổng thể tăng từ **8/22 (36,4%) lên 11/22 (50,0%)**, tương đương **+13,6 điểm phần trăm**. Tuy nhiên, 8 ca từ chối đều được validator đầu vào hiện tại chặn trước khi gọi model ở cả hai phiên bản; riêng 14 ca thực sự gọi Ollama, tỷ lệ được chấp nhận chỉ tăng từ **0/14 lên 3/14**. Do đó kết quả này chưa cho thấy chất lượng sinh câu hỏi đã đủ tốt và giáo viên vẫn cần kiểm tra/chỉnh sửa.
+Để so sánh phiên bản prompt tạo câu hỏi, em chạy [tests/quiz-generation-evaluation.js](./tests/quiz-generation-evaluation.js) với model Ollama `qwen2.5:3b`, prompt nền `quiz-generator-v2` (commit `5a786d7`) và prompt `quiz-generator-v3`. Đây là benchmark lịch sử của Ollama, không phải đánh giá Gemini đang dùng trong ứng dụng. Bộ cố định gồm 22 ca: 8 bình thường, 6 biên và 8 ca đầu vào phải từ chối. Kết quả tổng thể tăng từ **8/22 (36,4%) lên 11/22 (50,0%)**, tương đương **+13,6 điểm phần trăm**. Tuy nhiên, 8 ca từ chối đều được validator đầu vào chặn trước khi gọi model ở cả hai phiên bản; riêng 14 ca thực sự gọi Ollama, tỷ lệ được chấp nhận chỉ tăng từ **0/14 lên 3/14**. Do đó kết quả này chưa cho thấy chất lượng sinh câu hỏi đã đủ tốt và giáo viên vẫn cần kiểm tra/chỉnh sửa.
 
 Ở 14 ca có gọi model, latency p50/p95 là **14.865/27.569 ms** với prompt v2 và **10.456/22.276 ms** với prompt v3. Token trung bình mỗi ca (generator và reviewer cộng lại) lần lượt là **1.589** và **1.230**. Đây là phép đo inference cục bộ theo đúng model/prompt/bộ ca nêu trên, không gồm UI, API, Supabase hoặc Storage; thông số phần cứng chưa được ghi lại. Bảng đầy đủ theo từng ca, kết quả trước/sau, latency và token được in bởi script đánh giá.
 
