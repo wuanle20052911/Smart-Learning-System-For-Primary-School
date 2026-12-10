@@ -463,7 +463,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     </aside>
     <section className="ov-main">
       <header>
-        <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! 👋</h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
+        <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! </h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
         <div className="ov-header-actions">
           <time>{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</time>
           <div className="admin-notification">

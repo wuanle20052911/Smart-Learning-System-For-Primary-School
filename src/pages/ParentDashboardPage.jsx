@@ -54,7 +54,7 @@ function ParentSidebar({ childrenList, selectedChild, onSelectChild, requestCoun
     selectedChild && { id: 'parent-sec-assignments', icon: 'books', label: 'Bài tập', badge: unfinished || null, tone: overdue ? 'alert' : 'info' },
     selectedChild && { id: 'parent-sec-attempts', icon: 'pencil', label: 'Luyện tập' },
     selectedChild && { id: 'parent-sec-lessons', icon: 'openBook', label: 'Bài học' },
-    !loading && { id: 'parent-open-messages', icon: 'chat', label: 'Nhắn tin giáo viên', badge: unreadMessages || null, tone: 'alert', action: onOpenMessages },
+    !loading && { id: 'parent-open-messages', icon: 'chat', label: 'Tin nhắn', badge: unreadMessages || null, tone: 'alert', action: onOpenMessages },
     !loading && { id: 'parent-sec-links', icon: 'link', label: 'Quản lý liên kết' }
   ].filter(Boolean);
   const [activeId, setActiveId] = useState('');
@@ -175,7 +175,18 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
     let active = true;
     const check = () => {
       if (document.hidden) return;
-      api('/api/messages/unread').then((data) => { if (active) setUnreadMessages(data.unread || 0); }).catch(() => {});
+      Promise.all([
+        api('/api/messages/unread').catch((error) => {
+          console.error('Could not load unread teacher messages:', error);
+          return { unread: 0 };
+        }),
+        api('/api/messages/family/unread').catch((error) => {
+          console.error('Could not load unread family messages:', error);
+          return { unread: 0 };
+        })
+      ]).then(([teacherMessages, familyMessages]) => {
+        if (active) setUnreadMessages((teacherMessages.unread || 0) + (familyMessages.unread || 0));
+      });
     };
     check();
     const timer = window.setInterval(check, 30000);
@@ -263,9 +274,9 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
         type="button"
         className={`header-chat${messagesOpen ? ' open' : ''}`}
         onClick={() => setMessagesOpen((value) => !value)}
-        aria-label={unreadMessages ? `Nhắn tin với thầy cô, ${unreadMessages} tin chưa đọc` : 'Nhắn tin với thầy cô của con'}
+        aria-label={unreadMessages ? `Mở tin nhắn, ${unreadMessages} tin chưa đọc` : 'Mở tin nhắn với con hoặc thầy cô'}
         aria-expanded={messagesOpen}
-        title="Nhắn tin với thầy cô của con"
+        title="Tin nhắn gia đình và thầy cô"
       >
         <ParentIcon name="chat" size={28} />
         {unreadMessages > 0 && <b className="header-chat-badge">{unreadMessages > 9 ? '9+' : unreadMessages}</b>}
@@ -275,7 +286,7 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
       api={api}
       viewerRole="parent"
       title="Thầy cô của con"
-      subtitle="Chọn thầy cô để nhắn tin riêng về việc học của con"
+      subtitle="Trao đổi riêng với giáo viên đang dạy con"
       onClose={closeMessages}
       onUnreadChange={setUnreadMessages}
       returnFocusRef={chatButtonRef}

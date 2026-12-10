@@ -105,6 +105,7 @@ function App() {
     return <TeacherPage
       api={api}
       logout={logout}
+      teacherName={session.profile?.full_name || 'Thầy cô'}
       AssignmentStudio={AssignmentStudio}
       TeacherClassManagement={TeacherClassManagement}
       TeacherStudents={TeacherStudents}

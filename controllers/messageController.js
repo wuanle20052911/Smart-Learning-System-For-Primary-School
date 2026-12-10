@@ -11,12 +11,28 @@ function parentOrTeacher(req, res, next) {
   return next();
 }
 
+function parentOrStudent(req, res, next) {
+  if (!['parent', 'student'].includes(req.profile?.role)) {
+    return res.status(403).json({ error: 'Tin nhắn gia đình chỉ dành cho phụ huynh và học sinh.' });
+  }
+  return next();
+}
+
 function handleError(res, error, fallback) {
   if (error.code === 'FORBIDDEN') return res.status(403).json({ error: error.message });
   if (error.code === 'INVALID_MESSAGE') return res.status(400).json({ error: error.message });
+  if (error.code === 'INVALID_ATTACHMENT') return res.status(400).json({ error: error.message });
+  if (['42703', 'PGRST204'].includes(error.code)) {
+    console.error('Message attachment schema missing:', error);
+    return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/054_message_attachments_voice.sql cho chat giáo viên–phụ huynh và supabase/053_parent_student_message_attachments.sql cho chat gia đình.' });
+  }
   if (['42P01', 'PGRST205'].includes(error.code)) {
     console.error('Messaging table missing:', error);
-    return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/042_parent_teacher_messages.sql để bật tin nhắn.' });
+    return res.status(503).json({ error: 'Quản trị viên cần chạy migration tin nhắn phù hợp trong thư mục supabase (042_parent_teacher_messages.sql hoặc 052_parent_student_messages.sql).' });
+  }
+  if (error.statusCode === '404' && /bucket/i.test(error.message || '')) {
+    console.error('Message attachment bucket missing:', error);
+    return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/054_message_attachments_voice.sql cho chat giáo viên–phụ huynh và supabase/053_parent_student_message_attachments.sql cho chat gia đình.' });
   }
   console.error(fallback, error);
   return res.status(500).json({ error: fallback });
@@ -69,11 +85,64 @@ async function thread(req, res) {
 async function send(req, res) {
   if (!validIds(req, res)) return undefined;
   try {
-    const message = await messageModel.sendMessage(viewerOf(req), req.params.studentId, req.params.otherId, req.body?.body);
+    const message = await messageModel.sendMessage(
+      viewerOf(req),
+      req.params.studentId,
+      req.params.otherId,
+      req.body?.body,
+      req.body?.attachment
+    );
     return res.status(201).json({ message });
   } catch (error) {
     return handleError(res, error, 'Không thể gửi tin nhắn.');
   }
 }
 
-module.exports = { parentOrTeacher, threads, unread, thread, send };
+async function familyThreads(req, res) {
+  res.set('Cache-Control', 'no-store');
+  try {
+    return res.json({ threads: await messageModel.listFamilyThreads(viewerOf(req)) });
+  } catch (error) {
+    return handleError(res, error, 'Không thể tải danh sách tin nhắn gia đình.');
+  }
+}
+
+async function familyUnread(req, res) {
+  res.set('Cache-Control', 'no-store');
+  try {
+    return res.json({ unread: await messageModel.countFamilyUnread(viewerOf(req)) });
+  } catch (error) {
+    return handleError(res, error, 'Không thể tải số tin nhắn gia đình chưa đọc.');
+  }
+}
+
+async function familyThread(req, res) {
+  res.set('Cache-Control', 'no-store');
+  if (!validIds(req, res)) return undefined;
+  try {
+    return res.json(await messageModel.getFamilyThread(viewerOf(req), req.params.studentId, req.params.otherId));
+  } catch (error) {
+    return handleError(res, error, 'Không thể tải cuộc trò chuyện gia đình.');
+  }
+}
+
+async function sendFamily(req, res) {
+  if (!validIds(req, res)) return undefined;
+  try {
+    const message = await messageModel.sendFamilyMessage(
+      viewerOf(req),
+      req.params.studentId,
+      req.params.otherId,
+      req.body?.body,
+      req.body?.attachment
+    );
+    return res.status(201).json({ message });
+  } catch (error) {
+    return handleError(res, error, 'Không thể gửi tin nhắn gia đình.');
+  }
+}
+
+module.exports = {
+  parentOrTeacher, parentOrStudent, threads, unread, thread, send,
+  familyThreads, familyUnread, familyThread, sendFamily
+};
