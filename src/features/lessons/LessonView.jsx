@@ -88,18 +88,22 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
       });
     return () => { active = false; };
   }, [api, lesson.id, lesson.story_slides]);
-  const openMaterial = async () => {
-    const materialWindow = window.open('about:blank', '_blank');
+  const downloadMaterial = async () => {
     try {
       if (!materialEndpoint) throw new Error('Bài học chưa được liên kết với file trong Supabase Storage.');
       const result = await api(materialEndpoint);
-      if (!materialWindow) throw new Error('Trình duyệt đang chặn cửa sổ mở tài liệu.');
-      materialWindow.opener = null;
-      materialWindow.location.href = result.url;
+      const downloadUrl = new URL(result.url);
+      downloadUrl.searchParams.set('download', lesson.source_filename || '');
+      const link = document.createElement('a');
+      link.href = downloadUrl.toString();
+      link.download = lesson.source_filename || '';
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       setMaterialError('');
     } catch (error) {
-      materialWindow?.close();
-      setMaterialError(error.message || 'Không thể mở tài liệu.');
+      setMaterialError(error.message || 'Không thể tải tài liệu.');
     }
   };
   const startPractice = async () => {
@@ -172,7 +176,7 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
     {readingLesson && lesson.story_slides?.length > 0 && <button className="lesson-story-reopen" type="button" onClick={() => setReadingLesson(false)}>← Xem lại câu chuyện ảnh</button>}
     {readingLesson && <article className="lesson-detail">
       <div className="lesson-detail-heading"><div><small>{lesson.subject || 'Toán'} · {lesson.grade || 'Tiểu học'}</small><h1>{lesson.title}</h1>{getLessonDescription(lesson) && <p>{getLessonDescription(lesson)}</p>}</div></div>
-      <div className="lesson-content"><h2>Nội dung bài học</h2>{lesson.source_filename && <p className="lesson-material">📎 Tài liệu: <b>{lesson.source_filename}</b>{materialEndpoint && <button className="lesson-material-open" type="button" onClick={openMaterial}>Mở tài liệu</button>}</p>}{docxLoading && <p className="lesson-material-status">Đang tải nội dung Word...</p>}{materialError && <p className="ai-error">{materialError}</p>}{docxHtml ? <div className="lesson-content-text lesson-docx-content" dangerouslySetInnerHTML={{ __html: docxHtml }} /> : content ? <div className="lesson-content-text">{content}</div> : <p>{docxLoading ? 'Đang đọc tài liệu bài học...' : 'Bài học này chưa có tài liệu chi tiết. Hãy xem hướng dẫn của giáo viên để bắt đầu nhé.'}</p>}</div>
+      <div className="lesson-content"><h2>Nội dung bài học</h2>{lesson.source_filename && <p className="lesson-material">📎 Tài liệu: <b>{lesson.source_filename}</b>{materialEndpoint && <button className="lesson-material-open" type="button" onClick={downloadMaterial}>Tải về</button>}</p>}{docxLoading && <p className="lesson-material-status">Đang tải nội dung Word...</p>}{materialError && <p className="ai-error">{materialError}</p>}{docxHtml ? <div className="lesson-content-text lesson-docx-content" dangerouslySetInnerHTML={{ __html: docxHtml }} /> : content ? <div className="lesson-content-text">{content}</div> : <p>{docxLoading ? 'Đang đọc tài liệu bài học...' : 'Bài học này chưa có tài liệu chi tiết. Hãy xem hướng dẫn của giáo viên để bắt đầu nhé.'}</p>}</div>
       <div className="lesson-actions">
         <button className="lesson-action-button lesson-start" type="button" onClick={onComplete}><img src="/public/img/medal.png" alt="" />ĐÃ HỌC XONG BÀI NÀY ✓</button>
         <button className="lesson-action-button lesson-ai" type="button" onClick={startPractice} disabled={practiceLoading}><img src="/public/img/star.png" alt="" />{practiceLoading ? 'ĐANG TẢI CÂU HỎI...' : 'LUYỆN TẬP NGAY'}</button>
