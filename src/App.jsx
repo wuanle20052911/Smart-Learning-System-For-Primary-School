@@ -12,6 +12,7 @@ import TeacherPage from './pages/TeacherPage.jsx';
 import Brand from './components/Brand.jsx';
 import Header from './components/Header.jsx';
 import AccessDenied from './components/AccessDenied.jsx';
+import ErrorPage from './components/ErrorPage.jsx';
 import AssignedWorkView from './features/assignments/AssignedWorkView.jsx';
 import TeacherSubmissions from './features/assignments/TeacherSubmissions.jsx';
 import { AssignmentStudio } from './features/assignments/AssignmentStudio.jsx';
@@ -27,12 +28,30 @@ import { go, logout } from './services/auth.js';
 import './styles.css';
 import './pages/AdminPage.css';
 
+const APP_PATHS = new Set([
+  '/', '/auth', '/auth/callback', '/learn', '/profile', '/history', '/competency', '/leaderboard',
+  '/meteor-game', '/teacher', '/parent', '/admin', '/admin/settings', '/admin/audit-logs'
+]);
+
+function normalizePath(pathname) {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+}
+
 function App() {
-  const [path, setPath] = useState(window.location.pathname);
+  const [path, setPath] = useState(normalizePath(window.location.pathname));
+  const [online, setOnline] = useState(() => navigator.onLine !== false);
   useEffect(() => {
-    const update = () => setPath(window.location.pathname);
+    const update = () => setPath(normalizePath(window.location.pathname));
+    const goOnline = () => setOnline(true);
+    const goOffline = () => setOnline(false);
     window.addEventListener('popstate', update);
-    return () => window.removeEventListener('popstate', update);
+    window.addEventListener('online', goOnline);
+    window.addEventListener('offline', goOffline);
+    return () => {
+      window.removeEventListener('popstate', update);
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener('offline', goOffline);
+    };
   }, []);
   useEffect(() => {
     const adminStyles = import.meta.env.DEV
@@ -59,13 +78,16 @@ function App() {
     });
   }, [path]);
   const session = readSession();
+  const isKnownPath = APP_PATHS.has(path);
   const isPublicPath = path === '/' || path === '/auth' || path === '/auth/callback';
   useEffect(() => {
-    if (!session?.access_token && !isPublicPath) go('/');
-  }, [isPublicPath, session?.access_token]);
+    if (!session?.access_token && !isPublicPath && isKnownPath) go('/');
+  }, [isPublicPath, isKnownPath, session?.access_token]);
+  const homePath = session?.access_token ? roleHomePath(session.profile?.role) : '/';
+  if (!online) return <ErrorPage status="offline" homePath={homePath} go={go} />;
+  if (!isKnownPath) return <ErrorPage status={404} homePath={homePath} go={go} />;
   if (isPublicPath || !session?.access_token)   return <AuthPage api={api} go={go} sessionKey={sessionKey} />;
   const role = session.profile?.role;
-  const homePath = roleHomePath(role);
   if (path === '/admin') {
     if (role !== 'admin') return <AccessDenied destination={homePath} go={go} />;
     return <AdminPage Brand={Brand} api={api} logout={logout} go={go} />;
