@@ -1,8 +1,16 @@
+const crypto = require('crypto');
 const { getSupabaseAdminClient } = require('./supabaseAdminClient');
-const { buildContacts, summarizeThreads, findContact, normalizeMessageBody, createTtlCache } = require('../services/messaging');
+const {
+  buildContacts, summarizeThreads, findContact, normalizeMessageBody, createTtlCache,
+  buildFamilyContacts, summarizeFamilyThreads, findFamilyContact
+} = require('../services/messaging');
+const { parseMessageAttachment } = require('../services/messageAttachment');
 const { notifyMessage } = require('../services/emailNotification');
 
-const MESSAGE_FIELDS = 'id,student_id,parent_id,teacher_id,sender_id,body,created_at,read_at';
+const MESSAGE_FIELDS = 'id,student_id,parent_id,teacher_id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_type,attachment_size';
+const FAMILY_MESSAGE_FIELDS = 'id,student_id,parent_id,sender_id,body,created_at,read_at,attachment_path,attachment_name,attachment_type,attachment_size';
+const PARENT_TEACHER_ATTACHMENT_BUCKET = 'parent-teacher-chat-attachments';
+const FAMILY_ATTACHMENT_BUCKET = 'family-chat-attachments';
 const THREAD_PAGE = 200;
 
 // Danh bạ (ai được nhắn với ai) cần ~6 lượt hỏi Supabase nối tiếp nhau nhưng hiếm khi đổi,
@@ -131,12 +139,38 @@ function threadQuery(client, contact) {
     .eq('teacher_id', contact.teacher.id);
 }
 
-const publicMessage = (message, viewerId) => ({
+async function signedAttachmentUrls(client, messages, bucket) {
+  const attachmentMessages = messages.filter((message) => message.attachment_path);
+  const signedUrls = new Map();
+  for (let index = 0; index < attachmentMessages.length; index += 50) {
+    const batch = attachmentMessages.slice(index, index + 50);
+    const { data, error } = await client.storage.from(bucket)
+      .createSignedUrls(batch.map((message) => message.attachment_path), 3600);
+    if (error) throw error;
+    (data || []).forEach((file) => {
+      if (file.error || !file.path || !file.signedUrl) {
+        throw new Error(`Could not create a signed link for message attachment: ${file.error || file.path || 'unknown file'}`);
+      }
+      signedUrls.set(file.path, file.signedUrl);
+    });
+  }
+  return signedUrls;
+}
+
+const publicMessage = (message, viewerId, signedUrls = new Map()) => ({
   id: message.id,
   body: message.body,
   created_at: message.created_at,
   read_at: message.read_at,
-  from_me: message.sender_id === viewerId
+  from_me: message.sender_id === viewerId,
+  ...(message.attachment_path ? {
+    attachment: {
+      name: message.attachment_name,
+      type: message.attachment_type,
+      size: message.attachment_size,
+      url: signedUrls.get(message.attachment_path)
+    }
+  } : {})
 });
 
 async function markRead(client, viewer, messages) {
@@ -167,9 +201,10 @@ async function getThreadUpdates(viewer, studentId, otherId, after) {
   if (mineError) throw mineError;
   const messages = data || [];
   await markRead(client, viewer, messages);
+  const signedUrls = await signedAttachmentUrls(client, messages, PARENT_TEACHER_ATTACHMENT_BUCKET);
   const latestMine = mine?.[0];
   return {
-    messages: messages.map((message) => publicMessage(message, viewer.id)),
+    messages: messages.map((message) => publicMessage(message, viewer.id, signedUrls)),
     latest_mine: latestMine ? { id: latestMine.id, read_at: latestMine.read_at } : null
   };
 }
@@ -185,29 +220,55 @@ async function getThread(viewer, studentId, otherId) {
   const messages = (data || []).reverse();
 
   await markRead(client, viewer, messages);
+  const signedUrls = await signedAttachmentUrls(client, messages, PARENT_TEACHER_ATTACHMENT_BUCKET);
 
   return {
     contact,
-    messages: messages.map((message) => publicMessage(message, viewer.id)),
+    messages: messages.map((message) => publicMessage(message, viewer.id, signedUrls)),
     truncated: messages.length === THREAD_PAGE
   };
 }
 
-async function sendMessage(viewer, studentId, otherId, rawBody) {
-  const body = normalizeMessageBody(rawBody);
+async function sendMessage(viewer, studentId, otherId, rawBody, rawAttachment) {
+  const text = typeof rawBody === 'string' ? rawBody.replace(/\r\n/g, '\n').trim() : '';
+  const body = text ? normalizeMessageBody(text) : '';
+  const attachment = rawAttachment ? parseMessageAttachment(rawAttachment) : null;
+  if (!body && !attachment) normalizeMessageBody(body);
   const client = getSupabaseAdminClient();
   const contact = await resolveContact(client, viewer, studentId, otherId);
+  const messageId = crypto.randomUUID();
+  const attachmentPath = attachment
+    ? `${contact.student.id}/${contact.parent.id}/${contact.teacher.id}/${messageId}`
+    : null;
+  if (attachment) {
+    const { error: uploadError } = await client.storage.from(PARENT_TEACHER_ATTACHMENT_BUCKET).upload(attachmentPath, attachment.buffer, {
+      contentType: attachment.type,
+      upsert: false
+    });
+    if (uploadError) throw uploadError;
+  }
   const { data, error } = await client.from('parent_teacher_messages')
     .insert({
+      id: messageId,
       student_id: contact.student.id,
       parent_id: contact.parent.id,
       teacher_id: contact.teacher.id,
       sender_id: viewer.id,
-      body
+      body,
+      attachment_path: attachmentPath,
+      attachment_name: attachment?.name || null,
+      attachment_type: attachment?.type || null,
+      attachment_size: attachment?.size || null
     })
     .select(MESSAGE_FIELDS)
     .single();
-  if (error) throw error;
+  if (error) {
+    if (attachmentPath) {
+      const { error: cleanupError } = await client.storage.from(PARENT_TEACHER_ATTACHMENT_BUCKET).remove([attachmentPath]);
+      if (cleanupError) console.error('Could not remove orphaned parent-teacher chat attachment:', cleanupError);
+    }
+    throw error;
+  }
   const sender = viewer.role === 'parent'
     ? contact.parent
     : contact.teacher;
@@ -216,11 +277,156 @@ async function sendMessage(viewer, studentId, otherId, rawBody) {
     senderRole: viewer.role,
     studentName: contact.student.full_name,
     teacherName: contact.teacher.full_name,
-    body
+    body: body || (attachment ? `[Đính kèm: ${attachment.name}]` : '')
   }).catch((emailError) => {
     console.error('Gmail notification promise failed:', emailError);
   });
-  return { id: data.id, body: data.body, created_at: data.created_at, read_at: data.read_at, from_me: true };
+  return {
+    id: data.id,
+    body: data.body,
+    created_at: data.created_at,
+    read_at: data.read_at,
+    from_me: true,
+    ...(attachment ? { attachment: { name: attachment.name, type: attachment.type, size: attachment.size } } : {})
+  };
 }
 
-module.exports = { listThreads, countUnread, getThread, getThreadUpdates, sendMessage, clearContactsCache };
+async function loadFamilyContacts(client, viewer) {
+  if (!['parent', 'student'].includes(viewer.role)) throw forbidden('Tin nhắn gia đình chỉ dành cho phụ huynh và học sinh.');
+  const column = viewer.role === 'parent' ? 'parent_id' : 'student_id';
+  const links = await fetchAll(() => client.from('parent_student_links')
+    .select('parent_id,student_id').eq(column, viewer.id).order('student_id'));
+  if (!links.length) return [];
+  const userIds = unique(links.flatMap((link) => [link.parent_id, link.student_id]));
+  const users = await fetchIn(userIds, (ids) => client.from('users')
+    .select('id,full_name,role').in('id', ids).order('id'));
+  return buildFamilyContacts({ links, usersById: new Map(users.map((user) => [user.id, user])) });
+}
+
+async function listFamilyThreads(viewer) {
+  const client = getSupabaseAdminClient();
+  const contacts = await loadFamilyContacts(client, viewer);
+  if (!contacts.length) return [];
+  const column = viewer.role === 'parent' ? 'parent_id' : 'student_id';
+  const { data: messages, error } = await client.from('parent_student_messages')
+    .select(FAMILY_MESSAGE_FIELDS)
+    .eq(column, viewer.id)
+    .order('created_at', { ascending: false })
+    .limit(3000);
+  if (error) throw error;
+  return summarizeFamilyThreads(contacts, messages || [], viewer.id);
+}
+
+async function countFamilyUnread(viewer) {
+  if (!['parent', 'student'].includes(viewer.role)) return 0;
+  const threads = await listFamilyThreads(viewer);
+  return threads.reduce((total, thread) => total + thread.unread, 0);
+}
+
+function familyThreadQuery(client, contact) {
+  return client.from('parent_student_messages')
+    .select(FAMILY_MESSAGE_FIELDS)
+    .eq('student_id', contact.student.id)
+    .eq('parent_id', contact.parent.id);
+}
+
+async function getFamilyThread(viewer, studentId, otherId) {
+  const client = getSupabaseAdminClient();
+  const contact = findFamilyContact(await loadFamilyContacts(client, viewer), viewer, studentId, otherId);
+  if (!contact) throw forbidden();
+  const { data, error } = await familyThreadQuery(client, contact)
+    .order('created_at', { ascending: false })
+    .limit(THREAD_PAGE);
+  if (error) throw error;
+  const messages = (data || []).reverse();
+  const unreadIds = messages
+    .filter((message) => message.sender_id !== viewer.id && !message.read_at)
+    .map((message) => message.id);
+  if (unreadIds.length) {
+    const readAt = new Date().toISOString();
+    const { error: readError } = await client.from('parent_student_messages')
+      .update({ read_at: readAt }).in('id', unreadIds);
+    if (readError) throw readError;
+    messages.forEach((message) => { if (unreadIds.includes(message.id)) message.read_at = readAt; });
+  }
+  const signedUrls = await signedAttachmentUrls(client, messages, FAMILY_ATTACHMENT_BUCKET);
+  return {
+    contact,
+    messages: messages.map((message) => {
+      const result = {
+        id: message.id,
+        body: message.body,
+        created_at: message.created_at,
+        read_at: message.read_at,
+        from_me: message.sender_id === viewer.id
+      };
+      if (message.attachment_path) {
+        result.attachment = {
+          name: message.attachment_name,
+          type: message.attachment_type,
+          size: message.attachment_size,
+          url: signedUrls.get(message.attachment_path)
+        };
+      }
+      return result;
+    }),
+    truncated: messages.length === THREAD_PAGE
+  };
+}
+
+async function sendFamilyMessage(viewer, studentId, otherId, rawBody, rawAttachment) {
+  const client = getSupabaseAdminClient();
+  const contact = findFamilyContact(await loadFamilyContacts(client, viewer), viewer, studentId, otherId);
+  if (!contact) throw forbidden();
+  const text = typeof rawBody === 'string' ? rawBody.replace(/\r\n/g, '\n').trim() : '';
+  const body = text ? normalizeMessageBody(text) : '';
+  const attachment = rawAttachment ? parseMessageAttachment(rawAttachment) : null;
+  if (!body && !attachment) normalizeMessageBody(body);
+
+  const messageId = crypto.randomUUID();
+  const attachmentPath = attachment
+    ? `${contact.student.id}/${contact.parent.id}/${messageId}`
+    : null;
+  if (attachment) {
+    const { error: uploadError } = await client.storage.from(FAMILY_ATTACHMENT_BUCKET).upload(attachmentPath, attachment.buffer, {
+      contentType: attachment.type,
+      upsert: false
+    });
+    if (uploadError) throw uploadError;
+  }
+
+  const { data, error } = await client.from('parent_student_messages')
+    .insert({
+      id: messageId,
+      student_id: contact.student.id,
+      parent_id: contact.parent.id,
+      sender_id: viewer.id,
+      body,
+      attachment_path: attachmentPath,
+      attachment_name: attachment?.name || null,
+      attachment_type: attachment?.type || null,
+      attachment_size: attachment?.size || null
+    })
+    .select(FAMILY_MESSAGE_FIELDS)
+    .single();
+  if (error) {
+    if (attachmentPath) {
+      const { error: cleanupError } = await client.storage.from(FAMILY_ATTACHMENT_BUCKET).remove([attachmentPath]);
+      if (cleanupError) console.error('Could not remove orphaned family chat attachment:', cleanupError);
+    }
+    throw error;
+  }
+  return {
+    id: data.id,
+    body: data.body,
+    created_at: data.created_at,
+    read_at: data.read_at,
+    from_me: true,
+    ...(attachment ? { attachment: { name: attachment.name, type: attachment.type, size: attachment.size } } : {})
+  };
+}
+
+module.exports = {
+  listThreads, countUnread, getThread, getThreadUpdates, sendMessage, clearContactsCache,
+  listFamilyThreads, countFamilyUnread, getFamilyThread, sendFamilyMessage
+};

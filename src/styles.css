@@ -845,6 +845,7 @@ button.ai-option.selected { border-color: #f07835; background: #ffe0a4; }
 .msg-avatar { display: grid; flex: 0 0 38px; width: 38px; height: 38px; place-items: center; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; }
 .msg-avatar.teacher { background: linear-gradient(145deg, #5aa8f5, #2f7fd1); }
 .msg-avatar.parent { background: linear-gradient(145deg, #ffae6b, #f07f3a); }
+.msg-avatar.student { background: linear-gradient(145deg, #67c89b, #2c9c6a); }
 .msg-thread-text { display: grid; flex: 1; min-width: 0; gap: 2px; }
 .msg-thread-top { display: flex; justify-content: space-between; gap: 8px; }
 .msg-thread-top b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
@@ -869,11 +870,30 @@ button.ai-option.selected { border-color: #f07835; background: #ffe0a4; }
 .msg-day span { padding: 3px 10px; border-radius: 999px; background: #eef2f7; color: #6b7c93; font-size: 11px; font-weight: 700; }
 .msg-bubble { max-width: min(76%, 520px); align-self: flex-start; padding: 8px 12px 6px; border-radius: 4px 16px 16px 16px; background: #fff; box-shadow: 0 1px 2px rgba(31, 47, 73, .1), inset 0 0 0 1px #e8edf3; }
 .msg-bubble.mine { align-self: flex-end; border-radius: 16px 4px 16px 16px; background: #2f7fd1; color: #fff; box-shadow: none; }
+.msg-bubble.image-only { padding: 0; background: transparent; box-shadow: none; }
 .msg-bubble.pending { opacity: .65; }
 .msg-bubble p { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg-bubble time { display: block; margin-top: 2px; color: #8a99ad; font-size: 10px; text-align: right; }
 .msg-bubble.mine time { color: #d6e7fb; }
+.msg-bubble.image-only time { margin-top: 4px; color: #8a99ad; }
+.msg-attachment { display: flex; max-width: 260px; align-items: center; gap: 8px; margin: 0 0 4px; color: inherit; text-decoration: none; }
+.msg-image-attachment { display: block; width: fit-content; max-width: 100%; margin: 0 0 4px; line-height: 0; }
+.msg-image-attachment img { display: block; width: auto; height: auto; max-width: min(420px, 100%); max-height: 420px; border-radius: 10px; object-fit: contain; }
+.msg-audio { display: block; width: min(280px, 100%); height: 40px; margin: 2px 0 4px; }
+.msg-attachment > span:last-child { display: grid; min-width: 0; gap: 2px; }
+.msg-attachment b { overflow-wrap: anywhere; font-size: 12px; }
+.msg-attachment small { opacity: .75; font-size: 10px; }
+.msg-attachment-file { font-size: 24px; }
 .msg-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 10px 12px; border-top: 1px solid #edf1f6; background: #fff; }
+.msg-composer-attachments { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: #71829a; font-size: 11px; }
+.msg-attachment-input { display: none; }
+.msg-composer .msg-attach-button { min-height: 32px; padding: 6px 10px; border: 1px solid #dbe4ef; border-radius: 9px; background: #f8fbfe; color: #365b83; font: 700 11px 'Quicksand', sans-serif; cursor: pointer; }
+.msg-attach-button.is-recording { border-color: #e19a9a; background: #fff0f0; color: #a42f39; }
+.msg-composer .msg-attach-button:disabled { opacity: .5; cursor: not-allowed; }
+.msg-selected-file { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; padding: 3px 6px 3px 9px; border-radius: 999px; background: #eef4fb; }
+.msg-selected-file > span { overflow: hidden; max-width: 260px; text-overflow: ellipsis; white-space: nowrap; }
+.msg-selected-file button { border: 0; background: transparent; color: #7a5361; font-size: 17px; cursor: pointer; }
+.msg-composer-attachments small { color: #8a99ad; }
 .msg-composer textarea { resize: none; padding: 9px 12px; border: 1px solid #dbe4ef; border-radius: 12px; font: 500 14px/1.45 'Quicksand', sans-serif; }
 .msg-composer textarea:focus { border-color: #3e86d6; outline: none; box-shadow: 0 0 0 3px rgba(62, 134, 214, .15); }
 .msg-composer button { align-self: end; min-height: 40px; padding: 0 18px; border: 0; border-radius: 12px; background: #2f7fd1; color: #fff; font: 800 13px 'Quicksand', sans-serif; cursor: pointer; }
@@ -896,6 +916,9 @@ button.ai-option.selected { border-color: #f07835; background: #ffe0a4; }
 .msg-popup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 4px 12px; }
 .msg-popup-head h2 { margin: 0; color: #a83e1d; font: 800 22px 'Baloo 2', 'Quicksand', sans-serif; }
 .msg-popup-head small { color: #8a6b45; font: 600 12px 'Quicksand', sans-serif; }
+.msg-popup-tabs { display: flex; gap: 6px; margin-top: 8px; }
+.msg-popup-tabs button { padding: 6px 12px; border: 1px solid #e8c67f; border-radius: 999px; background: #fff; color: #815b2c; font: 700 12px 'Quicksand', sans-serif; cursor: pointer; }
+.msg-popup-tabs button.active { border-color: #b94d22; background: #b94d22; color: #fff; }
 .msg-popup-close { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border: 2px solid #e8c67f; border-radius: 12px; background: #fff; color: #a83e1d; font-weight: 900; cursor: pointer; }
 .msg-popup-close:focus-visible { outline: 3px solid #3e86d6; outline-offset: 2px; }
 .msg-popup .msg-center { height: min(560px, calc(100vh - 210px)); min-height: 320px; border-color: #f0dfbb; }
@@ -906,6 +929,12 @@ button.ai-option.selected { border-color: #f07835; background: #ffe0a4; }
   .msg-popup .msg-center { flex: 1; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .msg-popup { animation: none; } }
+
+.student-family-chat-trigger { position: relative; display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border: 2px solid #2f7fd1; border-radius: 50%; background: #fff; color: #2f7fd1; cursor: pointer; }
+.student-family-chat-trigger:hover, .student-family-chat-trigger.open { background: #eaf4ff; transform: translateY(-2px); }
+.student-family-chat-trigger:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+.student-family-chat-trigger .parent-icon { width: 25px; height: 25px; }
+.student-family-chat-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #e5534b; color: #fff; font: 800 11px/18px 'Quicksand', sans-serif; text-align: center; }
 
 /* ---------- Bảng xếp hạng em chăm ---------- */
 .lb-page { max-width: 860px; padding-top: 30px; padding-bottom: 48px; overflow-x: clip; }

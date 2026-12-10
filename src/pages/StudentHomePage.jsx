@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import LessonView from '../features/lessons/LessonView.jsx';
 import StudentLessonCatalog from '../features/lessons/StudentLessonCatalog.jsx';
 import AIStudyChat from '../features/assignments/AIStudyChat.jsx';
+import MessagePopup from '../features/messages/MessagePopup.jsx';
+import ParentIcon from '../components/ParentIcons.jsx';
 import { GAME_BY_ID } from '../features/games/gameCatalog.js';
 import { deduplicateLessonsBySourceNumber, getLessonChapterName, getLessonDisplayTitle, getLessonSourceCode } from '../services/learningMaterials.js';
 import fireGif from '../assets/Fire.gif';
@@ -104,6 +106,10 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
   const [leaderboardError, setLeaderboardError] = useState('');
   const [leaderboardPosition, setLeaderboardPosition] = useState(null);
   const [leaderboardRefresh, setLeaderboardRefresh] = useState(0);
+  const [familyMessagesOpen, setFamilyMessagesOpen] = useState(false);
+  const [unreadFamilyMessages, setUnreadFamilyMessages] = useState(0);
+  const familyChatButtonRef = useRef(null);
+  const closeFamilyMessages = useCallback(() => setFamilyMessagesOpen(false), []);
   const leaderboardIcon = leaderboardPosition === 1
     ? leaderboardFirstPlace
     : leaderboardPosition === 2
@@ -111,6 +117,19 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
       : leaderboardPosition === 3
         ? leaderboardThirdPlace
         : leaderboardEmblem;
+
+  useEffect(() => {
+    let active = true;
+    const checkUnread = () => {
+      if (document.hidden) return;
+      api('/api/messages/family/unread')
+        .then((data) => { if (active) setUnreadFamilyMessages(data.unread || 0); })
+        .catch((error) => { if (active) console.error('Could not load unread family messages:', error); });
+    };
+    checkUnread();
+    const timer = window.setInterval(checkUnread, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [api]);
 
   useEffect(() => {
     const previousScene = document.body.style.getPropertyValue('--mathjoy-winter-scene');
@@ -324,8 +343,28 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
       >
         <img className={`leaderboard-chip-icon ${leaderboardPosition >= 1 && leaderboardPosition <= 3 ? 'is-rank-badge' : 'is-default-emblem'}`} src={leaderboardIcon} alt="" />
       </a>
+      <button
+        ref={familyChatButtonRef}
+        type="button"
+        className={`student-family-chat-trigger${familyMessagesOpen ? ' open' : ''}`}
+        onClick={() => setFamilyMessagesOpen((value) => !value)}
+        aria-label={unreadFamilyMessages ? `Nhắn tin với phụ huynh, ${unreadFamilyMessages} tin chưa đọc` : 'Nhắn tin với phụ huynh đã liên kết'}
+        aria-expanded={familyMessagesOpen}
+        title="Nhắn tin với phụ huynh"
+      >
+        <ParentIcon name="chat" size={26} />
+        {unreadFamilyMessages > 0 && <b className="student-family-chat-badge">{unreadFamilyMessages > 9 ? '9+' : unreadFamilyMessages}</b>}
+      </button>
       {session?.profile?.role === 'teacher' && <a className="nav-chip" href="/teacher" onClick={(event) => { event.preventDefault(); go('/teacher'); }}>Bảng giáo viên</a>}
     </Header>
+    {familyMessagesOpen && <MessagePopup
+      api={api}
+      viewerRole="student"
+      title="Trò chuyện với phụ huynh"
+      onClose={closeFamilyMessages}
+      onUnreadChange={setUnreadFamilyMessages}
+      returnFocusRef={familyChatButtonRef}
+    />}
     <main className={`home ${selectedLesson ? 'lesson-focus-mode' : ''}`}>
       <section className="stats">
         <div className="stat stat-score" style={{ backgroundImage: `url("${statsPanel}")` }}><img className="stat-icon" src={pointsIcon} alt="" /><div className="stat-content"><strong>{progress.xp}</strong><span>Tổng điểm học tập</span></div></div>

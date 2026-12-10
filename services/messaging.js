@@ -79,7 +79,13 @@ function summarizeThreads(contacts, messages, viewerId) {
         ...contact,
         unread: entry?.unread || 0,
         last_message: entry?.last
-          ? { body: entry.last.body.slice(0, 140), created_at: entry.last.created_at, from_me: entry.last.sender_id === viewerId }
+          ? {
+            body: entry.last.attachment_name
+              ? `${entry.last.attachment_type?.startsWith('audio/') ? '🎙' : '📎'} ${entry.last.attachment_name}`
+              : entry.last.body.slice(0, 140),
+            created_at: entry.last.created_at,
+            from_me: entry.last.sender_id === viewerId
+          }
           : null
       };
     })
@@ -90,6 +96,60 @@ function summarizeThreads(contacts, messages, viewerId) {
         || left.student.full_name.localeCompare(right.student.full_name, 'vi')
         || left.teacher.full_name.localeCompare(right.teacher.full_name, 'vi');
     });
+}
+
+function buildFamilyContacts({ links, usersById }) {
+  return links.flatMap((link) => {
+    const student = usersById.get(link.student_id);
+    const parent = usersById.get(link.parent_id);
+    if (!student || student.role !== 'student' || !parent || parent.role !== 'parent') return [];
+    return [{
+      key: `${student.id}:${parent.id}`,
+      student: { id: student.id, full_name: student.full_name || 'Học sinh' },
+      parent: { id: parent.id, full_name: parent.full_name || 'Phụ huynh' }
+    }];
+  });
+}
+
+function summarizeFamilyThreads(contacts, messages, viewerId) {
+  const stats = new Map();
+  messages.forEach((message) => {
+    const key = `${message.student_id}:${message.parent_id}`;
+    const entry = stats.get(key) || { last: null, unread: 0 };
+    if (!entry.last || new Date(message.created_at) > new Date(entry.last.created_at)) entry.last = message;
+    if (message.sender_id !== viewerId && !message.read_at) entry.unread += 1;
+    stats.set(key, entry);
+  });
+  return contacts
+    .map((contact) => {
+      const entry = stats.get(contact.key);
+      return {
+        ...contact,
+        unread: entry?.unread || 0,
+        last_message: entry?.last
+          ? {
+            body: entry.last.attachment_name
+              ? `${entry.last.attachment_type?.startsWith('audio/') ? '🎙' : '📎'} ${entry.last.attachment_name}`
+              : entry.last.body.slice(0, 140),
+            created_at: entry.last.created_at,
+            from_me: entry.last.sender_id === viewerId
+          }
+          : null
+      };
+    })
+    .sort((left, right) => {
+      const leftTime = left.last_message ? new Date(left.last_message.created_at).getTime() : 0;
+      const rightTime = right.last_message ? new Date(right.last_message.created_at).getTime() : 0;
+      return rightTime - leftTime || left.student.full_name.localeCompare(right.student.full_name, 'vi');
+    });
+}
+
+function findFamilyContact(contacts, viewer, studentId, otherId) {
+  return contacts.find((contact) => contact.student.id === studentId && (
+    viewer.role === 'parent'
+      ? contact.parent.id === viewer.id && contact.student.id === otherId
+      : viewer.role === 'student' && contact.student.id === viewer.id && contact.parent.id === otherId
+  )) || null;
 }
 
 /** Tìm cuộc trò chuyện mà người xem được phép tham gia; null nếu không có quan hệ hợp lệ. */
@@ -126,4 +186,7 @@ function createTtlCache({ ttlMs, maxEntries = 1000, now = () => Date.now() }) {
   };
 }
 
-module.exports = { MAX_MESSAGE_LENGTH, normalizeMessageBody, buildContacts, summarizeThreads, findContact, threadKey, createTtlCache };
+module.exports = {
+  MAX_MESSAGE_LENGTH, normalizeMessageBody, buildContacts, summarizeThreads, findContact, threadKey,
+  buildFamilyContacts, summarizeFamilyThreads, findFamilyContact, createTtlCache
+};
