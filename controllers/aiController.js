@@ -74,9 +74,10 @@ async function generateQuizRequest(req, res) {
   } catch (error) {
     console.error('Quiz generation/review failed:', error);
     const timeout = /thời gian chờ/.test(error.message);
-    return res.status(timeout ? 504 : 502).json({
+    const statusCode = timeout ? 504 : error.statusCode === 503 ? 503 : 502;
+    return res.status(statusCode).json({
       error: error.message === 'fetch failed'
-        ? 'Không thể kết nối tới Ollama. Kiểm tra dịch vụ và model, rồi thử lại.'
+        ? 'Không thể kết nối tới Gemini. Kiểm tra mạng và thử lại.'
         : error.message
     });
   } finally {

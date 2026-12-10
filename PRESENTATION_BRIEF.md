@@ -14,7 +14,7 @@
 
 **Vấn đề giải quyết:** tài liệu, bài tập và kết quả của học sinh thường nằm rời rạc; giáo viên khó nhìn nhanh ai cần hỗ trợ; học sinh cần biết nên học gì tiếp theo. Hệ thống gom các hoạt động học tập vào cùng một quy trình và dùng dữ liệu đã ghi nhận để hỗ trợ quyết định của giáo viên, không thay thế giáo viên.
 
-**Trạng thái thực tế:** repo chứa ứng dụng web có thể chạy cục bộ, frontend/backend, migration Supabase, kiểm thử và cấu hình Docker Compose. Cần cấu hình Supabase và Ollama riêng. Repo không cung cấp URL deployment công khai hay tài khoản demo dùng chung.
+**Trạng thái thực tế:** repo chứa ứng dụng web có thể chạy cục bộ, frontend/backend, migration Supabase, kiểm thử và cấu hình deploy Render (`render.yaml`). Cần cấu hình Supabase, Gemini API key và Ollama riêng. Repo không cung cấp URL deployment công khai hay tài khoản demo dùng chung.
 
 ## 2. Người dùng và trạng thái chức năng
 
@@ -49,7 +49,7 @@
 
 ### Luồng AI tạo câu hỏi
 
-`Chọn bài học/tài liệu → trích xuất nội dung → chọn loại câu hỏi và số lượng → Ollama tạo câu hỏi → kiểm tra cấu trúc/đáp án và phản biện AI → giáo viên xem/sửa → giao cho lớp`
+`Chọn bài học/tài liệu → trích xuất nội dung → chọn loại câu hỏi và số lượng → Gemini tạo câu hỏi → kiểm tra cấu trúc/đáp án và phản biện AI → giáo viên xem/sửa → giao cho lớp`
 
 ## 4. Chức năng theo vai trò
 
@@ -83,7 +83,7 @@ AI là các luồng xử lý trong sản phẩm, không chỉ là một cửa s�
 
 ### A. Tạo và kiểm tra câu hỏi
 
-- Chạy model qua **Ollama local**; không gọi API AI thương mại bên ngoài trong luồng sinh câu hỏi.
+- Dùng **Gemini API** cho tạo/kiểm tra câu hỏi; dùng Ollama local cho chatbot, embedding và một số phân loại ý định.
 - Giáo viên cung cấp nội dung bài học hoặc tải tài liệu dạng PDF, DOCX, TXT, Markdown; có thể nhập nội dung thủ công.
 - Hỗ trợ năm dạng: trắc nghiệm, đúng/sai, điền chỗ trống, trả lời ngắn, nối cặp.
 - Có giới hạn lớp 1–5, độ khó, số câu (1–10), kích thước học liệu và hướng dẫn bổ sung.
@@ -137,7 +137,7 @@ Trình duyệt
        ▼
 Backend Node.js 22 + Express
   ├── Auth, RBAC, routes/controllers/models
-  ├── AI quiz generation/review ───────► Ollama local
+  ├── AI quiz generation/review ───────► Gemini API
   ├── chatbot RAG/embeddings ─────────► Ollama local
   └── telemetry AI
        │
@@ -150,10 +150,10 @@ Supabase bên ngoài
 - **Frontend:** React, Vite; các trang chính được phân theo vai trò.
 - **Backend:** Express, tổ chức theo routes/controllers/models/services.
 - **Auth và dữ liệu:** Supabase Auth, PostgreSQL, policy RLS; service-role key chỉ nằm ở backend.
-- **AI:** Ollama chạy model local; Compose có service Ollama riêng.
-- **Triển khai:** Docker Compose chạy ứng dụng và Ollama; Supabase vẫn là dịch vụ bên ngoài cần cấu hình.
+- **AI:** Gemini API tạo đề; Ollama chạy model local cho chatbot/embedding.
+- **Triển khai:** Render Web Service (gói Free, Node.js 22) theo `render.yaml`, phục vụ cả React và API; Supabase là dịch vụ bên ngoài cần cấu hình; Ollama cần một máy riêng truy cập được từ backend.
 - **Dev:** Vite ở `5173` proxy request `/api` đến Express `3000`; backend có `/health`.
-- **Cấu hình cần có:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`; `SUPABASE_SERVICE_ROLE_KEY` cho các luồng backend cần quyền admin/đồng bộ KB; `OLLAMA_BASE_URL` và model cần thiết.
+- **Cấu hình cần có:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`; `SUPABASE_SERVICE_ROLE_KEY` cho các luồng backend cần quyền admin/đồng bộ KB; `GEMINI_API_KEY` cho tạo đề; `OLLAMA_BASE_URL` và model cần thiết cho chatbot.
 
 ## 8. Dữ liệu và quyền truy cập
 
@@ -202,7 +202,7 @@ Không nên tuyên bố “đã kiểm thử bảo mật toàn diện” nếu c
 5. **Bản đồ chức năng** — giao diện học sinh, dashboard giáo viên và quản trị viên.
 6. **Demo luồng học sinh** — mở bài, làm bài/nộp bài, xem giải thích, tiến độ/hồ sơ.
 7. **Demo luồng giáo viên** — chọn học liệu, tạo câu hỏi, duyệt/chỉnh sửa, giao cho lớp, theo dõi bài nộp.
-8. **AI tạo câu hỏi** — Ollama local, kiểm tra schema/đáp án, giáo viên duyệt; thể hiện cả trường hợp AI trả thiếu câu.
+8. **AI tạo câu hỏi** — Gemini API, kiểm tra schema/đáp án, giáo viên duyệt; thể hiện cả trường hợp AI trả thiếu câu.
 9. **Chatbot RAG** — Markdown → chia đoạn/embedding → pgvector → truy xuất → trả lời có trích dẫn hoặc từ chối khi thiếu căn cứ.
 10. **Learning Analytics** — dữ liệu vào, KPI và ví dụ cảnh báo có giải thích; nhấn mạnh ngưỡng rule-based và giới hạn dữ liệu.
 11. **Kiến trúc và dữ liệu** — React/Vite → Express → Supabase/Ollama; thể hiện Supabase là dịch vụ ngoài.
@@ -222,7 +222,7 @@ Với bài thuyết trình khoảng 30 phút, dành khoảng 3 phút mở đầu
 6. Hỏi trợ lý câu hỏi có trong tài liệu để hiển thị nguồn; thử một câu ngoài tài liệu để minh họa cơ chế từ chối nếu môi trường demo sẵn sàng.
 7. Quay lại tài khoản giáo viên để xem Analytics/cảnh báo. Nếu thiếu dữ liệu, minh họa trạng thái “Chưa đủ dữ liệu”, không tạo cảnh báo giả.
 
-**Chuẩn bị trước:** Supabase schema/migration đã áp dụng, có tài khoản từng role, học liệu Markdown đã nạp vào Storage, Ollama đã chạy và tải model. Không phụ thuộc Internet ngoài Supabase trong lúc demo chatbot/quiz local.
+**Chuẩn bị trước:** Supabase schema/migration đã áp dụng, có tài khoản từng role, học liệu Markdown đã nạp vào Storage, Ollama đã chạy và tải model, Gemini API key đã cấu hình. Tạo đề cần kết nối Internet để gọi Gemini.
 
 ## 13. Gợi ý hình ảnh và phong cách
 
@@ -246,4 +246,4 @@ Với bài thuyết trình khoảng 30 phút, dành khoảng 3 phút mở đầu
 - `server.js`, `routes/`, `controllers/`, `models/`, `services/` — API và logic backend.
 - `supabase/*.sql` — schema, policy/RLS và migration.
 - `tests/` — kiểm thử tự động và script đánh giá.
-- `package.json`, `Dockerfile`, `compose.yaml`, `.env.example` — công nghệ, chạy và cấu hình môi trường.
+- `package.json`, `render.yaml`, `docs/DEPLOY_RENDER.md`, `.env.example` — công nghệ, chạy và cấu hình môi trường.

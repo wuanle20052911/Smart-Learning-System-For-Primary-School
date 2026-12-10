@@ -1,7 +1,7 @@
 {
   "name": "smart-learning-system-for-primary-school",
   "version": "1.0.0",
-  "description": "SmartLearning quiz generator with Express backend for Anthropic API",
+  "description": "SmartLearning quiz generator with Express backend for Gemini API",
   "main": "server.js",
   "scripts": {
     "start": "npm run build && node scripts/run-project.js production",
@@ -17,7 +17,7 @@
   "keywords": [
     "smart-learning",
     "quiz",
-    "anthropic",
+    "gemini",
     "express"
   ],
   "author": "",

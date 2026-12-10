@@ -1,7 +1,7 @@
 # AI Usage Log
 
 Project: MathJoy / Smart Learning System for Primary School  
-Last updated: 27 October 2026
+Last updated: 10 December 2026
 
 ## 1. Scope and attribution
 
@@ -36,7 +36,7 @@ Tool attribution in the following tables comes from the development notes and au
 | Claude | Used by the project author to draft `AI_USAGE.md` and adjust Markdown formatting. | Exact model and original prompt were not recorded. The author reviewed the file and later clarified its contents. |
 | Canva AI | Used by the project author to create visual backgrounds for the learning interface. | Generated visual material, rather than the complete React application. Original Canva prompts and a per-file export history were not supplied. |
 | OpenAI assistant image generation | Assisted with creating interface frames/panels and decorative icons for the project. | Attribution confirmed by the project author; exact image-generation model and per-file generation history are not recorded. |
-| Ollama | Application inference for embeddings, student chat, intent classification and quiz generation/review. | A runtime AI component, distinct from the coding assistants that helped implement the application. Model-generated questions still require teacher review. |
+| Ollama | Application inference for embeddings, student chat and intent classification. | A runtime AI component, distinct from the coding assistants that helped implement the application. Model-generated questions still require teacher review. |
 
 ## 3. Main AI-assisted parts and review
 
@@ -99,9 +99,9 @@ These cases are documented in the earlier development notes and linked here to t
 
 **How it was found:** Investigation of poor teacher quiz drafts included inspection of model selection and question normalization. Development review identified the model-order and answer-coercion problems; regression tests were added for these boundaries.
 
-**What was changed:** `chooseModel` now honors an explicitly configured installed `OLLAMA_QUIZ_MODEL`, excludes embedding models and otherwise prefers quiz-capable installed models. `normalizeQuestion` requires an integer `correctIndex` from 0 to 3, four non-empty distinct options and an explanation; missing keys are rejected rather than guessed.
+**Historical change:** At that stage, `chooseModel` honored an explicitly configured installed `OLLAMA_QUIZ_MODEL` and excluded embedding models. Quiz generation has since moved to Gemini API. The enduring `normalizeQuestion` gate requires an integer `correctIndex` from 0 to 3, four non-empty distinct options and an explanation; missing keys are rejected rather than guessed.
 
-**Verification:** `tests/quiz-generation.test.js` includes “quiz model selection prefers quiz-capable model and never embedding” and “question gate rejects duplicate/empty options, fabricated index and wrong requested type”. Explicitly configured missing models fail rather than silently replacing the choice.
+**Historical verification:** `tests/quiz-generation.test.js` previously covered local Ollama model selection. Current tests cover the Gemini API request, required backend key and authentication error alongside question validation.
 
 ### Case 4 — Model review alone was insufficient to establish correct quiz answers
 
@@ -131,7 +131,7 @@ The policy evaluation prints the historical label `ai-chat-v2 refusal guard`; th
 
 ### Live Ollama quiz prompt comparison
 
-The evaluation script pins **`qwen2.5:3b`**, compares the historical `quiz-generator-v2` prompt from commit `5a786d7` with current `quiz-generator-v3`, and uses the same current input checks, JSON schemas, answer gate and reviewer for both. It runs one generation and (when a candidate passes structural checks) one reviewer call per normal/edge case; it does **not** retry rejected drafts. The 8 refusal cases are rejected by the same current input validator before either prompt calls the model. Thus the overall 22-case rate includes 8 identical validator passes; for the 14 cases that actually invoke Ollama, acceptance was **0/14 → 3/14**. This is a fixed small regression set, not evidence of broad accuracy.
+The evaluation script pins **`qwen2.5:3b`**, compares the historical `quiz-generator-v2` prompt from commit `5a786d7` with `quiz-generator-v3`, and uses the same input checks, JSON schemas, answer gate and reviewer for both. This is a historical local-Ollama prompt comparison, not a benchmark of the current Gemini production provider. It runs one generation and (when a candidate passes structural checks) one reviewer call per normal/edge case; it does **not** retry rejected drafts. The 8 refusal cases are rejected by the same input validator before either prompt calls the model. Thus the overall 22-case rate includes 8 identical validator passes; for the 14 cases that actually invoke Ollama, acceptance was **0/14 → 3/14**. This is a fixed small regression set, not evidence of broad accuracy.
 
 | Case | Type | v2 | v3 | Latency ms v2/v3 | Total tokens v2/v3 |
 | --- | --- | --- | --- | ---: | ---: |
@@ -173,11 +173,11 @@ These are elapsed times and Ollama token counters for the generator/reviewer cal
 - Admin data agent: `admin-agent-v1`; uses read-only, server-defined Supabase tools and logs aggregate token/tool usage without storing chat content. Configure `OLLAMA_AGENT_MODEL` to select an installed tool-capable model; otherwise the backend checks `qwen2.5:7b`, `qwen2.5:3b`, `llama3.1:8b`, then `llama3.2:3b`. Apply `supabase/051_ai_usage_admin_agent.sql` to enable its telemetry feature.
 - Quiz generator/reviewer prompt: `quiz-generator-v3`, defined in `prompts/quiz.js`.
 - Current quiz creation: multiple-choice only, exactly four options per accepted question; requested count 1–10; generation batches of at most three.
-- Quiz model: explicit `OLLAMA_QUIZ_MODEL` when configured and installed; otherwise installed-model preference begins with `qwen3:8b`, then `qwen2.5:7b`.
+- Quiz model: Gemini API; defaults to the lower-cost `gemini-3.5-flash-lite`, configurable with `GEMINI_QUIZ_MODEL`. `GEMINI_API_KEY` is required on the backend.
 - Student chat model preference: `OLLAMA_CHAT_MODEL`, default `llama3.2:3b`, with installed-model fallback resolution.
 - Embedding default: `nomic-embed-text`, 768 dimensions.
 - RAG defaults: 900-character chunks, 120-character overlap, top K 4 and similarity threshold 0.35. These are implementation settings, not empirically optimal values. The direct-definition path precedes the later generative-evidence similarity filter.
-- Model calls are orchestrated by the backend. Local Ollama inference is distinct from Supabase, which remains an external authentication/data service.
+- Quiz generation/review uses the Gemini API; student chat, embeddings and intent inference use the configured local Ollama service. All model calls are orchestrated by the backend.
 
 ## 7. Remaining review boundaries
 

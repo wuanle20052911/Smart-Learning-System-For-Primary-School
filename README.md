@@ -1,6 +1,6 @@
 # Smart Learning System for Primary School
 
-Dự án web hỗ trợ học tập cho học sinh tiểu học, dùng Ollama chạy local cho tạo câu hỏi và chatbot tra cứu tài liệu. Ứng dụng dùng Supabase bên ngoài cho đăng nhập và dữ liệu; xem [AI_USAGE.md](./AI_USAGE.md) để biết kiến trúc AI, cách sử dụng, đánh giá và telemetry.
+Dự án web hỗ trợ học tập cho học sinh tiểu học, dùng Gemini để tạo câu hỏi và Ollama chạy local cho chatbot tra cứu tài liệu. Ứng dụng dùng Supabase bên ngoài cho đăng nhập và dữ liệu; xem [AI_USAGE.md](./AI_USAGE.md) để biết kiến trúc AI, cách sử dụng, đánh giá và telemetry.
 
 Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trúc và ADR nằm trong [docs/PROJECT_DESIGN.md](./docs/PROJECT_DESIGN.md). Ánh xạ rubric và checklist deliverables nằm trong [EVALUATION_CRITERIA.md](./EVALUATION_CRITERIA.md).
 
@@ -14,7 +14,7 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
 - Chatbot hỏi đáp chỉ dựa trên Markdown trong Supabase Storage, tìm kiếm bằng Ollama embedding và hiển thị nguồn trích dẫn
 - Phụ huynh đăng ký tài khoản, xem tiến độ/điểm mạnh-yếu và khuyến nghị dựa trên học sinh được quản trị viên liên kết
 - Hội thoại chatbot chỉ tồn tại trong phiên giao diện hiện tại, không lưu vào Supabase
-- Model AI chạy local qua Ollama, không cần API key của nhà cung cấp AI
+- Gemini tạo đề cần API key ở backend; Ollama vẫn chạy local cho chatbot và embedding
 
 ## Yêu cầu hệ thống
 
@@ -45,11 +45,11 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
    npm install
    ```
 
-5. Tạo file `.env` từ `.env.example`, rồi tự điền cấu hình Supabase và Ollama cho môi trường của bạn. Không đưa giá trị bí mật vào README, image, frontend hoặc Git. Danh sách tên biến được ghi ở mục [Biến môi trường](#biến-môi-trường).
+5. Tạo file `.env` từ `.env.example`, rồi tự điền cấu hình Supabase, Gemini API key và Ollama cho môi trường của bạn. Không đưa giá trị bí mật vào README, image, frontend hoặc Git. Danh sách tên biến được ghi ở mục [Biến môi trường](#biến-môi-trường).
 
    `SUPABASE_SERVICE_ROLE_KEY` chỉ đặt ở backend `.env`, không bao giờ đưa vào React/frontend hoặc commit lên Git.
 
-   AI tạo tối đa 3 câu mỗi lượt rồi kiểm tra đáp án. Mỗi lần gọi Ollama có thời gian chờ riêng, mặc định 300 giây (`OLLAMA_QUIZ_TIMEOUT_MS`); tổng thời gian tạo cả bộ có thể dài hơn. Nếu lượt sau quá thời gian, hệ thống trả những câu đã được kiểm tra kèm trạng thái chưa đủ số lượng. Lỗi timeout ghi rõ bước và model thực tế. Kiểm tra Ollama tại `http://localhost:11434` và đảm bảo model trong `OLLAMA_QUIZ_MODEL` đã được tải. Với `qwen3:…`, luồng tạo bài tắt thinking để giảm thời gian chờ, vẫn giữ bước phản biện.
+   Tạo đề dùng Gemini (`GEMINI_QUIZ_MODEL`, mặc định tiết kiệm hơn `gemini-3.5-flash-lite`), cần có `GEMINI_API_KEY` từ Google AI Studio. Khóa này chỉ đặt trong backend `.env` hoặc Environment trên máy chủ, không đưa vào frontend hay Git. Mỗi lần gọi có thời gian chờ riêng, mặc định 300 giây (`GEMINI_QUIZ_TIMEOUT_MS`); lỗi dịch vụ `503` được thử lại tối đa hai lần. Hệ thống tạo tối đa 3 câu mỗi lượt rồi kiểm tra đáp án. Nếu lượt sau quá thời gian, các câu đã được kiểm tra vẫn được trả về kèm trạng thái chưa đủ số lượng. Ollama chỉ còn dùng cho chatbot và embedding.
 
 6. Tạo bảng profile người dùng trong Supabase:
 
@@ -100,7 +100,7 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
   - Chạy `supabase/020_link_questions_to_lessons.sql` để lưu liên kết lesson trên bài tập, từng câu hỏi trong bài tập và câu hỏi ngân hàng; migration cũng gắn lesson cho các câu hỏi thuộc bài tập đã có.
   - Chạy `supabase/021_student_practice_question_access.sql` để cho phép học sinh đọc câu hỏi ngân hàng thuộc bài học đã xuất bản và dùng nút **Luyện tập ngay** trong bài học.
   - Tài khoản đăng ký với vai trò **Giáo viên** có thể mở `http://localhost:3000/teacher` để thêm, sửa, xoá và xuất bản bài học.
-  - Trong **Bài tập**, giáo viên chọn một học sinh để hệ thống phân tích kết quả theo bài học (dưới 70% đúng) và lấy tối đa 10 câu tương ứng từ ngân hàng câu hỏi làm bài ôn cá nhân; giáo viên có thể kiểm tra/chỉnh sửa rồi mới giao. Bài tập chung cho lớp vẫn hỗ trợ tạo câu hỏi bằng AI local từ bài học hoặc tài liệu.
+  - Trong **Bài tập**, giáo viên chọn một học sinh để hệ thống phân tích kết quả theo bài học (dưới 70% đúng) và lấy tối đa 10 câu tương ứng từ ngân hàng câu hỏi làm bài ôn cá nhân; giáo viên có thể kiểm tra/chỉnh sửa rồi mới giao. Bài tập chung cho lớp vẫn hỗ trợ tạo câu hỏi bằng Gemini từ bài học hoặc tài liệu.
   - Trong mục **Bài tập**, nút **Nạp toàn bộ file mẫu từ Supabase Storage** đọc các file PDF, DOCX, TXT, Markdown, CSV và JSON từ cả hai bucket `Math4` và `Chapter1`; nội dung đã trích xuất được dùng trực tiếp làm nguồn cho AI tạo câu hỏi.
 
    - Trang học sinh chỉ hiển thị các bài học đã được giáo viên xuất bản.
@@ -188,16 +188,17 @@ README chỉ mô tả mục đích biến; `.env.example` là mẫu để sao ch
 | `SUPABASE_ANON_KEY` | Khóa public/anon dùng phía server cho truy cập theo phiên người dùng |
 | `SUPABASE_SERVICE_ROLE_KEY` | Khóa quản trị chỉ dùng ở backend |
 | `PORT` | Cổng HTTP của ứng dụng |
-| `OLLAMA_BASE_URL` | Địa chỉ Ollama; Compose tự trỏ app tới service `ollama` |
-| `OLLAMA_MODEL` | Model dự phòng cho chatbot và tạo câu hỏi |
+| `OLLAMA_BASE_URL` | Địa chỉ Ollama dùng cho chatbot và embedding; trên Render phải là máy Ollama truy cập được từ backend |
+| `OLLAMA_MODEL` | Model dự phòng cho chatbot |
 | `GMAIL_USER` | Gmail dùng làm người gửi SMTP |
 | `GMAIL_APP_PASSWORD` | App Password 16 ký tự của Gmail (không phải mật khẩu đăng nhập) |
 | `GMAIL_NOTIFICATION_TO` | Gmail nhận thông báo tin nhắn; bỏ trống để mặc định gửi về `GMAIL_USER` |
 | `GMAIL_CRITICAL_TO` | Gmail nhận cảnh báo lỗi nghiêm trọng; mặc định dùng `GMAIL_NOTIFICATION_TO` |
 | `APP_PUBLIC_URL` | Đường dẫn ứng dụng gửi trong email tài khoản |
 | `EMAIL_AUTOMATION_ENABLED` | `true` để chạy nhắc nhở hàng ngày và báo cáo tuần; `false` để tắt |
-| `OLLAMA_QUIZ_MODEL` | Model riêng cho tạo và kiểm tra bài tập; mặc định ưu tiên qwen3:8b nếu đã tải |
-| `OLLAMA_QUIZ_TIMEOUT_MS` | Thời gian chờ mỗi lần tạo/kiểm tra, tính bằng mili giây; mặc định 300000 |
+| `GEMINI_API_KEY` | Khóa Gemini API dùng riêng ở backend để tạo và kiểm tra câu hỏi |
+| `GEMINI_QUIZ_MODEL` | Model Gemini tạo và kiểm tra câu hỏi; mặc định tiết kiệm hơn `gemini-3.5-flash-lite` |
+| `GEMINI_QUIZ_TIMEOUT_MS` | Thời gian chờ mỗi lần tạo/kiểm tra câu hỏi, tính bằng mili giây; mặc định 300000 |
 | `OLLAMA_CHAT_MODEL` | Model ưu tiên cho chatbot |
 | `OLLAMA_EMBEDDING_MODEL` | Model tạo embedding cho truy xuất tài liệu |
 | `KB_TOP_K` | Số đoạn tài liệu lấy khi truy xuất |
@@ -318,10 +319,10 @@ Xuất bộ câu hỏi ra file HTML hoặc TXT.
 
 ## Lưu ý
 
-- Dự án dùng model local Ollama, không cần API key nhà cung cấp AI; tuy nhiên ứng dụng cần cấu hình Supabase để xác thực và lưu dữ liệu.
-- Nếu Ollama chưa chạy hoặc model chưa được pull, server sẽ trả lỗi rõ ràng.
+- Tạo câu hỏi cần `GEMINI_API_KEY`; chatbot và embedding cần Ollama chạy cùng các model cần thiết.
+- Nếu Gemini API key/quota không hợp lệ, server trả lỗi rõ ràng; giữ khóa ở backend, không đưa vào React/frontend.
 - Nếu máy bạn mạnh hơn, bạn có thể thay model ở `.env` thành `deepseek-r1:14b` hoặc các model khác phù hợp.
-- Model mặc định ưu tiên để tạo câu hỏi: `qwen3:8b` (có thể đổi bằng `OLLAMA_QUIZ_MODEL`).
+- Model mặc định để tạo câu hỏi: `gemini-3.5-flash-lite` (có thể đổi bằng `GEMINI_QUIZ_MODEL`).
 - Kết quả đánh giá policy, cách chạy bộ kiểm thử và giới hạn của benchmark được ghi trong [AI_USAGE.md](./AI_USAGE.md).
 
 ## Xử lý sự cố
