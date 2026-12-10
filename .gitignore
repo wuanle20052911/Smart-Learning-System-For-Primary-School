@@ -10,3 +10,5 @@ dist/
 /data/chat-history.sqlite3
 /data/chat-history.sqlite3.tmp
 __pycache__/
+*.pyc
+.claude/
