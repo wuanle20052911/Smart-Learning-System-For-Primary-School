@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Làm tròn số</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Làm tròn số",
+      "subtitle": "Toán Lớp 4 • Bài 13 (Tiết 29, 30: Làm tròn số đến hàng nghìn)",
+      "icon": "🎯",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Chợ phiên của làng",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Tí ơi, mẹ hỏi chợ phiên hôm nay bán được \u003cb>khoảng bao nhiêu nghìn\u003c/b> quả cam, tớ không biết nói tròn thế nào!"
+            },
+            {
+              "who": "ti",
+              "text": "Làm tròn số là đưa số về \u003cb>giá trị gần nhất\u003c/b> theo hàng cần làm tròn. Muốn tròn nghìn, chỉ cần nhìn \u003cb>chữ số hàng trăm\u003c/b>!"
+            }
+          ],
+          "visual": {
+            "type": "place",
+            "number": "23 780",
+            "highlight": [
+              2
+            ]
+          }
+        },
+        {
+          "title": "Quy tắc làm tròn đến hàng nghìn",
+          "tips": [
+            "Nhìn chữ số \u003cb>hàng trăm\u003c/b>",
+            "Từ \u003cb>0 đến 4\u003c/b> → giữ nguyên hàng nghìn",
+            "Từ \u003cb>5 đến 9\u003c/b> → hàng nghìn \u003cb>thêm 1\u003c/b>",
+            "Hàng trăm, chục, đơn vị đổi thành \u003cb>0\u003c/b>"
+          ],
+          "note": "Ví dụ: 23 420 → 23 000; 23 780 → 24 000."
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Bốn thử thách làm tròn số đang chờ ở chợ phiên!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🍊",
+          "title": "Giữ nguyên hay thêm 1?",
+          "desc": "Làm tròn 23 420, 23 780 và 15 250.",
+          "story": "Ba gánh cam có \u003cb>23 420\u003c/b>, \u003cb>23 780\u003c/b> và \u003cb>15 250\u003c/b> quả. Làm tròn đến hàng nghìn nhé!",
+          "steps": [
+            {
+              "statement": "Hàng trăm của 23 420",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 23 420 là:",
+              "options": [
+                {
+                  "label": "4",
+                  "correct": true
+                },
+                {
+                  "label": "2"
+                },
+                {
+                  "label": "3"
+                }
+              ],
+              "log": "Hàng trăm là 4",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "23 420",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 23 420",
+              "question": "Làm tròn số \u003cb>23 420\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "23 000",
+                  "correct": true
+                },
+                {
+                  "label": "24 000"
+                },
+                {
+                  "label": "23 400"
+                }
+              ],
+              "log": "23 420 → 23 000",
+              "hint": "Hàng trăm là 4 (từ 0 đến 4) nên giữ nguyên hàng nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "23 420",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 23 780",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 23 780 là:",
+              "options": [
+                {
+                  "label": "7",
+                  "correct": true
+                },
+                {
+                  "label": "8"
+                },
+                {
+                  "label": "3"
+                }
+              ],
+              "log": "Hàng trăm là 7",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "23 780",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 23 780",
+              "question": "Làm tròn số \u003cb>23 780\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "24 000",
+                  "correct": true
+                },
+                {
+                  "label": "23 000"
+                },
+                {
+                  "label": "23 800"
+                }
+              ],
+              "log": "23 780 → 24 000",
+              "hint": "Hàng trăm là 7 (từ 5 đến 9) nên hàng nghìn thêm 1.",
+              "visual": {
+                "type": "place",
+                "number": "23 780",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 15 250",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 15 250 là:",
+              "options": [
+                {
+                  "label": "2",
+                  "correct": true
+                },
+                {
+                  "label": "5"
+                },
+                {
+                  "label": "1"
+                }
+              ],
+              "log": "Hàng trăm là 2",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "15 250",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 15 250",
+              "question": "Làm tròn số \u003cb>15 250\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "15 000",
+                  "correct": true
+                },
+                {
+                  "label": "16 000"
+                },
+                {
+                  "label": "15 300"
+                }
+              ],
+              "log": "15 250 → 15 000",
+              "hint": "Hàng trăm là 2 (từ 0 đến 4) nên giữ nguyên hàng nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "15 250",
+                "highlight": [
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "🍚",
+          "title": "Bao gạo ở chợ",
+          "desc": "Làm tròn 48 650, 92 499 và 76 501.",
+          "story": "Các bao gạo được ghi số hạt: \u003cb>48 650\u003c/b>, \u003cb>92 499\u003c/b>, \u003cb>76 501\u003c/b>. Hãy làm tròn đến hàng nghìn.",
+          "steps": [
+            {
+              "statement": "Hàng trăm của 48 650",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 48 650 là:",
+              "options": [
+                {
+                  "label": "6",
+                  "correct": true
+                },
+                {
+                  "label": "5"
+                },
+                {
+                  "label": "8"
+                }
+              ],
+              "log": "Hàng trăm là 6",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "48 650",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 48 650",
+              "question": "Làm tròn số \u003cb>48 650\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "49 000",
+                  "correct": true
+                },
+                {
+                  "label": "48 000"
+                },
+                {
+                  "label": "48 700"
+                }
+              ],
+              "log": "48 650 → 49 000",
+              "hint": "Hàng trăm là 6 (từ 5 đến 9) nên hàng nghìn thêm 1.",
+              "visual": {
+                "type": "place",
+                "number": "48 650",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 92 499",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 92 499 là:",
+              "options": [
+                {
+                  "label": "4",
+                  "correct": true
+                },
+                {
+                  "label": "9"
+                },
+                {
+                  "label": "2"
+                }
+              ],
+              "log": "Hàng trăm là 4",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "92 499",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 92 499",
+              "question": "Làm tròn số \u003cb>92 499\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "92 000",
+                  "correct": true
+                },
+                {
+                  "label": "93 000"
+                },
+                {
+                  "label": "92 500"
+                }
+              ],
+              "log": "92 499 → 92 000",
+              "hint": "Chỉ nhìn chữ số hàng trăm là 4, đừng bị chữ số 9 ở hàng chục đánh lừa!",
+              "visual": {
+                "type": "place",
+                "number": "92 499",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 76 501",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 76 501 là:",
+              "options": [
+                {
+                  "label": "5",
+                  "correct": true
+                },
+                {
+                  "label": "0"
+                },
+                {
+                  "label": "6"
+                }
+              ],
+              "log": "Hàng trăm là 5",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "76 501",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 76 501",
+              "question": "Làm tròn số \u003cb>76 501\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "77 000",
+                  "correct": true
+                },
+                {
+                  "label": "76 000"
+                },
+                {
+                  "label": "76 500"
+                }
+              ],
+              "log": "76 501 → 77 000",
+              "hint": "Hàng trăm là 5 nên hàng nghìn thêm 1, dù các hàng sau rất nhỏ.",
+              "visual": {
+                "type": "place",
+                "number": "76 501",
+                "highlight": [
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "🏯",
+          "title": "Số lớn hơn nữa",
+          "desc": "Làm tròn 125 490, 340 620 và 999 499.",
+          "story": "Kho của quan huyện có \u003cb>125 490\u003c/b>, \u003cb>340 620\u003c/b> và \u003cb>999 499\u003c/b> hạt thóc. Làm tròn giúp quan nhé!",
+          "steps": [
+            {
+              "statement": "Hàng trăm của 125 490",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 125 490 là:",
+              "options": [
+                {
+                  "label": "4",
+                  "correct": true
+                },
+                {
+                  "label": "9"
+                },
+                {
+                  "label": "5"
+                }
+              ],
+              "log": "Hàng trăm là 4",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "125 490",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 125 490",
+              "question": "Làm tròn số \u003cb>125 490\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "125 000",
+                  "correct": true
+                },
+                {
+                  "label": "126 000"
+                },
+                {
+                  "label": "125 500"
+                }
+              ],
+              "log": "125 490 → 125 000",
+              "hint": "Hàng trăm là 4 (từ 0 đến 4) nên giữ nguyên hàng nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "125 490",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 340 620",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 340 620 là:",
+              "options": [
+                {
+                  "label": "6",
+                  "correct": true
+                },
+                {
+                  "label": "2"
+                },
+                {
+                  "label": "0"
+                }
+              ],
+              "log": "Hàng trăm là 6",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "340 620",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 340 620",
+              "question": "Làm tròn số \u003cb>340 620\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "341 000",
+                  "correct": true
+                },
+                {
+                  "label": "340 000"
+                },
+                {
+                  "label": "340 700"
+                }
+              ],
+              "log": "340 620 → 341 000",
+              "hint": "Hàng trăm là 6 (từ 5 đến 9) nên hàng nghìn thêm 1.",
+              "visual": {
+                "type": "place",
+                "number": "340 620",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Hàng trăm của 999 499",
+              "question": "Chữ số \u003cb>hàng trăm\u003c/b> của số 999 499 là:",
+              "options": [
+                {
+                  "label": "4",
+                  "correct": true
+                },
+                {
+                  "label": "9"
+                },
+                {
+                  "label": "1"
+                }
+              ],
+              "log": "Hàng trăm là 4",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm.",
+              "visual": {
+                "type": "place",
+                "number": "999 499",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 999 499",
+              "question": "Làm tròn số \u003cb>999 499\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "999 000",
+                  "correct": true
+                },
+                {
+                  "label": "1 000 000"
+                },
+                {
+                  "label": "999 500"
+                }
+              ],
+              "log": "999 499 → 999 000",
+              "hint": "Hàng trăm là 4 nên giữ nguyên 999 nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "999 499",
+                "highlight": [
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "⚡",
+          "title": "Thử thách nhanh",
+          "desc": "Làm tròn thật nhanh và tìm số bí ẩn.",
+          "story": "Thầy đồ ra câu đố nhanh: ai làm tròn đúng hết sẽ được thưởng \u003cb>bánh đa\u003c/b>!",
+          "steps": [
+            {
+              "statement": "Làm tròn 9 500",
+              "question": "Làm tròn số \u003cb>9 500\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "10 000",
+                  "correct": true
+                },
+                {
+                  "label": "9 000"
+                },
+                {
+                  "label": "9 600"
+                }
+              ],
+              "log": "9 500 → 10 000",
+              "hint": "Hàng trăm là 5 nên 9 nghìn thêm 1 thành 10 nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "9 500",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 64 099",
+              "question": "Làm tròn số \u003cb>64 099\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "64 000",
+                  "correct": true
+                },
+                {
+                  "label": "65 000"
+                },
+                {
+                  "label": "64 100"
+                }
+              ],
+              "log": "64 099 → 64 000",
+              "hint": "Hàng trăm là 0 nên giữ nguyên hàng nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "64 099",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Làm tròn 30 870",
+              "question": "Làm tròn số \u003cb>30 870\u003c/b> đến hàng nghìn:",
+              "options": [
+                {
+                  "label": "31 000",
+                  "correct": true
+                },
+                {
+                  "label": "30 000"
+                },
+                {
+                  "label": "30 900"
+                }
+              ],
+              "log": "30 870 → 31 000",
+              "hint": "Hàng trăm là 8 nên hàng nghìn thêm 1.",
+              "visual": {
+                "type": "place",
+                "number": "30 870",
+                "highlight": [
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Số bí ẩn",
+              "question": "Số nào khi làm tròn đến hàng nghìn được \u003cb>50 000\u003c/b>?",
+              "options": [
+                {
+                  "label": "49 600",
+                  "correct": true
+                },
+                {
+                  "label": "48 600"
+                },
+                {
+                  "label": "50 600"
+                }
+              ],
+              "log": "49 600 → 50 000",
+              "hint": "Thử làm tròn từng số: nhìn chữ số hàng trăm của mỗi số."
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

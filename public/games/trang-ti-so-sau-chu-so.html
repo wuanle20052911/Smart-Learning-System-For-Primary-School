@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Số có sáu chữ số</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Số có sáu chữ số",
+      "subtitle": "Toán Lớp 4 • Bài 10 (Tiết 20, 21, 22: Số có sáu chữ số. Số 1 000 000)",
+      "icon": "🔢",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Kho thóc nhà Dần Béo",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Kho thóc nhà tớ có \u003cb>325 468\u003c/b> hạt thóc giống. Số dài quá, đọc thế nào đây?"
+            },
+            {
+              "who": "ti",
+              "text": "Số có sáu chữ số đi từ \u003cb>100 000\u003c/b> đến \u003cb>999 999\u003c/b>. Xếp vào bảng hàng là đọc được ngay!"
+            }
+          ],
+          "visual": {
+            "type": "place",
+            "number": "325 468",
+            "highlight": []
+          }
+        },
+        {
+          "title": "Các hàng của số có sáu chữ số",
+          "tips": [
+            "\u003cb>Trăm nghìn\u003c/b> = 100 000",
+            "\u003cb>Chục nghìn\u003c/b> = 10 000",
+            "\u003cb>Nghìn\u003c/b> = 1 000",
+            "\u003cb>Trăm, chục, đơn vị\u003c/b> = 100, 10, 1"
+          ],
+          "note": "Mẹo: đọc từ trái sang phải, đọc lớp nghìn trước rồi đến lớp đơn vị."
+        },
+        {
+          "title": "Số 1 000 000",
+          "tips": [
+            "1 000 000 đọc là \u003cb>một triệu\u003c/b>",
+            "1 000 000 = 1000 × 1000",
+            "Số 1 000 000 có \u003cb>7 chữ số\u003c/b>",
+            "1 triệu = \u003cb>1 000 nghìn\u003c/b>"
+          ]
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Giúp Dần Béo đếm kho thóc qua bốn thử thách nhé!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🧱",
+          "title": "Cấu tạo số",
+          "desc": "Tìm hàng của từng chữ số và phân tích số.",
+          "story": "Dần Béo muốn biết số \u003cb>325 468\u003c/b> gồm mấy trăm nghìn, mấy chục nghìn... và phân tích vài số khác.",
+          "steps": [
+            {
+              "statement": "Chữ số 3 trong 325 468",
+              "question": "Chữ số \u003cb>3\u003c/b> trong số 325 468 thuộc hàng nào?",
+              "options": [
+                {
+                  "label": "Trăm nghìn",
+                  "correct": true
+                },
+                {
+                  "label": "Chục nghìn"
+                },
+                {
+                  "label": "Trăm"
+                }
+              ],
+              "log": "3 trăm nghìn",
+              "hint": "Chữ số đầu tiên bên trái của số có sáu chữ số thuộc hàng trăm nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "325 468",
+                "highlight": [
+                  5
+                ]
+              }
+            },
+            {
+              "statement": "Chữ số 5 trong 325 468",
+              "question": "Chữ số \u003cb>5\u003c/b> trong số 325 468 thuộc hàng nào?",
+              "options": [
+                {
+                  "label": "Nghìn",
+                  "correct": true
+                },
+                {
+                  "label": "Chục nghìn"
+                },
+                {
+                  "label": "Trăm"
+                }
+              ],
+              "log": "5 nghìn",
+              "hint": "Đếm từ phải sang: đơn vị, chục, trăm, nghìn...",
+              "visual": {
+                "type": "place",
+                "number": "325 468",
+                "highlight": [
+                  3
+                ]
+              }
+            },
+            {
+              "statement": "Phân tích 702 145",
+              "question": "Số \u003cb>702 145\u003c/b> được viết thành tổng nào?",
+              "options": [
+                {
+                  "label": "700 000 + 2 000 + 100 + 40 + 5",
+                  "correct": true
+                },
+                {
+                  "label": "70 000 + 2 000 + 100 + 40 + 5"
+                },
+                {
+                  "label": "700 000 + 20 000 + 100 + 40 + 5"
+                }
+              ],
+              "log": "700 000 + 2 000 + 100 + 40 + 5",
+              "hint": "Hàng chục nghìn là chữ số 0, nên không có số hạng chục nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "702 145",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Phân tích 540 820",
+              "question": "Số \u003cb>540 820\u003c/b> được viết thành tổng nào?",
+              "options": [
+                {
+                  "label": "500 000 + 40 000 + 800 + 20",
+                  "correct": true
+                },
+                {
+                  "label": "500 000 + 4 000 + 800 + 20"
+                },
+                {
+                  "label": "50 000 + 40 000 + 800 + 20"
+                }
+              ],
+              "log": "500 000 + 40 000 + 800 + 20",
+              "hint": "Chữ số 4 đứng ở hàng chục nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "540 820",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Phân tích 801 306",
+              "question": "Số \u003cb>801 306\u003c/b> được viết thành tổng nào?",
+              "options": [
+                {
+                  "label": "800 000 + 1 000 + 300 + 6",
+                  "correct": true
+                },
+                {
+                  "label": "800 000 + 10 000 + 300 + 6"
+                },
+                {
+                  "label": "80 000 + 1 000 + 300 + 6"
+                }
+              ],
+              "log": "800 000 + 1 000 + 300 + 6",
+              "hint": "Chữ số 1 đứng ở hàng nghìn.",
+              "visual": {
+                "type": "place",
+                "number": "801 306",
+                "highlight": []
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "🗣️",
+          "title": "Đọc số",
+          "desc": "Đọc đúng các số có sáu chữ số.",
+          "story": "Thầy đồ ghi lên bảng ba số: \u003cb>456 230\u003c/b>, \u003cb>800 045\u003c/b>, \u003cb>999 999\u003c/b>. Dần Béo cần đọc to cho cả lớp.",
+          "steps": [
+            {
+              "statement": "Đọc 456 230",
+              "question": "Số \u003cb>456 230\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Bốn trăm năm mươi sáu nghìn hai trăm ba mươi",
+                  "correct": true
+                },
+                {
+                  "label": "Bốn trăm năm mươi sáu nghìn hai mươi ba"
+                },
+                {
+                  "label": "Bốn mươi lăm nghìn sáu trăm hai mươi ba"
+                }
+              ],
+              "log": "Bốn trăm năm mươi sáu nghìn hai trăm ba mươi",
+              "hint": "Đọc lớp nghìn (456) rồi đến lớp đơn vị (230).",
+              "visual": {
+                "type": "place",
+                "number": "456 230",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Đọc 800 045",
+              "question": "Số \u003cb>800 045\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Tám trăm nghìn không trăm bốn mươi lăm",
+                  "correct": true
+                },
+                {
+                  "label": "Tám trăm nghìn bốn trăm năm mươi"
+                },
+                {
+                  "label": "Tám mươi nghìn không trăm bốn mươi lăm"
+                }
+              ],
+              "log": "Tám trăm nghìn không trăm bốn mươi lăm",
+              "hint": "Lớp đơn vị là 045: hàng trăm là 0 nên đọc “không trăm”.",
+              "visual": {
+                "type": "place",
+                "number": "800 045",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Đọc 999 999",
+              "question": "Số \u003cb>999 999\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Chín trăm chín mươi chín nghìn chín trăm chín mươi chín",
+                  "correct": true
+                },
+                {
+                  "label": "Chín mươi chín nghìn chín trăm chín mươi chín"
+                },
+                {
+                  "label": "Chín trăm chín mươi chín triệu"
+                }
+              ],
+              "log": "Chín trăm chín mươi chín nghìn chín trăm chín mươi chín",
+              "hint": "Số có sáu chữ số nên lớp nghìn có 3 chữ số 999.",
+              "visual": {
+                "type": "place",
+                "number": "999 999",
+                "highlight": []
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "✍️",
+          "title": "Viết số",
+          "desc": "Nghe đọc rồi viết thành số.",
+          "story": "Trạng Tí đọc to, Dần Béo phải \u003cb>viết thành số\u003c/b> vào sổ kho.",
+          "steps": [
+            {
+              "statement": "Sáu trăm hai mươi nghìn ba trăm mười",
+              "question": "Viết số: \u003cb>Sáu trăm hai mươi nghìn ba trăm mười\u003c/b>.",
+              "options": [
+                {
+                  "label": "620 310",
+                  "correct": true
+                },
+                {
+                  "label": "602 310"
+                },
+                {
+                  "label": "620 301"
+                }
+              ],
+              "log": "620 310",
+              "hint": "Lớp nghìn là 620, lớp đơn vị là 310."
+            },
+            {
+              "statement": "Chín trăm linh năm nghìn hai mươi",
+              "question": "Viết số: \u003cb>Chín trăm linh năm nghìn hai mươi\u003c/b>.",
+              "options": [
+                {
+                  "label": "905 020",
+                  "correct": true
+                },
+                {
+                  "label": "950 020"
+                },
+                {
+                  "label": "905 200"
+                }
+              ],
+              "log": "905 020",
+              "hint": "“Linh năm” nghĩa là hàng chục bằng 0: lớp nghìn là 905. Lớp đơn vị “hai mươi” là 020."
+            },
+            {
+              "statement": "Bảy trăm năm mươi nghìn bốn trăm",
+              "question": "Viết số: \u003cb>Bảy trăm năm mươi nghìn bốn trăm\u003c/b>.",
+              "options": [
+                {
+                  "label": "750 400",
+                  "correct": true
+                },
+                {
+                  "label": "750 040"
+                },
+                {
+                  "label": "705 400"
+                }
+              ],
+              "log": "750 400",
+              "hint": "Lớp nghìn là 750, lớp đơn vị là 400."
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "💰",
+          "title": "Số một triệu",
+          "desc": "Làm quen với 1 000 000 và các số tròn triệu.",
+          "story": "Nhà vua thưởng cho làng \u003cb>1 000 000\u003c/b> đồng. Dần Béo tò mò về con số lớn này.",
+          "steps": [
+            {
+              "statement": "Đọc 1 000 000",
+              "question": "Số \u003cb>1 000 000\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Một triệu",
+                  "correct": true
+                },
+                {
+                  "label": "Mười triệu"
+                },
+                {
+                  "label": "Một trăm nghìn"
+                }
+              ],
+              "log": "Một triệu",
+              "hint": "1 000 000 = 1000 × 1000."
+            },
+            {
+              "statement": "Số chữ số của 1 000 000",
+              "question": "Số 1 000 000 có mấy chữ số?",
+              "options": [
+                {
+                  "label": "7 chữ số",
+                  "correct": true
+                },
+                {
+                  "label": "6 chữ số"
+                },
+                {
+                  "label": "8 chữ số"
+                }
+              ],
+              "log": "7 chữ số",
+              "hint": "Đếm: chữ số 1 và sáu chữ số 0."
+            },
+            {
+              "statement": "Viết số ba triệu",
+              "question": "Viết số: \u003cb>Ba triệu\u003c/b>.",
+              "options": [
+                {
+                  "label": "3 000 000",
+                  "correct": true
+                },
+                {
+                  "label": "300 000"
+                },
+                {
+                  "label": "30 000 000"
+                }
+              ],
+              "log": "3 000 000",
+              "hint": "Ba triệu là chữ số 3 và sáu chữ số 0."
+            },
+            {
+              "statement": "Viết số tám triệu",
+              "question": "Viết số: \u003cb>Tám triệu\u003c/b>.",
+              "options": [
+                {
+                  "label": "8 000 000",
+                  "correct": true
+                },
+                {
+                  "label": "800 000"
+                },
+                {
+                  "label": "80 000 000"
+                }
+              ],
+              "log": "8 000 000",
+              "hint": "Tám triệu là chữ số 8 và sáu chữ số 0."
+            },
+            {
+              "statement": "1 triệu = … nghìn",
+              "question": "Điền số: 1 triệu = \u003cb>……\u003c/b> nghìn.",
+              "options": [
+                {
+                  "label": "1 000",
+                  "correct": true
+                },
+                {
+                  "label": "100"
+                },
+                {
+                  "label": "10 000"
+                }
+              ],
+              "log": "1 triệu = 1 000 nghìn",
+              "hint": "1 000 000 = 1 000 × 1 000."
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

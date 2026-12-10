@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Dãy số tự nhiên</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Dãy số tự nhiên",
+      "subtitle": "Toán Lớp 4 • Bài 15 (Tiết 33, 34: Làm quen với dãy số tự nhiên)",
+      "icon": "🪜",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Bậc thang lên chùa",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Tí ơi, mấy bậc thang lên chùa được đánh số 98, 99, 100... Bậc tiếp theo là số mấy?"
+            },
+            {
+              "who": "ti",
+              "text": "Đó là \u003cb>dãy số tự nhiên\u003c/b>! Mỗi số liền sau lớn hơn số liền trước \u003cb>1 đơn vị\u003c/b>."
+            }
+          ],
+          "visual": {
+            "type": "sequence",
+            "items": [
+              "98",
+              "99",
+              "100",
+              "101",
+              "102"
+            ]
+          }
+        },
+        {
+          "title": "Bí kíp dãy số tự nhiên",
+          "tips": [
+            "Dãy số tự nhiên bắt đầu từ \u003cb>0\u003c/b>: 0, 1, 2, 3, 4…",
+            "Số liền sau lớn hơn số liền trước \u003cb>1 đơn vị\u003c/b>",
+            "Tìm số liền sau: \u003cb>cộng thêm 1\u003c/b>",
+            "Tìm số liền trước: \u003cb>bớt đi 1\u003c/b>"
+          ]
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Cùng tớ leo hết bậc thang qua bốn thử thách nhé!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "➡️",
+          "title": "Viết tiếp dãy số",
+          "desc": "Điền các số còn thiếu vào dãy.",
+          "story": "Một số bậc thang bị mờ số. Viết tiếp: \u003cb>120, 121, …, …\u003c/b> và \u003cb>9 998, 9 999, …, …\u003c/b>",
+          "steps": [
+            {
+              "statement": "Sau 121",
+              "question": "Số tiếp theo sau \u003cb>121\u003c/b> là:",
+              "options": [
+                {
+                  "label": "122",
+                  "correct": true
+                },
+                {
+                  "label": "131"
+                },
+                {
+                  "label": "120"
+                }
+              ],
+              "log": "122",
+              "hint": "Cộng thêm 1 vào 121.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "120",
+                  "121",
+                  "?",
+                  "?"
+                ]
+              }
+            },
+            {
+              "statement": "Sau 122",
+              "question": "Số tiếp theo sau \u003cb>122\u003c/b> là:",
+              "options": [
+                {
+                  "label": "123",
+                  "correct": true
+                },
+                {
+                  "label": "132"
+                },
+                {
+                  "label": "124"
+                }
+              ],
+              "log": "123",
+              "hint": "Cộng thêm 1 vào 122.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "120",
+                  "121",
+                  "122",
+                  "?"
+                ]
+              }
+            },
+            {
+              "statement": "Sau 9 999",
+              "question": "Số tiếp theo sau \u003cb>9 999\u003c/b> là:",
+              "options": [
+                {
+                  "label": "10 000",
+                  "correct": true
+                },
+                {
+                  "label": "9 1000"
+                },
+                {
+                  "label": "1 000"
+                }
+              ],
+              "log": "10 000",
+              "hint": "9 999 + 1 = 10 000.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "9 998",
+                  "9 999",
+                  "?",
+                  "?"
+                ]
+              }
+            },
+            {
+              "statement": "Sau 10 000",
+              "question": "Số tiếp theo sau \u003cb>10 000\u003c/b> là:",
+              "options": [
+                {
+                  "label": "10 001",
+                  "correct": true
+                },
+                {
+                  "label": "10 010"
+                },
+                {
+                  "label": "11 000"
+                }
+              ],
+              "log": "10 001",
+              "hint": "Cộng thêm 1 vào 10 000.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "9 998",
+                  "9 999",
+                  "10 000",
+                  "?"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "⬅️",
+          "title": "Số liền trước",
+          "desc": "Bớt đi 1 để tìm số đứng trước.",
+          "story": "Dần Béo đi lùi xuống bậc thang. Hãy tìm \u003cb>số liền trước\u003c/b> của mỗi số.",
+          "steps": [
+            {
+              "statement": "Liền trước 1 000",
+              "question": "Số liền trước của \u003cb>1 000\u003c/b> là:",
+              "options": [
+                {
+                  "label": "999",
+                  "correct": true
+                },
+                {
+                  "label": "1 001"
+                },
+                {
+                  "label": "100"
+                }
+              ],
+              "log": "999",
+              "hint": "1 000 − 1 = 999.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "?",
+                  "1 000"
+                ]
+              }
+            },
+            {
+              "statement": "Liền trước 10 000",
+              "question": "Số liền trước của \u003cb>10 000\u003c/b> là:",
+              "options": [
+                {
+                  "label": "9 999",
+                  "correct": true
+                },
+                {
+                  "label": "9 000"
+                },
+                {
+                  "label": "10 001"
+                }
+              ],
+              "log": "9 999",
+              "hint": "10 000 − 1 = 9 999.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "?",
+                  "10 000"
+                ]
+              }
+            },
+            {
+              "statement": "Liền trước 56 789",
+              "question": "Số liền trước của \u003cb>56 789\u003c/b> là:",
+              "options": [
+                {
+                  "label": "56 788",
+                  "correct": true
+                },
+                {
+                  "label": "56 790"
+                },
+                {
+                  "label": "56 779"
+                }
+              ],
+              "log": "56 788",
+              "hint": "Bớt 1 ở hàng đơn vị: 9 − 1 = 8.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "?",
+                  "56 789"
+                ]
+              }
+            },
+            {
+              "statement": "Liền trước 100 000",
+              "question": "Số liền trước của \u003cb>100 000\u003c/b> là:",
+              "options": [
+                {
+                  "label": "99 999",
+                  "correct": true
+                },
+                {
+                  "label": "99 000"
+                },
+                {
+                  "label": "100 001"
+                }
+              ],
+              "log": "99 999",
+              "hint": "100 000 − 1 = 99 999.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "?",
+                  "100 000"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "⏩",
+          "title": "Số liền sau",
+          "desc": "Cộng thêm 1 để tìm số đứng sau.",
+          "story": "Giờ Dần Béo leo lên. Hãy tìm \u003cb>số liền sau\u003c/b> của mỗi số.",
+          "steps": [
+            {
+              "statement": "Liền sau 56 789",
+              "question": "Số liền sau của \u003cb>56 789\u003c/b> là:",
+              "options": [
+                {
+                  "label": "56 790",
+                  "correct": true
+                },
+                {
+                  "label": "56 788"
+                },
+                {
+                  "label": "56 800"
+                }
+              ],
+              "log": "56 790",
+              "hint": "56 789 + 1: hàng đơn vị 9 + 1 = 10, nhớ 1 sang hàng chục.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "56 789",
+                  "?"
+                ]
+              }
+            },
+            {
+              "statement": "Liền sau 100 000",
+              "question": "Số liền sau của \u003cb>100 000\u003c/b> là:",
+              "options": [
+                {
+                  "label": "100 001",
+                  "correct": true
+                },
+                {
+                  "label": "101 000"
+                },
+                {
+                  "label": "99 999"
+                }
+              ],
+              "log": "100 001",
+              "hint": "Cộng thêm 1 vào hàng đơn vị.",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "100 000",
+                  "?"
+                ]
+              }
+            },
+            {
+              "statement": "Liền sau 999 999",
+              "question": "Số liền sau của \u003cb>999 999\u003c/b> là:",
+              "options": [
+                {
+                  "label": "1 000 000",
+                  "correct": true
+                },
+                {
+                  "label": "999 998"
+                },
+                {
+                  "label": "100 000"
+                }
+              ],
+              "log": "1 000 000",
+              "hint": "999 999 + 1 = 1 000 000, một triệu!",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "999 999",
+                  "?"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "🏆",
+          "title": "Hiểu về dãy số",
+          "desc": "Câu hỏi tổng hợp về dãy số tự nhiên.",
+          "story": "Đến cổng chùa, sư thầy hỏi Dần Béo vài câu về \u003cb>dãy số tự nhiên\u003c/b>.",
+          "steps": [
+            {
+              "statement": "Số tự nhiên bé nhất",
+              "question": "Dãy số tự nhiên bắt đầu từ số nào?",
+              "options": [
+                {
+                  "label": "0",
+                  "correct": true
+                },
+                {
+                  "label": "1"
+                },
+                {
+                  "label": "10"
+                }
+              ],
+              "log": "Bắt đầu từ 0",
+              "hint": "Dãy số tự nhiên: 0, 1, 2, 3, 4…",
+              "visual": {
+                "type": "sequence",
+                "items": [
+                  "?",
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ]
+              }
+            },
+            {
+              "statement": "Hai số liên tiếp",
+              "question": "Hai số tự nhiên liên tiếp hơn kém nhau bao nhiêu đơn vị?",
+              "options": [
+                {
+                  "label": "1 đơn vị",
+                  "correct": true
+                },
+                {
+                  "label": "2 đơn vị"
+                },
+                {
+                  "label": "10 đơn vị"
+                }
+              ],
+              "log": "Hơn kém nhau 1 đơn vị",
+              "hint": "Mỗi số liền sau lớn hơn số liền trước 1 đơn vị."
+            },
+            {
+              "statement": "Xếp thành dãy",
+              "question": "Bấm các số theo thứ tự để được \u003cb>dãy số tự nhiên liên tiếp\u003c/b>:",
+              "order": {
+                "items": [
+                  "100 000",
+                  "99 998",
+                  "100 001",
+                  "99 999"
+                ],
+                "answer": [
+                  "99 998",
+                  "99 999",
+                  "100 000",
+                  "100 001"
+                ],
+                "separator": ","
+              },
+              "log": "99 998, 99 999, 100 000, 100 001",
+              "hint": "Bắt đầu từ số bé nhất, mỗi số sau hơn số trước 1."
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>
