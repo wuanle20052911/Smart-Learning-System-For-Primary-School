@@ -249,8 +249,44 @@ app.get(['/admin', '/admin/settings', '/admin/audit-logs'], (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
+const SPA_INDEX = path.join(__dirname, 'dist', 'index.html');
+const STATIC_ERROR_PAGE = path.join(__dirname, 'public', 'error.html');
+
+function wantsHtml(req) {
+  return req.method === 'GET'
+    && !req.path.startsWith('/api/')
+    && !req.path.startsWith('/v1/')
+    && !path.extname(req.path)
+    && Boolean(req.accepts('html'))
+    && !req.xhr;
+}
+
+function sendErrorPage(res, status) {
+  res.status(status);
+  res.setHeader('Cache-Control', 'no-store');
+  // The React app shows the friendly 404 page itself; fall back to the static page if the build is missing.
+  const file = status === 404 && fs.existsSync(SPA_INDEX) ? SPA_INDEX : STATIC_ERROR_PAGE;
+  return res.sendFile(file, (error) => {
+    if (error && !res.headersSent) res.type('text').send(status === 404 ? 'Không tìm thấy trang.' : 'Đã có lỗi xảy ra.');
+  });
+}
+
+app.get(['/parent', '/competency', '/leaderboard'], (req, res) => {
+  res.sendFile(SPA_INDEX);
+});
+
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  if (wantsHtml(req)) return sendErrorPage(res, 404);
+  return res.status(404).json({ error: 'Not found' });
+});
+
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+  console.error('Unhandled request error:', error);
+  const status = Number(error?.status || error?.statusCode) || 500;
+  if (res.headersSent) return undefined;
+  if (wantsHtml(req)) return sendErrorPage(res, status >= 500 ? 500 : status);
+  return res.status(status).json({ error: status >= 500 ? 'Đã có lỗi xảy ra trên máy chủ.' : (error?.message || 'Yêu cầu không hợp lệ.') });
 });
 
 app.listen(PORT, () => {
