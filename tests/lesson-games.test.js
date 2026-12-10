@@ -14,8 +14,11 @@ test('every catalog game has a unique slug and an existing HTML file', () => {
   });
 });
 
-test('only even-odd street and number comparison remain attached to lessons', () => {
-  const lessonGames = ['phan-loai-chan-le', 'so-sanh-so'];
+test('lesson catalog keeps even-odd street, number comparison and the Trang Ti grade 4 games', () => {
+  const lessonGames = [
+    'phan-loai-chan-le', 'so-sanh-so',
+    'trang-ti-bieu-thuc-chua-chu', 'trang-ti-giai-toan-nhieu-buoc', 'trang-ti-luyen-tap-chung'
+  ];
   assert.deepEqual(catalog.map((game) => game.slug), lessonGames);
   assert.deepEqual(normalizeGameSlugs(lessonGames), lessonGames);
   const assignmentGames = [

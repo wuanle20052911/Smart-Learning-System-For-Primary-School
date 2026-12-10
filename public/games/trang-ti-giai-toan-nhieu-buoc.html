@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trạng Tí: Giải Toán Nhiều Bước - Toán Lớp 4 (Bài 5)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ tròn trịa & nét truyện tranh -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --paper-bg: #fdf6e3;
+            --paper-card: #fffdf7;
+            --ink: #2c1810;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--paper-bg);
+            color: var(--ink);
+            background-image: 
+                radial-gradient(#e5d5b0 1.2px, transparent 1.2px),
+                radial-gradient(#e5d5b0 1.2px, var(--paper-bg) 1.2px);
+            background-size: 26px 26px;
+            background-position: 0 0, 13px 13px;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-comic {
+            font-family: 'Patrick Hand', cursive, sans-serif;
+            letter-spacing: 0.02em;
+        }
+
+        .comic-panel {
+            border: 3.5px solid var(--ink);
+            box-shadow: 5px 5px 0px var(--ink);
+            border-radius: 18px;
+            background-color: var(--paper-card);
+        }
+
+        .comic-card-sm {
+            border: 2.5px solid var(--ink);
+            box-shadow: 3px 3px 0px var(--ink);
+            border-radius: 14px;
+        }
+
+        .comic-btn {
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0px var(--ink);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
+        }
+
+        .comic-btn:hover:not(:disabled) {
+            transform: translate(-1.5px, -1.5px);
+            box-shadow: 5.5px 5.5px 0px var(--ink);
+        }
+
+        .comic-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 1px 1px 0px var(--ink);
+        }
+
+        .comic-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: #ffffff;
+            border: 3px solid var(--ink);
+            border-radius: 18px;
+            box-shadow: 3px 3px 0px rgba(44, 24, 16, 0.18);
+        }
+
+        .speech-bubble-left::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -14px;
+            transform: translateY(-50%);
+            border-width: 9px 14px 9px 0;
+            border-style: solid;
+            border-color: transparent var(--ink);
+        }
+
+        .speech-bubble-left::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -9px;
+            transform: translateY(-50%);
+            border-width: 6px 10px 6px 0;
+            border-style: solid;
+            border-color: transparent #ffffff;
+            z-index: 1;
+        }
+
+        .ledger-board {
+            background: linear-gradient(180deg, #f8e7c1 0%, #eed39e 100%);
+            border: 3.5px solid var(--ink);
+            box-shadow: inset 0 0 14px rgba(184, 122, 61, 0.28), 4px 4px 0px var(--ink);
+            border-radius: 18px;
+        }
+
+        @keyframes waveBar {
+            0%, 100% { height: 6px; }
+            50% { height: 18px; }
+        }
+        .voice-wave span {
+            display: inline-block;
+            width: 3.5px;
+            height: 6px;
+            background-color: #d97706;
+            border-radius: 999px;
+        }
+        .speaking .voice-wave span:nth-child(1) { animation: waveBar 0.45s ease-in-out infinite 0s; }
+        .speaking .voice-wave span:nth-child(2) { animation: waveBar 0.45s ease-in-out infinite 0.15s; }
+        .speaking .voice-wave span:nth-child(3) { animation: waveBar 0.45s ease-in-out infinite 0.3s; }
+
+        @keyframes mouthTalk {
+            0%, 100% { transform: scaleY(0.45); }
+            50% { transform: scaleY(1.15); }
+        }
+        .speaking .ti-mouth-talk {
+            transform-origin: 50px 64px;
+            animation: mouthTalk 0.24s ease-in-out infinite;
+        }
+
+        @keyframes popScale {
+            0% { transform: scale(0.5); opacity: 0; }
+            75% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shakeHorizontal {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .animate-pop {
+            animation: popScale 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-shake {
+            animation: shakeHorizontal 0.4s ease-in-out;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="w-full max-w-5xl mx-auto px-3 pt-3 pb-1 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-400 border-3 border-[#2c1810] flex items-center justify-center shadow-[3px_3px_0_#2c1810] shrink-0">
+                <span class="text-xl font-black text-[#2c1810]">📜</span>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-xl md:text-2xl font-black text-[#2c1810] leading-tight">
+                    TRẠNG TÍ: GIẢI TOÁN NHIỀU BƯỚC
+                </h1>
+                <p class="text-xs sm:text-sm font-bold text-amber-900">Toán Lớp 4 • Bài 5 (Tiết 11: Giải toán có 3 bước)</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="btn-replay-voice" onclick="replayCurrentVoice()" class="comic-btn bg-sky-100 hover:bg-sky-200 px-2.5 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5" title="Nghe Trạng Tí đọc lại">
+                <span>🔁</span>
+                <span class="hidden sm:inline">Nghe lại</span>
+            </button>
+
+            <button id="btn-sound" onclick="toggleSound()" class="comic-btn bg-amber-100 hover:bg-amber-200 px-2.5 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-1.5" title="Bật/Tắt giọng đọc">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden md:inline" id="sound-label">Giọng đọc: Bật</span>
+                <span class="voice-wave flex items-center gap-0.5 h-4 ml-0.5" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </span>
+            </button>
+
+            <button id="btn-map" onclick="openQuestMap()" class="hidden comic-btn bg-emerald-100 hover:bg-emerald-200 px-2.5 sm:px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm">
+                🗺️ Chọn Bài
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-grow w-full max-w-5xl mx-auto px-3 py-2 flex flex-col justify-center">
+
+        <!-- MÀN HÌNH 1: TRUYỆN TRANH PHƯƠNG PHÁP GIẢI -->
+        <section id="screen-intro" class="w-full">
+            <div class="comic-panel p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-amber-900/30">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-500 text-white font-black px-3 py-1 rounded-lg border-2 border-[#2c1810] text-xs sm:text-sm">
+                            BÍ KÍP <span id="intro-step-badge">1 / 3</span>
+                        </span>
+                        <h2 id="intro-title" class="text-lg sm:text-xl font-black text-[#2c1810]">
+                            Bí kíp giải toán nhiều bước của Trạng Tí
+                        </h2>
+                    </div>
+                    <button onclick="openQuestMap()" class="comic-btn bg-emerald-500 hover:bg-emerald-600 text-white font-black px-4 py-1.5 rounded-xl text-xs sm:text-sm">
+                        Vào Giải Toán Ngay ▶
+                    </button>
+                </div>
+
+                <div id="intro-canvas-area" class="w-full rounded-2xl border-3 border-[#2c1810] bg-[#faf0d7] p-4 sm:p-6 min-h-[300px] sm:min-h-[340px] flex flex-col justify-between"></div>
+
+                <div class="flex items-center justify-between mt-4 pt-1">
+                    <button id="btn-intro-prev" onclick="stepIntro(-1)" class="comic-btn bg-amber-200 hover:bg-amber-300 px-4 py-2.5 rounded-xl font-extrabold text-sm sm:text-base">
+                        ◀ Trước
+                    </button>
+                    <div id="intro-dots" class="flex items-center gap-2"></div>
+                    <button id="btn-intro-next" onclick="stepIntro(1)" class="comic-btn bg-amber-400 hover:bg-amber-500 px-5 py-2.5 rounded-xl font-black text-sm sm:text-base">
+                        Tiếp theo ▶
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 2: BẢN ĐỒ 4 THỬ THÁCH -->
+        <section id="screen-map" class="hidden w-full">
+            <div class="comic-panel p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-[#2c1810]">CHỌN NHÂN VẬT CẦN GIÚP ĐỠ</h2>
+                        <p class="text-sm sm:text-base font-bold text-amber-900">Hoàn thành cả 4 bài toán trong Tiết 11 để nhận danh hiệu Trạng Nguyên Nhí!</p>
+                    </div>
+                    <button onclick="showScreen('intro')" class="comic-btn bg-amber-100 hover:bg-amber-200 px-4 py-2 rounded-xl font-extrabold text-sm">
+                        📖 Xem lại phương pháp
+                    </button>
+                </div>
+
+                <div id="quests-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 3: KHU VỰC GIẢI TOÁN TỪNG BƯỚC -->
+        <section id="screen-game" class="hidden w-full flex flex-col gap-3">
+            <div class="comic-card-sm bg-[#fffdf7] p-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="game-quest-badge" class="bg-sky-600 text-white font-black px-3 py-1 rounded-lg border-2 border-[#2c1810] text-xs sm:text-sm">
+                        VÍ DỤ MẪU • THƯ VIỆN SÁCH
+                    </span>
+                    <span id="game-step-pill" class="bg-amber-200 text-[#2c1810] font-extrabold px-2.5 py-1 rounded-lg border-2 border-[#2c1810] text-xs sm:text-sm">
+                        Bước 1 / 3
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3 font-black text-sm sm:text-base">
+                    <div class="flex items-center gap-1 text-emerald-700">
+                        <span>⭐</span>
+                        <span id="hud-score">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="comic-card-sm bg-amber-50 p-3 flex items-center gap-3 sm:gap-4">
+                <div id="game-ti-avatar" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl border-2 border-[#2c1810] bg-sky-100 overflow-hidden"></div>
+                <div class="speech-bubble speech-bubble-left flex-grow p-2.5 sm:p-3.5 ml-2">
+                    <p id="game-ti-dialogue" class="font-extrabold text-sm sm:text-base md:text-lg text-[#2c1810] leading-snug">
+                        Đọc kỹ đề bài bên dưới nhé!
+                    </p>
+                </div>
+            </div>
+
+            <div class="comic-panel p-4 sm:p-6 bg-[#fffdf7] flex flex-col gap-4">
+                <div class="bg-sky-50 border-3 border-[#2c1810] rounded-2xl p-3.5 sm:p-4 relative">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span id="problem-icon-title" class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-md uppercase">
+                            📚 ĐỀ BÀI TOÁN
+                        </span>
+                        <button onclick="readProblemAloud()" class="text-xs font-black text-sky-800 bg-white hover:bg-sky-100 px-2.5 py-1 rounded-lg border-2 border-[#2c1810] flex items-center gap-1">
+                            <span>🔊</span> Đọc lại đề bài
+                        </button>
+                    </div>
+                    <p id="problem-story-text" class="text-base sm:text-lg md:text-xl font-extrabold text-[#2c1810] leading-relaxed"></p>
+                </div>
+
+                <div class="ledger-board p-3.5 sm:p-4 flex flex-col gap-2.5">
+                    <div class="text-xs font-black text-amber-900 uppercase tracking-wider flex items-center justify-between">
+                        <span>📋 BÀI GIẢI TỪNG BƯỚC</span>
+                        <span id="ledger-progress-text">0 / 3 bước hoàn thành</span>
+                    </div>
+                    <div id="steps-log-list" class="flex flex-col gap-2"></div>
+                </div>
+
+                <div id="step-interaction-box" class="bg-amber-50/80 border-2 border-dashed border-amber-900/40 rounded-2xl p-4 flex flex-col items-center gap-3 animate-pop">
+                    <p id="current-step-question" class="text-base sm:text-lg font-black text-center text-[#2c1810]"></p>
+                    <div id="step-options-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÀN HÌNH 4: TỔNG KẾT HOÀN THÀNH BÀI TOÁN -->
+        <section id="screen-complete" class="hidden w-full">
+            <div class="comic-panel p-5 sm:p-8 max-w-xl mx-auto text-center animate-pop">
+                <div class="inline-block bg-amber-400 text-[#2c1810] font-black px-4 py-1 rounded-full border-2 border-[#2c1810] text-xs sm:text-sm mb-3">
+                    HOÀN THÀNH BÀI TOÁN
+                </div>
+                <h2 id="complete-title" class="text-2xl sm:text-4xl font-black text-[#2c1810] mb-2">
+                    GIẢI TOÁN XUẤT SẮC!
+                </h2>
+                <p id="complete-subtitle" class="text-sm sm:text-base font-bold text-amber-900 mb-3">
+                    Bạn đã thực hiện đúng trình tự các bước và viết đáp số chính xác!
+                </p>
+
+                <div id="complete-stars" class="text-4xl sm:text-5xl my-2 tracking-widest">⭐⭐⭐</div>
+                <div id="complete-summary-card" class="comic-card-sm bg-emerald-50 p-3.5 my-4 text-left text-sm sm:text-base font-bold text-[#2c1810]"></div>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+                    <button onclick="openQuestMap()" class="comic-btn bg-amber-200 hover:bg-amber-300 px-5 py-3 rounded-xl font-black text-sm sm:text-base">
+                        🗺️ Về danh sách bài
+                    </button>
+                    <button id="btn-next-quest" onclick="playNextQuest()" class="comic-btn bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-black text-sm sm:text-base">
+                        Bài tiếp theo ▶
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="w-full text-center py-2 text-xs font-bold text-amber-900/75">
+        Toán Lớp 4 • Bài 5: Giải toán có 3 bước — Đọc kỹ đề ➔ Tính từng bước ➔ Viết đáp số!
+    </footer>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        let audioCtx = null;
+        let isSoundOn = true;
+        let selectedViVoice = null;
+        let lastSpokenText = "";
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function loadVietnameseVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+
+            const viVoices = voices.filter(v =>
+                v.lang.toLowerCase().includes('vi') ||
+                v.name.toLowerCase().includes('vietnam') ||
+                v.name.toLowerCase().includes('tiếng việt')
+            );
+
+            if (viVoices.length > 0) {
+                selectedViVoice =
+                    viVoices.find(v => /hoaimy|google|linh|natural/i.test(v.name)) ||
+                    viVoices[0];
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVietnameseVoice();
+            window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+        }
+
+        function formatMathForSpeech(rawHtml) {
+            let text = rawHtml.replace(/<[^>]*>/g, ' ');
+            text = text.replace(/[✔✘📌🚀⚡👑📖🗺️⭐✨📚🌾🏫🐔📋]/g, ' ');
+            text = text.replace(/(\d)\s+(\d{3})/g, '$1$2');
+            text = text.replace(/\s*\+\s*/g, ' cộng ');
+            text = text.replace(/\s*[−\-]\s*/g, ' trừ ');
+            text = text.replace(/\s*[×\*]\s*/g, ' nhân ');
+            text = text.replace(/\s*÷\s*/g, ' chia ');
+            text = text.replace(/\s*=\s*/g, ' bằng ');
+            text = text.replace(/➔/g, ' ta được ');
+            text = text.replace(/\s+/g, ' ').trim();
+            return text;
+        }
+
+        function setSpeakingVisual(active) {
+            document.body.classList.toggle('speaking', active);
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            setSpeakingVisual(false);
+        }
+
+        function speakVietnamese(rawHtml, saveAsCurrent = true, onComplete = null, character = 'ti') {
+            const cleanText = formatMathForSpeech(rawHtml);
+            if (!cleanText) {
+                if (onComplete) onComplete();
+                return;
+            }
+            if (saveAsCurrent) lastSpokenText = cleanText;
+
+            if (!isSoundOn || !('speechSynthesis' in window)) {
+                if (onComplete) setTimeout(onComplete, 1100);
+                return;
+            }
+
+            let finished = false;
+            const completeOnce = () => {
+                if (finished) return;
+                finished = true;
+                setSpeakingVisual(false);
+                if (onComplete) onComplete();
+            };
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'vi-VN';
+                if (!selectedViVoice) loadVietnameseVoice();
+                if (selectedViVoice) utterance.voice = selectedViVoice;
+
+                if (character === 'dan') {
+                    utterance.rate = 0.98;
+                    utterance.pitch = 1.24;
+                } else {
+                    utterance.rate = 1.02;
+                    utterance.pitch = 1.38;
+                }
+                utterance.volume = 1.0;
+
+                const safetyTimer = setTimeout(completeOnce, Math.max(2600, cleanText.length * 95));
+
+                utterance.onstart = () => setSpeakingVisual(true);
+                utterance.onend = () => {
+                    clearTimeout(safetyTimer);
+                    setTimeout(completeOnce, 350);
+                };
+                utterance.onerror = () => {
+                    clearTimeout(safetyTimer);
+                    completeOnce();
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                completeOnce();
+            }
+        }
+
+        function replayCurrentVoice() {
+            ensureAudio();
+            if (!isSoundOn) {
+                toggleSound();
+                return;
+            }
+            if (lastSpokenText) {
+                speakVietnamese(lastSpokenText, false);
+            }
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            document.getElementById('sound-icon').textContent = isSoundOn ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = isSoundOn ? 'Giọng đọc: Bật' : 'Đã tắt';
+            if (!isSoundOn) {
+                stopSpeaking();
+            } else if (lastSpokenText) {
+                speakVietnamese(lastSpokenText, false);
+            }
+        }
+
+        function playTone(freq, type = 'sine', dur = 0.15, delay = 0, vol = 0.15) {
+            if (!isSoundOn) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + dur);
+            } catch (e) {}
+        }
+
+        const SoundFX = {
+            tap: () => playTone(520, 'triangle', 0.08, 0, 0.12),
+            correct: () => {
+                playTone(523.25, 'triangle', 0.14, 0, 0.2);
+                playTone(659.25, 'triangle', 0.14, 0.08, 0.2);
+                playTone(783.99, 'triangle', 0.24, 0.16, 0.22);
+            },
+            wrong: () => {
+                playTone(210, 'sawtooth', 0.18, 0, 0.14);
+                playTone(175, 'sawtooth', 0.24, 0.12, 0.14);
+            },
+            fanfare: () => {
+                [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => playTone(n, 'triangle', 0.28, i * 0.11, 0.22));
+            }
+        };
+
+        function getTrangTiSVG(mood = 'happy') {
+            const mouth = mood === 'sad'
+                ? `<path d="M 43 66 Q 50 60 57 66" stroke="#2c1810" stroke-width="3" fill="none" stroke-linecap="round"/>`
+                : `<path class="ti-mouth-talk" d="M 41 61 Q 50 72 59 61 Z" fill="#e63946" stroke="#2c1810" stroke-width="2.5"/>`;
+
+            const brows = mood === 'sad'
+                ? `<path d="M 35 45 L 43 48 M 65 45 L 57 48" stroke="#2c1810" stroke-width="2.5" stroke-linecap="round"/>`
+                : `<path d="M 35 44 Q 39 41 43 44 M 57 44 Q 61 41 65 44" stroke="#2c1810" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+
+            return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="46" fill="#fef3c7"/>
+                <path d="M 22 32 Q 10 30 12 38 Q 20 40 28 35 Z" fill="#4a3b52" stroke="#2c1810" stroke-width="2.5"/>
+                <path d="M 78 32 Q 90 30 88 38 Q 80 40 72 35 Z" fill="#4a3b52" stroke="#2c1810" stroke-width="2.5"/>
+                <path d="M 24 96 C 24 75, 76 75, 76 96 Z" fill="#6d597a" stroke="#2c1810" stroke-width="3"/>
+                <rect x="43" y="80" width="14" height="12" fill="#f4a261" stroke="#2c1810" stroke-width="2"/>
+                <circle cx="50" cy="52" r="23" fill="#ffcdb2" stroke="#2c1810" stroke-width="3"/>
+                <circle cx="35" cy="58" r="4" fill="#f28482" opacity="0.7"/>
+                <circle cx="65" cy="58" r="4" fill="#f28482" opacity="0.7"/>
+                <path d="M 27 36 L 27 22 Q 50 14 73 22 L 73 36 Z" fill="#4a3b52" stroke="#2c1810" stroke-width="3"/>
+                <ellipse cx="50" cy="25" rx="6" ry="3.5" fill="#f4a261" stroke="#2c1810" stroke-width="2"/>
+                <path d="M 44 36 Q 50 43 56 36 Z" fill="#2c1810"/>
+                ${brows}
+                <circle cx="40" cy="51" r="3" fill="#2c1810"/>
+                <circle cx="60" cy="51" r="3" fill="#2c1810"/>
+                <circle cx="41" cy="50" r="1" fill="#ffffff"/>
+                <circle cx="61" cy="50" r="1" fill="#ffffff"/>
+                ${mouth}
+            </svg>`;
+        }
+
+        function getDanBeoSVG() {
+            return `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="46" fill="#dcfce7"/>
+                <path d="M 20 96 C 20 72, 80 72, 80 96 Z" fill="#d97706" stroke="#2c1810" stroke-width="3"/>
+                <circle cx="50" cy="53" r="25" fill="#ffcdb2" stroke="#2c1810" stroke-width="3"/>
+                <circle cx="33" cy="60" r="4.5" fill="#f28482" opacity="0.7"/>
+                <circle cx="67" cy="60" r="4.5" fill="#f28482" opacity="0.7"/>
+                <path d="M 45 28 Q 50 18 55 28 Z" fill="#2c1810"/>
+                <circle cx="40" cy="50" r="3" fill="#2c1810"/>
+                <circle cx="60" cy="50" r="3" fill="#2c1810"/>
+                <path d="M 43 64 Q 50 70 57 64" stroke="#2c1810" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        let introDialogueTimer = null;
+
+        const INTRO_SLIDES = [
+            {
+                title: "Bí kíp giải toán nhiều bước của Trạng Tí",
+                danBeoVoice: "Tí ơi, đề bài vừa có nhập thêm, vừa có bán đi thì mình tính cái nào trước?",
+                trangTiVoice: "Dần Béo đừng lo! Cứ bình tĩnh! Ta giải theo đúng trình tự sự việc xảy ra trước rồi mới tính phần còn lại!",
+                voiceText: "Tí ơi, đề bài vừa có nhập thêm, vừa có bán đi thì mình tính cái nào trước? Dần Béo đừng lo! Cứ bình tĩnh! Ta giải theo đúng trình tự sự việc xảy ra trước rồi mới tính phần còn lại!",
+                render: () => `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center my-auto">
+                        <div class="flex items-center gap-3 animate-pop">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl border-2 border-[#2c1810] bg-emerald-100 overflow-hidden">${getDanBeoSVG()}</div>
+                            <div class="speech-bubble speech-bubble-left p-3.5 ml-2">
+                                <p class="font-comic text-lg sm:text-xl text-[#2c1810]">"Tí ơi, đề bài vừa có nhập thêm, vừa có bán đi thì mình tính cái nào trước?"</p>
+                            </div>
+                        </div>
+                        <div id="ti-reply-panel" class="hidden flex items-center gap-3">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl border-2 border-[#2c1810] bg-amber-100 overflow-hidden">${getTrangTiSVG('happy')}</div>
+                            <div class="speech-bubble speech-bubble-left p-3.5 ml-2 bg-amber-50">
+                                <p class="font-comic text-lg sm:text-xl text-[#2c1810]">"Dần Béo đừng lo! Cứ bình tĩnh! Ta giải theo đúng trình tự sự việc xảy ra trước rồi mới tính phần còn lại!"</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "4 Bước Vàng Giải Toán Có Lời Văn",
+                voiceText: "Để giải bài toán có 3 bước thật chuẩn, các bạn hãy nhớ 4 bước: Bước 1 đọc kỹ đề. Bước 2 tìm dữ kiện cần tính trước. Bước 3 thực hiện các phép tính theo trình tự. Bước 4 viết đáp số!",
+                render: () => `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+                        <div class="comic-card-sm bg-white p-3.5 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-amber-400 border-2 border-[#2c1810] flex items-center justify-center font-black shrink-0">1</span>
+                            <span class="font-extrabold text-sm sm:text-base">Đọc kỹ đề bài và tóm tắt dữ kiện</span>
+                        </div>
+                        <div class="comic-card-sm bg-white p-3.5 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-sky-400 border-2 border-[#2c1810] flex items-center justify-center font-black shrink-0">2</span>
+                            <span class="font-extrabold text-sm sm:text-base">Tìm dữ kiện xảy ra trước để tính bước 1</span>
+                        </div>
+                        <div class="comic-card-sm bg-white p-3.5 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-400 border-2 border-[#2c1810] flex items-center justify-center font-black shrink-0">3</span>
+                            <span class="font-extrabold text-sm sm:text-base">Thực hiện phép tính tiếp theo theo trình tự</span>
+                        </div>
+                        <div class="comic-card-sm bg-white p-3.5 flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-purple-400 text-white border-2 border-[#2c1810] flex items-center justify-center font-black shrink-0">4</span>
+                            <span class="font-extrabold text-sm sm:text-base">Kiểm tra lại và viết đáp số kèm đơn vị</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "Sẵn sàng giúp đỡ dân làng Phan Thị!",
+                voiceText: "Hôm nay có 4 nơi cần chúng ta giúp tính toán: Thư viện sách, Cửa hàng gạo, Trường học và Trang trại gà. Bấm vào chọn bài để bắt đầu ngay nhé!",
+                render: () => `
+                    <div class="flex flex-col items-center justify-center text-center my-auto gap-4">
+                        <div class="w-24 h-24 rounded-full border-3 border-[#2c1810] bg-amber-100 overflow-hidden shadow-[4px_4px_0_#2c1810]">${getTrangTiSVG('happy')}</div>
+                        <div class="comic-card-sm bg-white p-4 max-w-lg">
+                            <h3 class="text-xl font-black text-[#2c1810] mb-1">4 THỬ THÁCH TRONG TIẾT 11</h3>
+                            <p class="text-sm sm:text-base font-bold text-amber-900">
+                                📚 Thư viện sách • 🌾 Cửa hàng gạo • 🏫 Trường học • 🐔 Trang trại gà
+                            </p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentIntroIdx = 0;
+
+        function playIntroDialogueSequence(shouldSpeak) {
+            const slide = INTRO_SLIDES[currentIntroIdx];
+            clearTimeout(introDialogueTimer);
+
+            if (currentIntroIdx === 0 && slide.danBeoVoice && slide.trangTiVoice) {
+                const revealTrangTiReply = () => {
+                    const replyPanel = document.getElementById('ti-reply-panel');
+                    if (replyPanel && replyPanel.classList.contains('hidden')) {
+                        replyPanel.classList.remove('hidden');
+                        replyPanel.classList.add('animate-pop');
+                    }
+                    if (shouldSpeak) {
+                        speakVietnamese(slide.trangTiVoice, false, null, 'ti');
+                    }
+                };
+
+                if (shouldSpeak) {
+                    speakVietnamese(slide.danBeoVoice, false, revealTrangTiReply, 'dan');
+                } else {
+                    introDialogueTimer = setTimeout(revealTrangTiReply, 2200);
+                }
+            } else if (shouldSpeak) {
+                speakVietnamese(slide.voiceText, true, null, 'ti');
+            }
+        }
+
+        function renderIntro(shouldSpeak = false) {
+            const slide = INTRO_SLIDES[currentIntroIdx];
+            document.getElementById('intro-step-badge').textContent = `${currentIntroIdx + 1} / ${INTRO_SLIDES.length}`;
+            document.getElementById('intro-title').textContent = slide.title;
+            document.getElementById('intro-canvas-area').innerHTML = slide.render();
+
+            lastSpokenText = formatMathForSpeech(slide.voiceText);
+            playIntroDialogueSequence(shouldSpeak);
+
+            document.getElementById('btn-intro-prev').disabled = (currentIntroIdx === 0);
+            const nextBtn = document.getElementById('btn-intro-next');
+            if (currentIntroIdx === INTRO_SLIDES.length - 1) {
+                nextBtn.textContent = "Chọn Bài Toán 🚀";
+                nextBtn.className = "comic-btn bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-black text-sm sm:text-base";
+            } else {
+                nextBtn.textContent = "Tiếp theo ▶";
+                nextBtn.className = "comic-btn bg-amber-400 hover:bg-amber-500 px-5 py-2.5 rounded-xl font-black text-sm sm:text-base";
+            }
+
+            document.getElementById('intro-dots').innerHTML = INTRO_SLIDES.map((_, i) => `
+                <button onclick="goIntro(${i})" class="w-3.5 h-3.5 rounded-full border-2 border-[#2c1810] transition-all ${i === currentIntroIdx ? 'bg-amber-500 scale-125' : 'bg-white'}"></button>
+            `).join('');
+        }
+
+        function stepIntro(delta) {
+            SoundFX.tap();
+            if (currentIntroIdx + delta >= INTRO_SLIDES.length) {
+                openQuestMap();
+                return;
+            }
+            currentIntroIdx = Math.max(0, Math.min(INTRO_SLIDES.length - 1, currentIntroIdx + delta));
+            renderIntro(true);
+        }
+
+        function goIntro(idx) {
+            SoundFX.tap();
+            currentIntroIdx = idx;
+            renderIntro(true);
+        }
+
+        const QUESTS_DATA = [
+            {
+                id: 0,
+                badge: "VÍ DỤ MẪU • THƯ VIỆN SÁCH",
+                badgeColor: "bg-sky-600",
+                cardBg: "bg-sky-50",
+                icon: "📚",
+                shortTitle: "Thư Viện Sách Làng",
+                shortDesc: "Có 2 450 quyển, nhập thêm 1 350 quyển, cho mượn 580 quyển.",
+                story: "Một thư viện có <b>2 450</b> quyển sách. Thư viện nhập thêm <b>1 350</b> quyển rồi cho mượn <b>580</b> quyển. Hỏi thư viện còn bao nhiêu quyển sách?",
+                steps: [
+                    {
+                        statement: "Sau khi nhập thêm, thư viện có:",
+                        question: "Bước 1: Sau khi nhập thêm 1 350 quyển, thư viện có tất cả bao nhiêu quyển sách?",
+                        hint: "Ban đầu có 2 450 quyển, nhập thêm 1 350 quyển thì ta thực hiện phép CỘNG (2 450 + 1 350) nhé!",
+                        options: [
+                            { label: "2 450 + 1 350 = 3 800 (quyển)", correct: true },
+                            { label: "2 450 − 1 350 = 1 100 (quyển)", correct: false },
+                            { label: "2 450 + 1 350 = 3 700 (quyển)", correct: false }
+                        ],
+                        logText: "2 450 + 1 350 = 3 800 (quyển)"
+                    },
+                    {
+                        statement: "Sau khi cho mượn, còn lại:",
+                        question: "Bước 2: Từ 3 800 quyển sách, thư viện cho mượn 580 quyển thì còn lại bao nhiêu quyển?",
+                        hint: "Cho mượn đi 580 quyển nghĩa là bớt đi, ta lấy 3 800 − 580 nhé!",
+                        options: [
+                            { label: "3 800 + 580 = 4 380 (quyển)", correct: false },
+                            { label: "3 800 − 580 = 3 220 (quyển)", correct: true },
+                            { label: "3 800 − 580 = 3 320 (quyển)", correct: false }
+                        ],
+                        logText: "3 800 − 580 = 3 220 (quyển)"
+                    },
+                    {
+                        statement: "Đáp số:",
+                        question: "Bước 3: Chọn đáp số hoàn chỉnh kèm đơn vị đúng cho bài toán:",
+                        hint: "Hãy nhìn lại kết quả ở Bước 2 (3 220) và đơn vị là 'quyển sách' nhé!",
+                        options: [
+                            { label: "3 800 quyển sách", correct: false },
+                            { label: "3 220 kg gạo", correct: false },
+                            { label: "3 220 quyển sách", correct: true }
+                        ],
+                        logText: "3 220 quyển sách."
+                    }
+                ]
+            },
+            {
+                id: 1,
+                badge: "BÀI TẬP 1 • CỬA HÀNG GẠO",
+                badgeColor: "bg-amber-600",
+                cardBg: "bg-amber-50",
+                icon: "🌾",
+                shortTitle: "Kho Gạo Cửa Hàng",
+                shortDesc: "Có 3 250 kg gạo, nhập thêm 1 750 kg, sau đó bán 2 100 kg.",
+                story: "Một cửa hàng có <b>3 250</b> kg gạo. Nhập thêm <b>1 750</b> kg, sau đó bán <b>2 100</b> kg. Hỏi cửa hàng còn bao nhiêu ki-lô-gam gạo?",
+                steps: [
+                    {
+                        statement: "Sau khi nhập thêm, cửa hàng có:",
+                        question: "Bước 1: Cửa hàng có 3 250 kg gạo, nhập thêm 1 750 kg thì có tất cả bao nhiêu ki-lô-gam gạo?",
+                        hint: "Nhập thêm nghĩa là tăng lên, ta tính phép cộng: 3 250 + 1 750 nhé!",
+                        options: [
+                            { label: "3 250 + 1 750 = 4 900 (kg)", correct: false },
+                            { label: "3 250 + 1 750 = 5 000 (kg)", correct: true },
+                            { label: "3 250 − 1 750 = 1 500 (kg)", correct: false }
+                        ],
+                        logText: "3 250 + 1 750 = 5 000 (kg)"
+                    },
+                    {
+                        statement: "Sau khi bán, cửa hàng còn lại:",
+                        question: "Bước 2: Có 5 000 kg gạo, sau đó bán đi 2 100 kg thì cửa hàng còn lại bao nhiêu?",
+                        hint: "Bán đi 2 100 kg thì ta lấy 5 000 − 2 100 nhé!",
+                        options: [
+                            { label: "5 000 − 2 100 = 2 900 (kg)", correct: true },
+                            { label: "5 000 − 2 100 = 3 100 (kg)", correct: false },
+                            { label: "5 000 + 2 100 = 7 100 (kg)", correct: false }
+                        ],
+                        logText: "5 000 − 2 100 = 2 900 (kg)"
+                    },
+                    {
+                        statement: "Đáp số:",
+                        question: "Bước 3: Chọn đáp số chính xác cho Bài 1:",
+                        hint: "Kết quả cuối cùng là 2 900 kèm đơn vị kg gạo nhé!",
+                        options: [
+                            { label: "5 000 kg gạo", correct: false },
+                            { label: "2 900 kg gạo", correct: true },
+                            { label: "2 900 quyển sách", correct: false }
+                        ],
+                        logText: "2 900 kg gạo."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                badge: "BÀI TẬP 2 • TRƯỜNG HỌC",
+                badgeColor: "bg-emerald-600",
+                cardBg: "bg-emerald-50",
+                icon: "🏫",
+                shortTitle: "Học Sinh Trường Làng",
+                shortDesc: "Có 1 250 học sinh, chuyển đến 180 bạn, chuyển đi 35 bạn.",
+                story: "Một trường có <b>1 250</b> học sinh. Đầu năm có thêm <b>180</b> học sinh chuyển đến, cuối học kì có <b>35</b> học sinh chuyển đi. Hỏi trường còn bao nhiêu học sinh?",
+                steps: [
+                    {
+                        statement: "Sau khi có thêm học sinh chuyển đến, trường có:",
+                        question: "Bước 1: Đầu năm có thêm 180 học sinh chuyển đến, trường có tất cả bao nhiêu học sinh?",
+                        hint: "Có thêm học sinh chuyển đến thì ta lấy 1 250 + 180 nhé!",
+                        options: [
+                            { label: "1 250 + 180 = 1 430 (học sinh)", correct: true },
+                            { label: "1 250 + 180 = 1 330 (học sinh)", correct: false },
+                            { label: "1 250 − 180 = 1 070 (học sinh)", correct: false }
+                        ],
+                        logText: "1 250 + 180 = 1 430 (học sinh)"
+                    },
+                    {
+                        statement: "Sau khi có học sinh chuyển đi, trường còn lại:",
+                        question: "Bước 2: Cuối học kì có 35 học sinh chuyển đi, trường còn lại bao nhiêu học sinh?",
+                        hint: "Chuyển đi 35 bạn thì ta lấy 1 430 − 35 nhé!",
+                        options: [
+                            { label: "1 430 − 35 = 1 405 (học sinh)", correct: false },
+                            { label: "1 430 − 35 = 1 395 (học sinh)", correct: true },
+                            { label: "1 430 + 35 = 1 465 (học sinh)", correct: false }
+                        ],
+                        logText: "1 430 − 35 = 1 395 (học sinh)"
+                    },
+                    {
+                        statement: "Đáp số:",
+                        question: "Bước 3: Chọn đáp số chính xác cho Bài 2:",
+                        hint: "Đáp số là 1 395 học sinh đấy!",
+                        options: [
+                            { label: "1 395 học sinh", correct: true },
+                            { label: "1 430 học sinh", correct: false },
+                            { label: "1 385 học sinh", correct: false }
+                        ],
+                        logText: "1 395 học sinh."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                badge: "BÀI TẬP 3 • TRANG TRẠI GÀ",
+                badgeColor: "bg-purple-600",
+                cardBg: "bg-purple-50",
+                icon: "🐔",
+                shortTitle: "Đàn Gà Trang Trại",
+                shortDesc: "Có 560 con gà, mua thêm 140 con, sau đó bán 215 con.",
+                story: "Một trang trại có <b>560</b> con gà. Trang trại mua thêm <b>140</b> con, sau đó bán <b>215</b> con. Hỏi còn lại bao nhiêu con gà?",
+                steps: [
+                    {
+                        statement: "Sau khi mua thêm, trang trại có:",
+                        question: "Bước 1: Trang trại có 560 con gà, mua thêm 140 con thì có tất cả bao nhiêu con gà?",
+                        hint: "Mua thêm 140 con thì ta lấy 560 + 140 nhé!",
+                        options: [
+                            { label: "560 + 140 = 600 (con)", correct: false },
+                            { label: "560 + 140 = 700 (con)", correct: true },
+                            { label: "560 − 140 = 420 (con)", correct: false }
+                        ],
+                        logText: "560 + 140 = 700 (con)"
+                    },
+                    {
+                        statement: "Sau khi bán, trang trại còn lại:",
+                        question: "Bước 2: Từ 700 con gà, trang trại bán đi 215 con thì còn lại bao nhiêu con gà?",
+                        hint: "Bán đi 215 con thì ta thực hiện phép trừ: 700 − 215 nhé!",
+                        options: [
+                            { label: "700 − 215 = 485 (con)", correct: true },
+                            { label: "700 − 215 = 585 (con)", correct: false },
+                            { label: "700 − 215 = 495 (con)", correct: false }
+                        ],
+                        logText: "700 − 215 = 485 (con)"
+                    },
+                    {
+                        statement: "Đáp số:",
+                        question: "Bước 3: Chọn đáp số chính xác cho Bài 3:",
+                        hint: "Đáp số của bài toán là 485 con gà!",
+                        options: [
+                            { label: "700 con gà", correct: false },
+                            { label: "495 con gà", correct: false },
+                            { label: "485 con gà", correct: true }
+                        ],
+                        logText: "485 con gà."
+                    }
+                ]
+            }
+        ];
+
+        let state = {
+            questIdx: 0,
+            stepIdx: 0,
+            score: 0,
+            mistakes: 0,
+            isLocked: false,
+            completedQuests: [false, false, false, false],
+            questStars: [0, 0, 0, 0]
+        };
+
+        function showScreen(name) {
+            clearTimeout(introDialogueTimer);
+            ['intro', 'map', 'game', 'complete'].forEach(s => {
+                document.getElementById(`screen-${s}`).classList.add('hidden');
+            });
+            document.getElementById(`screen-${name}`).classList.remove('hidden');
+
+            const mapBtn = document.getElementById('btn-map');
+            if (name === 'game' || name === 'complete') {
+                mapBtn.classList.remove('hidden');
+            } else {
+                mapBtn.classList.add('hidden');
+            }
+        }
+
+        function setTiDialogue(mood, htmlMsg, voiceOverride = null, onComplete = null) {
+            document.getElementById('game-ti-avatar').innerHTML = getTrangTiSVG(mood);
+            document.getElementById('game-ti-dialogue').innerHTML = htmlMsg;
+            speakVietnamese(voiceOverride || htmlMsg, true, onComplete, 'ti');
+        }
+
+        function openQuestMap() {
+            SoundFX.tap();
+            const grid = document.getElementById('quests-grid');
+            grid.innerHTML = QUESTS_DATA.map((q, idx) => {
+                const stars = state.questStars[idx];
+                const starStr = stars > 0 ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+                const doneBadge = state.completedQuests[idx]
+                    ? `<span class="bg-emerald-500 text-white text-xs font-black px-2 py-0.5 rounded-md border border-[#2c1810]">✔ Đã xong</span>`
+                    : '';
+                return `
+                    <div class="comic-card-sm ${q.cardBg} p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="${q.badgeColor} text-white font-black px-2.5 py-1 rounded-lg border-2 border-[#2c1810] text-xs">
+                                    ${q.badge}
+                                </span>
+                                <span class="text-base">${starStr}</span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-2xl">${q.icon}</span>
+                                <h3 class="text-lg sm:text-xl font-black text-[#2c1810]">${q.shortTitle}</h3>
+                                ${doneBadge}
+                            </div>
+                            <p class="text-sm font-bold text-[#2c1810]/80">${q.shortDesc}</p>
+                        </div>
+                        <button onclick="startQuest(${idx})" class="comic-btn w-full bg-amber-400 hover:bg-amber-500 text-[#2c1810] font-black py-2.5 rounded-xl text-sm sm:text-base">
+                            ${state.completedQuests[idx] ? '🔄 Giải lại bài này' : '🚀 Bắt đầu giải bài'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            showScreen('map');
+            speakVietnamese("Hãy chọn một bài toán để cùng Trạng Tí giải từng bước nhé!");
+        }
+
+        function startQuest(idx) {
+            SoundFX.tap();
+            state.questIdx = idx;
+            state.stepIdx = 0;
+            state.mistakes = 0;
+            state.isLocked = false;
+
+            const q = QUESTS_DATA[idx];
+            const badge = document.getElementById('game-quest-badge');
+            badge.textContent = q.badge;
+            badge.className = `${q.badgeColor} text-white font-black px-3 py-1 rounded-lg border-2 border-[#2c1810] text-xs sm:text-sm`;
+
+            document.getElementById('problem-icon-title').textContent = `${q.icon} ĐỀ BÀI TOÁN`;
+            document.getElementById('problem-story-text').innerHTML = q.story;
+            document.getElementById('hud-score').textContent = state.score;
+
+            showScreen('game');
+            renderQuestStep(true);
+        }
+
+        function readProblemAloud() {
+            SoundFX.tap();
+            const q = QUESTS_DATA[state.questIdx];
+            speakVietnamese(q.story);
+        }
+
+        function renderQuestStep(readStoryFirst = false) {
+            const q = QUESTS_DATA[state.questIdx];
+            const currentStep = q.steps[state.stepIdx];
+            state.isLocked = false;
+
+            document.getElementById('game-step-pill').textContent = `Bước ${state.stepIdx + 1} / ${q.steps.length}`;
+            document.getElementById('ledger-progress-text').textContent = `${state.stepIdx} / ${q.steps.length} bước hoàn thành`;
+
+            const logList = document.getElementById('steps-log-list');
+            logList.innerHTML = q.steps.map((st, idx) => {
+                if (idx < state.stepIdx) {
+                    return `
+                        <div class="bg-emerald-50 border-2 border-emerald-600 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 animate-pop">
+                            <span class="font-bold text-sm sm:text-base text-emerald-950">${st.statement}</span>
+                            <span class="font-black text-sm sm:text-base text-emerald-700">✔ ${st.logText}</span>
+                        </div>
+                    `;
+                } else if (idx === state.stepIdx) {
+                    return `
+                        <div class="bg-white border-2 border-amber-500 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                            <span class="font-extrabold text-sm sm:text-base text-amber-900">👉 ${st.statement}</span>
+                            <span class="font-black text-sm text-amber-600 italic">Đang tính...</span>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="bg-amber-100/50 border-2 border-dashed border-amber-900/25 rounded-xl px-3.5 py-2 flex items-center justify-between opacity-60">
+                            <span class="font-bold text-sm text-[#2c1810]">${st.statement}</span>
+                            <span class="text-xs font-bold">Chờ bước trước</span>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            document.getElementById('current-step-question').textContent = currentStep.question;
+            const optionsGrid = document.getElementById('step-options-grid');
+            optionsGrid.innerHTML = currentStep.options.map((opt, idx) => `
+                <button onclick="handleStepOption(${idx}, this)" class="comic-btn bg-white hover:bg-amber-100 p-3.5 rounded-xl font-black text-sm sm:text-base text-[#2c1810] text-center leading-snug">
+                    ${opt.label}
+                </button>
+            `).join('');
+
+            if (readStoryFirst) {
+                setTiDialogue('happy', `Đọc kỹ đề bài nhé! ${currentStep.question}`, `${q.story} ${currentStep.question}`);
+            } else {
+                setTiDialogue('happy', currentStep.question);
+            }
+        }
+
+        function handleStepOption(optIdx, btnEl) {
+            if (state.isLocked) return;
+            const q = QUESTS_DATA[state.questIdx];
+            const currentStep = q.steps[state.stepIdx];
+            const chosen = currentStep.options[optIdx];
+
+            if (chosen.correct) {
+                state.isLocked = true;
+                SoundFX.correct();
+                state.score += 10;
+                document.getElementById('hud-score').textContent = state.score;
+
+                btnEl.classList.remove('bg-white', 'hover:bg-amber-100');
+                btnEl.classList.add('bg-emerald-500', 'text-white');
+
+                document.querySelectorAll('#step-options-grid button').forEach(b => b.disabled = true);
+
+                const praise = state.stepIdx < q.steps.length - 1
+                    ? `✔ Chính xác! <b>${currentStep.logText}</b>. Ta sang bước tiếp theo nhé!`
+                    : `✔ Tuyệt vời! Đáp số chính xác là <b>${currentStep.logText}</b>`;
+
+                setTiDialogue('happy', praise, null, () => {
+                    state.stepIdx++;
+                    if (state.stepIdx < q.steps.length) {
+                        renderQuestStep(false);
+                    } else {
+                        completeQuest();
+                    }
+                });
+            } else {
+                SoundFX.wrong();
+                state.mistakes++;
+                btnEl.classList.remove('animate-shake');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('animate-shake');
+                btnEl.classList.add('bg-rose-200');
+                btnEl.disabled = true;
+
+                setTiDialogue('sad', `✘ Chưa đúng rồi! ${currentStep.hint}`);
+            }
+        }
+
+        function completeQuest() {
+            SoundFX.fanfare();
+            launchConfetti();
+
+            const q = QUESTS_DATA[state.questIdx];
+            const stars = state.mistakes === 0 ? 3 : (state.mistakes <= 2 ? 2 : 1);
+
+            state.completedQuests[state.questIdx] = true;
+            if (stars > state.questStars[state.questIdx]) {
+                state.questStars[state.questIdx] = stars;
+            }
+
+            const titleMsg = stars === 3 ? "GIẢI TOÁN XUẤT SẮC!" : "HOÀN THÀNH BÀI TOÁN!";
+            document.getElementById('complete-title').textContent = titleMsg;
+            document.getElementById('complete-subtitle').textContent = `Bạn đã giải trọn vẹn ${q.badge}!`;
+            document.getElementById('complete-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+            document.getElementById('complete-summary-card').innerHTML = `
+                <div class="text-xs font-black text-emerald-800 uppercase mb-1.5">📋 Tóm tắt bài giải chuẩn:</div>
+                <div class="space-y-1 text-sm sm:text-base">
+                    <div>• ${q.steps[0].statement} <span class="text-emerald-700 font-black">${q.steps[0].logText}</span></div>
+                    <div>• ${q.steps[1].statement} <span class="text-emerald-700 font-black">${q.steps[1].logText}</span></div>
+                    <div>• Đáp số: <span class="text-amber-800 font-black">${q.steps[2].logText}</span></div>
+                </div>
+            `;
+
+            const nextBtn = document.getElementById('btn-next-quest');
+            if (state.questIdx < QUESTS_DATA.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.add('hidden');
+            }
+
+            showScreen('complete');
+            speakVietnamese(`Chúc mừng bạn! ${titleMsg}. Bạn đạt được ${stars} sao!`);
+        }
+
+        function playNextQuest() {
+            if (state.questIdx < QUESTS_DATA.length - 1) {
+                startQuest(state.questIdx + 1);
+            } else {
+                openQuestMap();
+            }
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6'];
+            const pieces = Array.from({ length: 90 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 3 + Math.random() * 5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.15,
+                color: colors[Math.floor(Math.random() * colors.length)]
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 160) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderIntro(false);
+            const unlockSpeechOnce = () => {
+                ensureAudio();
+                loadVietnameseVoice();
+                if (!document.getElementById('screen-intro').classList.contains('hidden')) {
+                    renderIntro(true);
+                }
+                window.removeEventListener('pointerdown', unlockSpeechOnce);
+            };
+            window.addEventListener('pointerdown', unlockSpeechOnce);
+        });
+    </script>
+</body>
+</html>
