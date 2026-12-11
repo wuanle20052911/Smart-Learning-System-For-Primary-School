@@ -17,3 +17,7 @@ __pycache__/
 BAO_CAO_TONG_HOP.md
 PLAN.md
 PRESENTATION_BRIEF.md
+
+# Sơ đồ tuần tự, chỉ giữ trên máy
+docs/student-sequence-diagrams.md
+docs/diagrams/sequence-*.drawio
