@@ -30,7 +30,7 @@ function AttentionBanner({ attention }) {
   return <section className={`parent-attention ${attention.level}`} id="parent-sec-attention" role="status">
     <ParentIcon name="heart" size={34} />
     <div>
-      <strong>{attention.level === 'high' ? 'Con đang cần được quan tâm thêm' : 'Giáo viên đang theo dõi thêm việc học của con'}</strong>
+      <strong>{attention.level === 'high' ? 'Con đang cần được quan tâm thêm' : 'Giáo viên đang theo dõi thêm việc học của con'}{attention.is_new && <em className="parent-attention-new">Mới</em>}</strong>
       {attention.reasons.map((reason) => <p key={reason}>{reason}</p>)}
       <small>Cập nhật {formatDate(attention.updated_at)} · Hãy trò chuyện nhẹ nhàng với con và liên hệ giáo viên nếu cần.</small>
     </div>

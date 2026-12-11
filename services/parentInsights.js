@@ -94,12 +94,15 @@ function buildActivity({ attempts, submissions, completions, now }) {
   };
 }
 
-function buildAttention(alerts) {
+const NEW_ALERT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+function buildAttention(alerts, now = Date.now()) {
   if (!alerts.length) return null;
   const sorted = [...alerts].sort((left, right) => new Date(right.last_seen_at) - new Date(left.last_seen_at));
   const level = sorted.some((alert) => alert.risk_level === 'Cao') ? 'high' : 'watch';
   const reasons = [...new Set(sorted.map((alert) => alert.reason?.trim()).filter(Boolean))].slice(0, 3);
-  return { level, reasons, updated_at: sorted[0].last_seen_at };
+  const isNew = sorted.some((alert) => alert.first_seen_at && now - new Date(alert.first_seen_at).getTime() <= NEW_ALERT_WINDOW_MS);
+  return { level, reasons, updated_at: sorted[0].last_seen_at, is_new: isNew };
 }
 
 function buildCompletedLessons(completions, lessons) {
@@ -228,7 +231,7 @@ function buildChildInsights({
       total_answers: summary.total,
       completed_lesson_count: completedLessons.count
     },
-    attention: buildAttention(alerts),
+    attention: buildAttention(alerts, now),
     activity: buildActivity({ attempts, submissions, completions, now }),
     completed_lessons: completedLessons.recent,
     trend: buildTrend(attempts),

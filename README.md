@@ -78,6 +78,7 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
    - Nếu gặp lỗi `infinite recursion detected in policy for relation classes/class_members`, chạy thêm `supabase/008_fix_class_rls_recursion.sql`.
    - Chạy `supabase/016_create_feedback.sql` để giáo viên xem bài nộp chi tiết và lưu nhận xét cho học sinh.
    - Chạy `supabase/023_create_risk_alerts.sql` để lưu riêng cảnh báo Learning Analytics, cập nhật cảnh báo đang mở và giữ lịch sử cảnh báo đã đóng.
+   - Chạy `supabase/055_risk_alert_parent_notifications.sql` để bật email cảnh báo học tập cho phụ huynh. Mỗi ngày lúc 8:00 server tự đánh giá lại rủi ro của mọi học sinh (điểm thấp, điểm giảm, bỏ bài quá hạn) và gửi email cho phụ huynh khi có cảnh báo mới hoặc cảnh báo tăng từ "Theo dõi" lên "Cao". Admin có thể chạy ngay bằng `POST /api/admin/email/risk-alerts`. Cần `SUPABASE_SERVICE_ROLE_KEY`, `GMAIL_USER` và `GMAIL_APP_PASSWORD`.
    - Chạy `supabase/024_enforce_assignment_deadlines.sql` để chặn bài nộp hết hạn trực tiếp tại Supabase; bài tập không có hạn tiếp tục nhận bài.
    - Chạy `supabase/036_personalized_assignments.sql` để bật bài tập giao riêng cho một học sinh và cập nhật quyền truy cập theo người nhận.
    - Chạy `supabase/027_chatbot_supabase_storage.sql` để tạo vector store pgvector cho chatbot và các bảng lịch sử có RLS theo tài khoản.
