@@ -33,9 +33,13 @@ function describeDay(day) {
   const parts = [];
   if (day.attempts) parts.push(`${day.attempts} lượt luyện tập`);
   if (day.submissions) parts.push(`${day.submissions} bài nộp`);
-  if (day.lessons) parts.push(`${day.lessons} bài học`);
+  if (day.lessons) parts.push(`${day.lessons} bài học hoàn thành`);
+  if (day.lesson_views) parts.push(`${day.lesson_views} lượt xem bài`);
+  if (day.games) parts.push(`${day.games} trò chơi`);
+  if (day.ai_chats) parts.push(`${day.ai_chats} câu hỏi trợ lý`);
+  const minutes = day.minutes ? ` · ${day.minutes} phút` : '';
   const accuracy = day.accuracy === null ? '' : ` · đúng ${day.accuracy}%`;
-  return `${shortDate(day.date)}: ${parts.join(', ')}${accuracy}`;
+  return `${shortDate(day.date)}: ${parts.join(', ')}${minutes}${accuracy}`;
 }
 
 function topRoundedBar(x, y, width, height, radius) {
@@ -139,7 +143,11 @@ export default function ParentActivity({ activity }) {
   const activeDays = range === 7 ? activity.active_days_7 : activity.active_days_30;
   const totals = days.reduce((sum, day) => ({ correct: sum.correct + day.correct, total: sum.total + day.total }), { correct: 0, total: 0 });
   const rangeAccuracy = totals.total ? Math.round((totals.correct / totals.total) * 100) : null;
+  const rangeMinutes = days.reduce((sum, day) => sum + (day.minutes || 0), 0);
   const { streak } = activity;
+  const weekChange = range === 7 && activity.minutes_prev_7 > 0
+    ? Math.round(((activity.minutes_7 - activity.minutes_prev_7) / activity.minutes_prev_7) * 100)
+    : null;
 
   return <>
     <div className="parent-streaks">
@@ -150,10 +158,14 @@ export default function ParentActivity({ activity }) {
           <small>Chuỗi ngày học liên tục</small>
           <em>{streak.current
             ? streak.active_today ? 'Hôm nay con đã học rồi!' : 'Hôm nay con học tiếp để giữ chuỗi nhé!'
-            : 'Cùng con bắt đầu chuỗi mới hôm nay nhé!'}</em>
+            : 'Cùng con bắt đầu chuỗi mới hôm nay nhé!'} · Dài nhất {streak.longest} ngày</em>
         </div>
       </article>
-      <article><strong>{streak.longest} ngày</strong><small>Chuỗi dài nhất</small></article>
+      <article>
+        <strong>{activity.tracks_time ? `${rangeMinutes} phút` : '—'}</strong>
+        <small>Thời gian học {range} ngày qua</small>
+        {weekChange !== null && <em className={weekChange < 0 ? 'down' : 'up'}>{weekChange >= 0 ? '▲' : '▼'} {Math.abs(weekChange)}% so với tuần trước</em>}
+      </article>
       <article><strong>{activeDays}/{range} ngày</strong><small>Có học trong {range} ngày qua</small></article>
       <article><strong>{rangeAccuracy === null ? '—' : `${rangeAccuracy}%`}</strong><small>Độ chính xác {range} ngày qua</small></article>
     </div>
@@ -188,9 +200,9 @@ export default function ParentActivity({ activity }) {
     <details className="parent-activity-table">
       <summary>Xem dạng bảng</summary>
       <table>
-        <thead><tr><th>Ngày</th><th>Luyện tập</th><th>Bài nộp</th><th>Bài học</th><th>Độ chính xác</th></tr></thead>
+        <thead><tr><th>Ngày</th><th>Thời gian</th><th>Xem bài</th><th>Luyện tập</th><th>Bài nộp</th><th>Hoàn thành bài</th><th>Trò chơi</th><th>Độ chính xác</th></tr></thead>
         <tbody>{[...days].reverse().map((day) => <tr key={day.date}>
-          <td>{shortDate(day.date)}</td><td>{day.attempts}</td><td>{day.submissions}</td><td>{day.lessons}</td><td>{day.accuracy === null ? '—' : `${day.accuracy}%`}</td>
+          <td>{shortDate(day.date)}</td><td>{day.minutes ? `${day.minutes} phút` : '—'}</td><td>{day.lesson_views || 0}</td><td>{day.attempts}</td><td>{day.submissions}</td><td>{day.lessons}</td><td>{day.games || 0}</td><td>{day.accuracy === null ? '—' : `${day.accuracy}%`}</td>
         </tr>)}</tbody>
       </table>
     </details>

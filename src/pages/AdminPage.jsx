@@ -3,6 +3,7 @@ import { authHeaders, readSession } from '../services/api.js';
 import AdminAccountManagement from '../features/teacher/AdminAccountManagement.jsx';
 import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
+import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 
 export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
@@ -401,7 +402,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     </aside>
     <section className="admin-main admin-settings-page">
       <header className="dashboard-header">
-        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý giao diện và bảo mật tài khoản quản trị.</p></div>
+        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý giao diện, bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
         <div className="dashboard-actions">
           <button type="button" onClick={() => go('/admin')}>← Quay lại tổng quan</button>
           <div className="admin-notification">
@@ -438,6 +439,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           </form>
         </div>
       </section>
+      <SchoolBreakSettings api={api} />
     </section>
   </main>;
 

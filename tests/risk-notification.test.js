@@ -52,9 +52,12 @@ function createMemoryDb(tables) {
     select() { return this; }
     eq(field, value) { this.filters.push((row) => row[field] === value); return this; }
     in(field, values) { this.filters.push((row) => values.includes(row[field])); return this; }
+    gte(field, value) { this.filters.push((row) => row[field] >= value); return this; }
+    range() { return this; }
     order() { return this; }
     limit() { return this; }
     single() { this.singleRow = true; return this; }
+    maybeSingle() { this.singleRow = true; return this; }
     insert(payload) { this.action = 'insert'; this.payload = payload; return this; }
     update(payload) { this.action = 'update'; this.payload = payload; return this; }
     then(resolve, reject) { return Promise.resolve(this.run()).then(resolve, reject); }
@@ -119,6 +122,20 @@ test('sendLearningRiskAlerts keeps the alert pending when no parent is linked or
   const failed = await sendLearningRiskAlerts({ client: db, notify: async () => ({ sent: false, reason: 'not_configured' }), now: NOW });
   assert.equal(failed.sent, 0);
   assert.equal(db.tables.risk_alerts[0].parent_notified_level, null);
+});
+
+test('sendLearningRiskAlerts flags a once-active student who stopped studying', async () => {
+  const db = seedDb();
+  db.tables.quiz_attempts = [attempt('s1', 90, 20), attempt('s1', 92, 21), attempt('s1', 95, 22)].map((row) => ({ ...row, lesson_id: 'l1' }));
+  db.tables.learning_activities = [16, 17, 18, 19, 20, 21].map((daysAgo) => ({
+    student_id: 's1', activity_type: 'lesson_view', duration_seconds: 600,
+    created_at: new Date(NOW - daysAgo * DAY).toISOString()
+  }));
+  const emails = [];
+  await sendLearningRiskAlerts({ client: db, notify: async (payload) => { emails.push(payload); return { sent: true }; }, now: NOW });
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].riskLevel, 'Cao');
+  assert.ok(emails[0].reasons.some((reason) => reason.includes('16 ngày')));
 });
 
 test('parent attention marks alerts first seen in the last 3 days as new', () => {

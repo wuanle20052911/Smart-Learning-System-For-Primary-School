@@ -34,11 +34,22 @@ function shiftDay(key, delta) {
   return new Date(new Date(`${key}T00:00:00Z`).getTime() + delta * DAY_MS).toISOString().slice(0, 10);
 }
 
-function buildActivity({ attempts, submissions, completions, now }) {
+// Chỉ lấy các loại hoạt động chưa có trong bảng gốc (quiz, bài nộp, hoàn thành bài
+// đã được đếm ở trên) để không đếm hai lần.
+const EXTRA_ACTIVITY_FIELDS = { lesson_view: 'lesson_views', game_play: 'games', ai_chat: 'ai_chats' };
+// Thời gian học: xem bài và làm bài tập. Trò chơi diễn ra bên trong màn hình bài học
+// nên đã nằm trong thời gian xem bài.
+const TIMED_ACTIVITY_TYPES = new Set(['lesson_view', 'assignment_submit']);
+
+function emptyDay() {
+  return { attempts: 0, submissions: 0, lessons: 0, lesson_views: 0, games: 0, ai_chats: 0, seconds: 0, correct: 0, total: 0 };
+}
+
+function buildActivity({ attempts, submissions, completions, learningActivities = [], now }) {
   const today = dayKey(now);
   const byDay = new Map();
   const bucket = (key) => {
-    if (!byDay.has(key)) byDay.set(key, { attempts: 0, submissions: 0, lessons: 0, correct: 0, total: 0 });
+    if (!byDay.has(key)) byDay.set(key, emptyDay());
     return byDay.get(key);
   };
   attempts.forEach((attempt) => {
@@ -57,15 +68,26 @@ function buildActivity({ attempts, submissions, completions, now }) {
     const key = dayKey(completion.completed_at);
     if (key && key <= today) bucket(key).lessons += 1;
   });
+  learningActivities.forEach((activity) => {
+    const key = dayKey(activity.created_at);
+    if (!key || key > today) return;
+    const field = EXTRA_ACTIVITY_FIELDS[activity.activity_type];
+    const seconds = TIMED_ACTIVITY_TYPES.has(activity.activity_type) ? Number(activity.duration_seconds) || 0 : 0;
+    if (!field && !seconds) return;
+    const item = bucket(key);
+    if (field) item[field] += 1;
+    item.seconds += seconds;
+  });
 
   const days = [];
   for (let offset = ACTIVITY_DAYS - 1; offset >= 0; offset -= 1) {
     const date = shiftDay(today, -offset);
-    const item = byDay.get(date) || { attempts: 0, submissions: 0, lessons: 0, correct: 0, total: 0 };
+    const { seconds, ...item } = byDay.get(date) || emptyDay();
     days.push({
       date,
       ...item,
-      activities: item.attempts + item.submissions + item.lessons,
+      minutes: Math.round(seconds / 60),
+      activities: item.attempts + item.submissions + item.lessons + item.lesson_views + item.games + item.ai_chats,
       accuracy: item.total ? Math.round((item.correct / item.total) * 100) : null
     });
   }
@@ -85,12 +107,17 @@ function buildActivity({ attempts, submissions, completions, now }) {
   }
 
   const countActive = (span) => days.slice(-span).filter((day) => day.activities > 0).length;
+  const sumMinutes = (list) => list.reduce((sum, day) => sum + day.minutes, 0);
   return {
     today,
     days,
     streak: { current, longest, active_today: byDay.has(today) },
     active_days_7: countActive(7),
-    active_days_30: countActive(30)
+    active_days_30: countActive(30),
+    minutes_7: sumMinutes(days.slice(-7)),
+    minutes_prev_7: sumMinutes(days.slice(-14, -7)),
+    minutes_30: sumMinutes(days.slice(-30)),
+    tracks_time: learningActivities.length > 0
   };
 }
 
@@ -119,7 +146,7 @@ function buildCompletedLessons(completions, lessons) {
 
 function buildChildInsights({
   student, classes, assignments, submissions, attempts,
-  feedback = [], alerts = [], completions = [], lessons = [], now = Date.now()
+  feedback = [], alerts = [], completions = [], learningActivities = [], lessons = [], now = Date.now()
 }) {
   const feedbackBySubmission = new Map();
   feedback.forEach((item) => {
@@ -232,7 +259,7 @@ function buildChildInsights({
       completed_lesson_count: completedLessons.count
     },
     attention: buildAttention(alerts, now),
-    activity: buildActivity({ attempts, submissions, completions, now }),
+    activity: buildActivity({ attempts, submissions, completions, learningActivities, now }),
     completed_lessons: completedLessons.recent,
     trend: buildTrend(attempts),
     strengths: competencies.filter((item) => item.accuracy !== null && item.accuracy >= 80),

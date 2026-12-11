@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import GamePlayer from '../games/GamePlayer.jsx';
 import GameResult from '../games/GameResult.jsx';
 import { GAME_BY_ID } from '../games/gameCatalog.js';
@@ -6,7 +6,7 @@ import { isAnswerCorrect } from '../games/gameAnswers.js';
 
 const CHOICE_GAMES = new Set(['gameshow', 'open-box']);
 
-export default function LessonGameSession({ gameType, onBack }) {
+export default function LessonGameSession({ gameType, onBack, onFinished }) {
   const game = GAME_BY_ID[gameType];
   const questions = useMemo(() => game?.sample().map((question) => ({
     ...question,
@@ -14,6 +14,18 @@ export default function LessonGameSession({ gameType, onBack }) {
   })) || [], [game, gameType]);
   const [answers, setAnswers] = useState(null);
   const [round, setRound] = useState(0);
+  const roundStartedAt = useRef(Date.now());
+  useEffect(() => { roundStartedAt.current = Date.now(); }, [round, gameType]);
+  const finishRound = (roundAnswers) => {
+    setAnswers(roundAnswers);
+    if (!onFinished) return;
+    onFinished({
+      gameType,
+      score: questions.filter((question, index) => isAnswerCorrect(question, roundAnswers[index])).length,
+      total: questions.length,
+      durationSeconds: Math.round((Date.now() - roundStartedAt.current) / 1000)
+    });
+  };
   if (!game || !questions.length) return <p className="gm-note">Trò chơi này chưa có nội dung.</p>;
 
   const correct = answers ? questions.filter((question, index) => isAnswerCorrect(question, answers[index])).length : 0;
@@ -34,7 +46,7 @@ export default function LessonGameSession({ gameType, onBack }) {
         gameType={gameType}
         questions={questions}
         settings={{ time_limit: 20, theme: 'garden' }}
-        onComplete={setAnswers}
+        onComplete={finishRound}
       />}
   </section>;
 }

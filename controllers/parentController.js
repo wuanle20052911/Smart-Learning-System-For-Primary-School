@@ -178,10 +178,32 @@ function reviewHandler(loadReview) {
   };
 }
 
+async function activityTimeline(req, res) {
+  res.set('Cache-Control', 'no-store');
+  const { studentId } = req.params;
+  if (!uuidPattern.test(studentId)) return res.status(400).json({ error: 'Học sinh không hợp lệ.' });
+  const before = req.query.before ? String(req.query.before) : null;
+  if (before && !Number.isFinite(Date.parse(before))) return res.status(400).json({ error: 'Mốc thời gian không hợp lệ.' });
+  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
+  try {
+    return res.json(await parentModel.getActivityTimeline(req.user.id, studentId, {
+      before: before ? new Date(before).toISOString() : null,
+      limit
+    }));
+  } catch (error) {
+    if (error.code === 'NOT_FOUND') return res.status(404).json({ error: error.message });
+    if (['42P01', 'PGRST205'].includes(error?.code)) {
+      return res.status(503).json({ error: 'Nhật ký học tập chưa được bật. Quản trị viên cần chạy migration supabase/056_create_learning_activities.sql.' });
+    }
+    console.error('Could not load child activity timeline:', error);
+    return res.status(500).json({ error: 'Không thể tải nhật ký học tập của con.' });
+  }
+}
+
 const submissionReview = reviewHandler((...args) => parentModel.getSubmissionReview(...args));
 const attemptReview = reviewHandler((...args) => parentModel.getAttemptReview(...args));
 
 module.exports = {
-  parentOnly, studentOnly, adminOnly, dashboard, submissionReview, attemptReview, listLinks, createLink, removeLink,
+  parentOnly, studentOnly, adminOnly, dashboard, submissionReview, attemptReview, activityTimeline, listLinks, createLink, removeLink,
   incomingRequests, requestHistory, unlinkChild, myRequests, createRequest, respondToRequest
 };

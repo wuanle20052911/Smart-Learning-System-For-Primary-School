@@ -4,6 +4,7 @@ import { getLessonDescription } from '../../services/learningMaterials.js';
 import { getLessonSourceCode, renderDocxHtml } from '../../services/learningMaterials.js';
 import LessonMiniGames from './LessonMiniGames.jsx';
 import { getLessonGames } from './lessonGames.js';
+import { recordLearningActivity, useLessonViewTracking } from '../../services/learningActivity.js';
 
 function getLessonMaterialEndpoint(lesson) {
   if (lesson.source_path) return `/api/lessons/${lesson.id}/material`;
@@ -35,6 +36,7 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
   const lessonGames = getLessonGames(lesson.game_slugs);
   const hasStory = lesson.story_slides?.length > 0;
   const hasReadWholeStory = storySlides.length > 0 && visitedStorySlides.size === storySlides.length;
+  useLessonViewTracking(lesson.id);
   useEffect(() => {
     if (!isDocx || !materialEndpoint) {
       setDocxHtml('');
@@ -147,6 +149,7 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
       lessonTitle={lesson.title}
       games={lessonGames}
       hasStory={hasStory}
+      onGameFinished={(result) => recordLearningActivity({ type: 'game_play', lessonId: lesson.id, ...result })}
       onBack={() => {
         setShowLessonGames(false);
         if (!hasStory) setReadingLesson(true);

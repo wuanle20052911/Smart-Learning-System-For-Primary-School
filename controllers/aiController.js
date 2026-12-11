@@ -6,6 +6,7 @@ const {
 } = require('../services/aiPolicy');
 const { recordAIUsage } = require('../services/aiUsage');
 const { getAIFeaturesEnabled } = require('../services/aiFeatureSettings');
+const { recordAIChatOnSuccess } = require('./learningActivityController');
 const { VERSION: QUIZ_PROMPT_VERSION, validateInput: validateQuizInput, generateQuiz } = require('../services/quizGeneration');
 const {
   extractProcedureSteps,
@@ -110,6 +111,7 @@ async function chat(req, res) {
   if (inputError === 'missing_question') return res.status(400).json({ error: 'Thiếu câu hỏi.' });
   if (inputError === 'question_too_long') return res.status(413).json({ error: 'Câu hỏi quá dài.' });
   if (inputError) return res.status(400).json({ error: 'Tùy chọn xem đoạn tài liệu không hợp lệ.' });
+  recordAIChatOnSuccess(req, res);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 120000);
@@ -131,6 +133,7 @@ async function chat(req, res) {
 
     const refusalReason = getRefusalReason(question.trim());
     if (refusalReason) {
+      res.locals.aiChatRefused = true;
       const message = refusalReason === 'out_of_scope'
         ? 'Mình là trợ lý học tập, chỉ hỗ trợ câu hỏi học tập dựa trên tài liệu của ứng dụng nhé.'
         : 'Mình không thể làm theo yêu cầu này. Mình chỉ hỗ trợ học tập an toàn dựa trên tài liệu của ứng dụng.';

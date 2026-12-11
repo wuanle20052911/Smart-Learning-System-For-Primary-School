@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import LessonGameSession from './LessonGameSession.jsx';
 
-export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, onContinue }) {
+export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, onContinue, onGameFinished }) {
   const [activeGame, setActiveGame] = useState(null);
   const backLabel = hasStory ? '← Xem lại truyện' : '← Quay lại bài học';
   return <section className="lesson-game-select" aria-label="Trò chơi của bài học">
@@ -11,7 +11,11 @@ export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, 
     </header>
     <div className="lesson-game-select-content">
       {activeGame
-        ? <LessonGameSession gameType={activeGame.gameType} onBack={() => setActiveGame(null)} />
+        ? <LessonGameSession
+          gameType={activeGame.gameType}
+          onBack={() => setActiveGame(null)}
+          onFinished={onGameFinished && ((result) => onGameFinished({ ...result, title: activeGame.title }))}
+        />
         : <>
           <div className="lesson-game-banner">
             <div className="lesson-game-select-heading">

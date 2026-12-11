@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import ParentIcon from '../components/ParentIcons.jsx';
 import ParentActivity from '../components/ParentActivity.jsx';
+import ParentTimeline from '../components/ParentTimeline.jsx';
 import ChristmasTrim from '../components/ChristmasTrim.jsx';
 import MessagePopup from '../features/messages/MessagePopup.jsx';
 
@@ -49,6 +50,7 @@ function ParentSidebar({ childrenList, selectedChild, onSelectChild, requestCoun
     selectedChild && { id: 'parent-sec-overview', icon: 'overview', label: 'Tổng quan' },
     selectedChild?.attention && { id: 'parent-sec-attention', icon: 'heart', label: 'Cần quan tâm', badge: '!', tone: 'alert' },
     selectedChild && { id: 'parent-sec-activity', icon: 'calendar', label: 'Tiến bộ & lịch học', badge: selectedChild.activity?.streak.current || null, tone: 'streak' },
+    selectedChild && { id: 'parent-sec-timeline', icon: 'refresh', label: 'Nhật ký học tập' },
     selectedChild && { id: 'parent-sec-competency', icon: 'target', label: 'Năng lực' },
     selectedChild && { id: 'parent-sec-recommendations', icon: 'bulb', label: 'Khuyến nghị' },
     selectedChild && { id: 'parent-sec-assignments', icon: 'books', label: 'Bài tập', badge: unfinished || null, tone: overdue ? 'alert' : 'info' },
@@ -358,6 +360,16 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
               <section className="parent-section" id="parent-sec-activity">
                 <div className="parent-section-heading"><div><span className="parent-eyebrow">THEO DÕI THEO THỜI GIAN</span><h3>Tiến bộ và lịch học</h3></div></div>
                 <ParentActivity key={child.student.id} activity={child.activity} />
+              </section>
+
+              <section className="parent-section" id="parent-sec-timeline">
+                <div className="parent-section-heading"><div><span className="parent-eyebrow">TỪNG VIỆC CON ĐÃ LÀM</span><h3>Nhật ký học tập</h3></div></div>
+                <ParentTimeline
+                  key={`${child.student.id}-${refresh}`}
+                  api={api}
+                  studentId={child.student.id}
+                  onOpenReview={(kind, itemId, title) => openReview(child.student.id, kind, itemId, title)}
+                />
               </section>
 
               <section className="parent-section" id="parent-sec-competency">
