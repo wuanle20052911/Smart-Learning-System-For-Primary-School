@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const userModel = require('../models/userModel');
 const { clearAuthCache } = require('../middleware/requireAuth');
 const { normalizeVietnameseMobilePhone } = require('../services/phoneNumber');
@@ -189,6 +190,46 @@ async function setManagedUserDisabled(req, res) {
   }
 }
 
+// Bỏ các ký tự dễ nhầm (0/O, 1/l/I) để người dùng đọc và gõ lại mật khẩu tạm dễ dàng.
+const TEMP_PASSWORD_CHARS = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+function generateTemporaryPassword(length = 8) {
+  const bytes = crypto.randomBytes(length);
+  return Array.from(bytes, (byte) => TEMP_PASSWORD_CHARS[byte % TEMP_PASSWORD_CHARS.length]).join('');
+}
+
+async function resetManagedUserPassword(req, res) {
+  if (req.profile?.role !== 'admin') {
+    return res.status(403).json({ error: 'Chỉ quản lý mới có quyền đặt lại mật khẩu.' });
+  }
+  const requested = req.body?.password;
+  if (requested !== undefined && requested !== null && requested !== '') {
+    if (typeof requested !== 'string' || requested.length < 6 || requested.length > 72) {
+      return res.status(400).json({ error: 'Mật khẩu tạm cần từ 6 đến 72 ký tự.' });
+    }
+    if (requested.trim() !== requested) {
+      return res.status(400).json({ error: 'Mật khẩu tạm không được bắt đầu hoặc kết thúc bằng khoảng trắng.' });
+    }
+  }
+  const temporaryPassword = requested || generateTemporaryPassword();
+  try {
+    const user = await userModel.resetManagedUserPassword(req.params.id, temporaryPassword);
+    clearAuthCache(req.params.id);
+    // Chỉ ghi ai đặt lại cho ai; không bao giờ lưu mật khẩu vào nhật ký.
+    if (!await recordAdminActionOrRespond(req, res, {
+      action: 'account.password_reset',
+      target_type: 'user',
+      target_id: user.id,
+      details: { role: user.role, email: user.email || '' }
+    })) return;
+    res.set('Cache-Control', 'no-store');
+    return res.json({ user, temporaryPassword });
+  } catch (error) {
+    console.error('Could not reset managed user password:', error);
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể đặt lại mật khẩu.') });
+  }
+}
+
 async function updateProfile(req, res) {
   let updatedFields;
   try {
@@ -250,4 +291,4 @@ async function changePassword(req, res) {
   }
 }
 
-module.exports = { login, registerStudent, registerParent, createTeacher, listManagedUsers, setManagedUserDisabled, updateProfile, getProfile, getOAuthConfig, changePassword };
+module.exports = { login, registerStudent, registerParent, createTeacher, listManagedUsers, setManagedUserDisabled, resetManagedUserPassword, updateProfile, getProfile, getOAuthConfig, changePassword, generateTemporaryPassword };

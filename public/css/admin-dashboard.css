@@ -1311,82 +1311,23 @@
 
 .admin-settings-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 560px);
   gap: 28px;
 }
 
-.admin-theme-settings,
 .admin-password-form {
   min-width: 0;
 }
 
-.admin-theme-settings > strong,
 .admin-password-form > strong {
   color: #263750;
   font-size: 13px;
 }
 
-.admin-theme-settings > p,
 .admin-password-form > p {
   margin: 5px 0 14px;
   color: #8a96a5;
   font-size: 11px;
-}
-
-.admin-theme-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.admin-theme-options button {
-  padding: 10px;
-  border: 1px solid #e8edf4;
-  border-radius: 12px;
-  background: #fff;
-  color: #65778b;
-  cursor: pointer;
-}
-
-.admin-theme-options button.active {
-  border-color: #5a98da;
-  box-shadow: 0 0 0 2px #e7f1ff;
-  color: #3776d4;
-}
-
-.theme-preview {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  grid-template-rows: repeat(2, 12px);
-  gap: 5px;
-  height: 72px;
-  margin-bottom: 9px;
-  padding: 8px;
-  border-radius: 8px;
-  background: #f4f6fa;
-}
-
-.theme-preview i {
-  display: block;
-  border-radius: 4px;
-  background: #fff;
-}
-
-.theme-preview i:first-child {
-  grid-row: 1 / 3;
-  background: #3776d4;
-}
-
-.theme-preview.dark {
-  background: #252d3d;
-}
-
-.theme-preview.dark i {
-  background: #394458;
-}
-
-.theme-preview.dark i:first-child {
-  background: #111827;
 }
 
 .admin-password-form label {
@@ -1499,61 +1440,9 @@
   min-width: 140px;
 }
 
-html[data-admin-theme='dark'] .school-break-row input,
-html[data-admin-theme='dark'] .school-break-actions button:not(.primary) {
-  background: #1d2635;
-  color: #dce5f2;
-  border-color: #303b4d;
-}
-
-html[data-admin-theme='dark'] .school-break-row {
-  border-top-color: #303b4d;
-}
-
-html[data-admin-theme='dark'] .school-break-row label {
-  color: #9eabbc;
-}
-
 @media (max-width: 760px) {
   .school-break-row { grid-template-columns: 1fr 1fr; }
   .school-break-row label:first-child { grid-column: 1 / -1; }
-}
-
-html[data-admin-theme='dark'] .admin-dashboard {
-  background: #111827;
-  color: #dce5f2;
-}
-
-html[data-admin-theme='dark'] .admin-main,
-html[data-admin-theme='dark'] .dashboard-card,
-html[data-admin-theme='dark'] .admin-theme-options button,
-html[data-admin-theme='dark'] .admin-password-form input,
-html[data-admin-theme='dark'] .admin-search {
-  background: #1d2635;
-  color: #dce5f2;
-  border-color: #303b4d;
-}
-
-html[data-admin-theme='dark'] .dashboard-header {
-  border-bottom-color: #303b4d;
-}
-
-html[data-admin-theme='dark'] .dashboard-header h1,
-html[data-admin-theme='dark'] .dashboard-card h2,
-html[data-admin-theme='dark'] .admin-theme-settings > strong,
-html[data-admin-theme='dark'] .admin-password-form > strong {
-  color: #eef4fb;
-}
-
-html[data-admin-theme='dark'] .dashboard-header p,
-html[data-admin-theme='dark'] .admin-theme-settings > p,
-html[data-admin-theme='dark'] .admin-password-form > p,
-html[data-admin-theme='dark'] .admin-password-form label {
-  color: #9eabbc;
-}
-
-html[data-admin-theme='dark'] .admin-status-donut:after {
-  background: #1d2635;
 }
 
 @media (max-width: 1200px) {
@@ -1585,7 +1474,7 @@ html[data-admin-theme='dark'] .admin-status-donut:after {
   .admin-search { width: 100%; }
   .dashboard-stats { grid-template-columns: 1fr; }
   .admin-settings-grid { grid-template-columns: 1fr; }
-  .admin-theme-options { grid-template-columns: 1fr; }
+  
 }
 
 .admin-governance-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
@@ -2385,41 +2274,6 @@ html[data-admin-theme='dark'] .admin-status-donut:after {
   height: 13px;
 }
 
-html[data-admin-theme='dark'] .quick-management {
-  background: #1d2635;
-}
-
-html[data-admin-theme='dark'] .quick-management > .management-heading h2,
-html[data-admin-theme='dark'] .management-list-heading h3 {
-  color: #eef4fb;
-}
-
-html[data-admin-theme='dark'] .quick-management > .management-heading p,
-html[data-admin-theme='dark'] .management-list-heading p {
-  color: #9eabbc;
-}
-
-html[data-admin-theme='dark'] .quick-management .managed-classes,
-html[data-admin-theme='dark'] .quick-management .managed-class-tile {
-  border-color: #303b4d;
-  background: #202c3e;
-}
-
-html[data-admin-theme='dark'] .quick-management .management-field {
-  color: #dce5f2;
-}
-
-html[data-admin-theme='dark'] .management-input-wrap {
-  border-color: #3a4759;
-  background: #1d2635;
-}
-
-html[data-admin-theme='dark'] .quick-management .management-input-wrap input,
-html[data-admin-theme='dark'] .quick-management .management-input-wrap select,
-html[data-admin-theme='dark'] .quick-management .managed-class-tile strong {
-  color: #dce5f2;
-}
-
 @media (max-width: 1100px) {
   .quick-management .management-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quick-management .managed-class-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2745,40 +2599,6 @@ html[data-admin-theme='dark'] .quick-management .managed-class-tile strong {
   background: linear-gradient(110deg, #159c5b, #0d8c4d);
   font-size: 11px;
   white-space: nowrap;
-}
-
-html[data-admin-theme='dark'] .quick-management .managed-class-tile {
-  background: linear-gradient(105deg, #253650, #202c3e);
-}
-
-html[data-admin-theme='dark'] .managed-class-members,
-html[data-admin-theme='dark'] .managed-class-members .roster-heading,
-html[data-admin-theme='dark'] .quick-management .managed-student-row {
-  border-color: #303b4d;
-  background: #202c3e;
-}
-
-html[data-admin-theme='dark'] .managed-class-members .roster-heading h2,
-html[data-admin-theme='dark'] .quick-management .managed-student-details strong {
-  color: #eef4fb;
-}
-
-html[data-admin-theme='dark'] .edit-class-panel {
-  border-color: #34493e;
-  background: #202d2a;
-}
-
-html[data-admin-theme='dark'] .edit-class-heading h2,
-html[data-admin-theme='dark'] .edit-class-form .edit-class-field {
-  color: #dce5f2;
-}
-
-html[data-admin-theme='dark'] .edit-class-form .edit-class-input input,
-html[data-admin-theme='dark'] .edit-class-form .edit-class-field select,
-html[data-admin-theme='dark'] .managed-class-members .roster-heading select {
-  border-color: #3a4759;
-  background: #1d2635;
-  color: #dce5f2;
 }
 
 @media (max-width: 760px) {
@@ -3218,41 +3038,6 @@ html[data-admin-theme='dark'] .managed-class-members .roster-heading select {
 .ai-usage-ok { background: #e9f8ef; color: #268352; }
 .ai-usage-failed { background: #fff0f1; color: #c84b55; }
 
-html[data-admin-theme='dark'] .admin-subject-card,
-html[data-admin-theme='dark'] .ov .ov-grid .admin-activity-card,
-html[data-admin-theme='dark'] .ov .ov-grid .admin-quick-stats-card,
-html[data-admin-theme='dark'] .ai-usage-card {
-  border-color: #303b4d;
-  background: #1d2635;
-}
-
-html[data-admin-theme='dark'] .admin-subject-heading h2,
-html[data-admin-theme='dark'] .ov .ov-grid .admin-overview-section-heading h3,
-html[data-admin-theme='dark'] .ai-usage-card .ai-usage-title h2 {
-  color: #eef4fb;
-}
-
-html[data-admin-theme='dark'] .admin-subject-form,
-html[data-admin-theme='dark'] .admin-subject-row,
-html[data-admin-theme='dark'] .ov .admin-activity-card .ov-scroll,
-html[data-admin-theme='dark'] .ai-usage-recent {
-  border-color: #303b4d;
-  background: #202c3e;
-}
-
-html[data-admin-theme='dark'] .admin-subject-form input {
-  border-color: #3a4759;
-  background: #1d2635;
-  color: #dce5f2;
-}
-
-html[data-admin-theme='dark'] .admin-subject-details strong,
-html[data-admin-theme='dark'] .ai-usage-metrics article strong {
-  color: #e8eff9;
-}
-
-html[data-admin-theme='dark'] .ai-usage-recent h3 { color: #e8eff9; }
-
 @media (max-width: 900px) {
   .ov .ov-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -3278,3 +3063,67 @@ html[data-admin-theme='dark'] .ai-usage-recent h3 { color: #e8eff9; }
   .ai-usage-metrics { grid-template-columns: minmax(0, 1fr); }
   .ai-usage-metrics article { min-height: 95px; }
 }
+
+/* Đặt lại mật khẩu trong Danh sách tài khoản */
+.managed-account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.password-reset-result { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid #b7e1c7; border-radius: 12px; background: #f0faf4; }
+.password-reset-result strong, .password-reset-result small { display: block; }
+.password-reset-result strong { color: #1d5b39; font-size: 14px; }
+.password-reset-result small { margin-top: 4px; color: #4f6b5c; font-size: 12px; }
+.password-reset-result p { margin: 8px 0 0; color: #263750; font-size: 13px; }
+.password-reset-result code { padding: 3px 8px; border-radius: 6px; background: #fff; border: 1px solid #cfe7d8; font-size: 15px; font-weight: 700; letter-spacing: .5px; user-select: all; }
+.managed-class-row small { overflow-wrap: anywhere; }
+
+/* Danh sách tài khoản: lọc theo vai trò, lớp, trạng thái và bảng có nút thao tác */
+.account-directory { display: grid; gap: 12px; }
+.account-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.account-search { flex: 1 1 280px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #d6e2f2; border-radius: 10px; background: #fff; }
+.account-search .system-icon { width: 16px; height: 16px; opacity: .6; }
+.ov .account-search input { flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: 0; background: transparent; color: #263750; font: inherit; font-size: 13px; }
+.account-filter-group { display: flex; align-items: flex-start; gap: 10px; }
+.account-filter-group > span { flex: 0 0 72px; padding-top: 6px; color: var(--admin-muted); font-size: 12px; font-weight: 700; }
+.account-filter-group > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov .filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid #d6e2f2; border-radius: 999px; background: #fff; color: #3d5070; font-size: 12px; font-weight: 600; cursor: pointer; }
+.ov .filter-chip b { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: #eef3fa; color: #50637f; font-size: 11px; text-align: center; }
+.ov .filter-chip:hover { border-color: #9dbcf0; }
+.ov .filter-chip.active { border-color: #3673e8; background: #3673e8; color: #fff; }
+.ov .filter-chip.active b { background: rgba(255, 255, 255, .25); color: #fff; }
+.account-result-count { margin: 2px 0 0; color: var(--admin-muted); font-size: 12px; }
+.account-table-wrap { overflow-x: auto; border: 1px solid #edf1f6; border-radius: 12px; }
+.account-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.account-table th { padding: 10px 12px; background: #f6f9fd; color: #5b6d88; font-size: 11px; font-weight: 700; text-align: left; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
+.account-table td { padding: 10px 12px; border-top: 1px solid #edf1f6; color: #263750; vertical-align: middle; }
+.account-table td strong, .account-table td small { display: block; }
+.account-table td small { margin-top: 3px; color: var(--admin-muted); font-size: 11px; overflow-wrap: anywhere; }
+.account-table tr.is-disabled td:first-child strong { color: #8a96a8; }
+.account-table .muted { color: #9aa6b8; font-size: 12px; }
+.account-table-empty { margin: 8px 0; color: var(--admin-muted); }
+.class-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 6px; background: #eef4ff; color: #2f5fb8; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.role-badge, .status-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.role-badge.role-student { background: #e8f6ee; color: #1f7a48; }
+.role-badge.role-parent { background: #fff3e2; color: #a35b0b; }
+.role-badge.role-teacher { background: #efeafd; color: #5b3fc4; }
+.status-badge.active { background: #e8f6ee; color: #1f7a48; }
+.status-badge.locked { background: #fdecec; color: #b42318; }
+.account-table .managed-account-actions { flex-direction: column; align-items: stretch; gap: 6px; }
+.account-table .managed-account-actions .account-action { justify-content: center; }
+.ov .account-action { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid #d6e2f2; border-radius: 8px; background: #fff; color: #2f5fb8; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ov .account-action .system-icon { width: 14px; height: 14px; }
+.ov .account-action:hover:not(:disabled) { background: #eef4ff; }
+.ov .account-action.danger { border-color: #f3c7c3; color: #b42318; }
+.ov .account-action.danger:hover:not(:disabled) { background: #fdecec; }
+.ov .account-action.enable { border-color: #b7e1c7; color: #1f7a48; }
+.ov .account-action.enable:hover:not(:disabled) { background: #e8f6ee; }
+.ov .account-action:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 760px) {
+  .account-filter-group { flex-direction: column; gap: 4px; }
+  .account-filter-group > span { flex: none; padding-top: 0; }
+}
+.ov .account-directory .account-search { display: flex; flex-direction: row; align-items: center; gap: 8px; margin: 0; }
+.ov .account-directory .account-search .system-icon { flex: none; }
+.account-table td:first-child { min-width: 160px; }
+.account-table td:nth-child(3) { min-width: 90px; }
+.ov .account-directory .account-select { display: flex; flex-direction: row; align-items: center; gap: 6px; margin: 0; padding: 0 4px 0 10px; border: 1px solid #d6e2f2; border-radius: 10px; background: #fff; }
+.ov .account-directory .account-select span { color: var(--admin-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.ov .account-directory .account-select select { max-width: 220px; padding: 9px 6px; border: 0; outline: 0; background: transparent; color: #263750; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ov .account-directory .account-select:focus-within { border-color: #82a9f6; }
