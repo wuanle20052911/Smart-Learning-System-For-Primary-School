@@ -12,3 +12,8 @@ dist/
 __pycache__/
 *.pyc
 .claude/
+
+# Tài liệu nội bộ, chỉ giữ trên máy
+BAO_CAO_TONG_HOP.md
+PLAN.md
+PRESENTATION_BRIEF.md

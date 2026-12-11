@@ -5,10 +5,12 @@ import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.j
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
 import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
 import AdminSidebar, { scrollToAdminSection } from '../features/admin/AdminSidebar.jsx';
+import AdminAuditLog from '../features/teacher/AdminAuditLog.jsx';
+import AdminErrorLog from '../features/teacher/AdminErrorLog.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
 
-export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
+export default function AdminPage({ Brand, api, logout, go, settingsView = false, initialSection = '' }) {
   const [data, setData] = useState({ classes: [], teachers: [], students: [] });
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditStatus, setAuditStatus] = useState('');
@@ -31,7 +33,6 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
   const [aiSettingsLoading, setAISettingsLoading] = useState(true);
   const [aiSettingsSaving, setAISettingsSaving] = useState(false);
   const [aiSettingsMessage, setAISettingsMessage] = useState('');
-  const [theme, setTheme] = useState(() => localStorage.getItem('admin-theme') || 'light');
   const [passwordMessage, setPasswordMessage] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
   const session = readSession();
@@ -47,21 +48,18 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
 
   // Mở từ trang khác qua /admin#muc: chờ trang vẽ xong rồi cuộn tới mục đó.
   useEffect(() => {
-    const target = window.location.hash.slice(1);
+    const target = window.location.hash.slice(1) || initialSection;
     if (settingsView || !target) return undefined;
     // Cuộn lại một lần nữa sau khi dữ liệu tải xong làm các khối phía trên đổi chiều cao.
     const timers = [300, 1200].map((delay) => setTimeout(() => scrollToAdminSection(target, 'auto'), delay));
     return () => timers.forEach(clearTimeout);
-  }, [settingsView]);
+  }, [settingsView, initialSection]);
 
+  // Đã bỏ chế độ sáng/tối: xóa lựa chọn cũ để trình duyệt từng chọn chế độ tối trở về giao diện mặc định.
   useEffect(() => {
-    document.documentElement.dataset.adminTheme = theme;
-  }, [theme]);
-
-  const changeTheme = (nextTheme) => {
-    setTheme(nextTheme);
-    localStorage.setItem('admin-theme', nextTheme);
-  };
+    delete document.documentElement.dataset.adminTheme;
+    localStorage.removeItem('admin-theme');
+  }, []);
 
   const changePassword = async (event) => {
     event.preventDefault();
@@ -401,7 +399,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     <AdminSidebar active="settings" go={go} logout={logout} />
     <section className="ov-main admin-settings-page">
       <header className="dashboard-header">
-        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý giao diện, bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
+        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
         <div className="dashboard-actions">
           <button type="button" onClick={() => go('/admin')}>← Quay lại tổng quan</button>
           <div className="admin-notification">
@@ -417,16 +415,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         </div>
       </header>
       <section className="dashboard-card admin-settings-card" id="admin-settings">
-        <div className="card-heading"><div><h2>Cài đặt tài khoản</h2><small>Giao diện và bảo mật tài khoản quản trị</small></div></div>
+        <div className="card-heading"><div><h2>Cài đặt tài khoản</h2><small>Bảo mật tài khoản quản trị</small></div></div>
         <div className="admin-settings-grid">
-          <div className="admin-theme-settings">
-            <strong>Giao diện</strong>
-            <p>Chọn chế độ sáng hoặc tối cho trang quản trị.</p>
-            <div className="admin-theme-options" role="group" aria-label="Chọn giao diện">
-              <button type="button" className={theme === 'light' ? 'active' : ''} onClick={() => changeTheme('light')}><span className="theme-preview light" aria-hidden="true"><i /><i /><i /></span><b>Chế độ sáng</b></button>
-              <button type="button" className={theme === 'dark' ? 'active' : ''} onClick={() => changeTheme('dark')}><span className="theme-preview dark" aria-hidden="true"><i /><i /><i /></span><b>Chế độ tối</b></button>
-            </div>
-          </div>
           <form className="admin-password-form" onSubmit={changePassword}>
             <strong>Đổi mật khẩu</strong>
             <p>Dùng mật khẩu mới có ít nhất 6 ký tự.</p>
@@ -661,6 +651,10 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       </section>
       <div className="admin-governance-grid">
         <AdminSubjectManagement api={api} onError={(title, text) => addNotification(title, text)} />
+      </div>
+      <div className="admin-logs-section" id="admin-logs">
+        <AdminAuditLog api={api} />
+        <AdminErrorLog api={api} />
       </div>
       {toast && <div className="success-modal-backdrop" role="status" onClick={() => setToast('')}><div className="success-modal" role="alert" onClick={(event) => event.stopPropagation()}><div className="success-check">✓</div><h2>Thành công</h2><p>{toast}</p><button type="button" onClick={() => setToast('')}>Đã hiểu</button></div></div>}
     </section>

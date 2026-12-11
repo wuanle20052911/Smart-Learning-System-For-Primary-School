@@ -4,6 +4,8 @@ import TeacherIcon from '../components/TeacherIcon.jsx';
 import MessageCenter from '../features/messages/MessageCenter.jsx';
 import GameAssignmentStudio from '../features/games/GameAssignmentStudio.jsx';
 import TeacherReportCard from '../features/teacher/TeacherReportCard.jsx';
+import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
+import { readSession } from '../services/api.js';
 import './TeacherPage.css';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
 
@@ -17,7 +19,8 @@ const navItems = [
   ['question-bank', 'teacher-search', 'Ngân hàng câu hỏi'],
   ['submissions', 'submission', 'Bài nộp & nhận xét'],
   ['report-cards', 'ranking', 'Phiếu điểm'],
-  ['analytics', 'analytics', 'Phân tích học tập']
+  ['analytics', 'analytics', 'Phân tích học tập'],
+  ['account', 'teacher-settings', 'Tài khoản']
 ];
 
 const quickActions = [
@@ -165,7 +168,7 @@ export default function TeacherPage({
           {activeView !== 'overview' && <h1>{currentLabel}</h1>}
         </div>
         <div className="teacher-topbar-actions">
-          {activeView !== 'overview' && activeView !== 'students' && <button className="teacher-create" type="button" onClick={() => setActiveView(primaryAction.target)}>{primaryAction.label}</button>}
+          {!['overview', 'students', 'account'].includes(activeView) && <button className="teacher-create" type="button" onClick={() => setActiveView(primaryAction.target)}>{primaryAction.label}</button>}
           <button className="teacher-top-icon" type="button" onClick={() => setActiveView('messages')} aria-label="Tin nhắn phụ huynh và học sinh" title="Tin nhắn phụ huynh và học sinh">
             <TeacherIcon name="messages" />
             {unreadMessages > 0 && <b>{unreadMessages}</b>}
@@ -266,6 +269,7 @@ export default function TeacherPage({
                       : activeView === 'report-cards' ? <TeacherReportCard api={api} classes={classes} onMessage={setMessage} />
                         : activeView === 'messages' ? <section className="teacher-card teacher-messages"><div className="card-heading"><div><h3>Tin nhắn phụ huynh và học sinh</h3><small>Trao đổi với phụ huynh và học sinh trong các lớp bạn dạy</small></div></div><MessageCenter api={api} viewerRole="teacher" onUnreadChange={setUnreadMessages} /></section>
                           : activeView === 'analytics' ? <TeacherAnalytics analytics={analytics} onRetry={loadAnalytics} />
+                          : activeView === 'account' ? <ChangePasswordForm api={api} user={readSession()?.user} className="teacher-card teacher-account" />
                             : <section className="teacher-placeholder teacher-card"><span><SystemIcon name="info" /></span><h2>{currentLabel}</h2><p>Khu vực này đang được chuẩn bị.</p><button className="teacher-create" type="button" onClick={() => setActiveView('overview')}>Về tổng quan</button></section>}
       </div>
     </section>

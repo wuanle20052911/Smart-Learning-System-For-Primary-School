@@ -120,7 +120,12 @@ async function listManagedUsers() {
   }
 
   const authUserById = new Map(authUsers.map((user) => [user.id, user]));
-  return profiles.map((profile) => {
+  const [classes, members, links] = await Promise.all([
+    fetchAllRows(() => client.from('classes').select('id, name, grade, assigned_teacher_id').order('name')),
+    fetchAllRows(() => client.from('class_members').select('class_id, student_id')),
+    fetchAllRows(() => client.from('parent_student_links').select('parent_id, student_id'))
+  ]);
+  return attachClasses(profiles, classes, members, links).map((profile) => {
     const authUser = authUserById.get(profile.id);
     const bannedUntil = authUser?.banned_until || null;
     return {
@@ -128,6 +133,52 @@ async function listManagedUsers() {
       disabled: Boolean(bannedUntil && new Date(bannedUntil).getTime() > Date.now()),
       banned_until: bannedUntil
     };
+  });
+}
+
+// Đọc hết các dòng theo trang 1000 dòng (giới hạn mặc định của Supabase).
+async function fetchAllRows(buildQuery, pageSize = 1000) {
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) return rows;
+  }
+}
+
+// Gắn lớp cho từng tài khoản để admin lọc theo lớp:
+// học sinh theo lớp đang học, giáo viên theo lớp được phân công, phụ huynh theo lớp của con.
+function attachClasses(profiles, classes = [], members = [], links = []) {
+  const classById = new Map(classes.map((item) => [item.id, { id: item.id, name: item.name, grade: item.grade }]));
+  const classIdsByStudent = new Map();
+  for (const member of members) {
+    if (!classById.has(member.class_id)) continue;
+    const ids = classIdsByStudent.get(member.student_id) || new Set();
+    ids.add(member.class_id);
+    classIdsByStudent.set(member.student_id, ids);
+  }
+  const childIdsByParent = new Map();
+  for (const link of links) {
+    const ids = childIdsByParent.get(link.parent_id) || new Set();
+    ids.add(link.student_id);
+    childIdsByParent.set(link.parent_id, ids);
+  }
+  const sortClasses = (ids) => [...ids].map((id) => classById.get(id)).filter(Boolean)
+    .sort((left, right) => left.name.localeCompare(right.name, 'vi', { numeric: true }));
+
+  return profiles.map((profile) => {
+    const ids = new Set();
+    if (profile.role === 'student') {
+      for (const id of classIdsByStudent.get(profile.id) || []) ids.add(id);
+    } else if (profile.role === 'teacher') {
+      for (const item of classes) if (item.assigned_teacher_id === profile.id) ids.add(item.id);
+    } else if (profile.role === 'parent') {
+      for (const childId of childIdsByParent.get(profile.id) || []) {
+        for (const id of classIdsByStudent.get(childId) || []) ids.add(id);
+      }
+    }
+    return { ...profile, classes: sortClasses(ids) };
   });
 }
 
@@ -155,6 +206,24 @@ async function setManagedUserDisabled(userId, disabled) {
   };
 }
 
+// Admin đặt mật khẩu mới cho học sinh, phụ huynh hoặc giáo viên (không áp dụng cho tài khoản admin).
+async function resetManagedUserPassword(userId, password) {
+  const client = getSupabaseAdminClient();
+  const { data: profile, error: profileError } = await client
+    .from('users')
+    .select('id, email, full_name, role')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile || !['student', 'parent', 'teacher'].includes(profile.role)) {
+    throw new Error('Không tìm thấy tài khoản học sinh, phụ huynh hoặc giáo viên.');
+  }
+
+  const { error } = await client.auth.admin.updateUserById(userId, { password });
+  if (error) throw error;
+  return profile;
+}
+
 async function registerStudent(email, password, fullName) {
   const { data, error } = await getSupabaseClient().auth.signUp({
     email,
@@ -165,4 +234,4 @@ async function registerStudent(email, password, fullName) {
   return data;
 }
 
-module.exports = { signIn, registerStudent, registerParent, createTeacher, listManagedUsers, setManagedUserDisabled, updateProfile, changePassword, getClass };
+module.exports = { attachClasses, signIn, registerStudent, registerParent, createTeacher, listManagedUsers, setManagedUserDisabled, resetManagedUserPassword, updateProfile, changePassword, getClass };

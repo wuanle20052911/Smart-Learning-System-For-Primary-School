@@ -6,6 +6,7 @@ const actionLabels = {
   'teacher.created': 'Tạo giáo viên',
   'account.disabled': 'Khóa tài khoản',
   'account.enabled': 'Mở tài khoản',
+  'account.password_reset': 'Đặt lại mật khẩu',
   'class.created': 'Tạo lớp',
   'class.updated': 'Sửa lớp',
   'class.student_added': 'Thêm học sinh vào lớp',

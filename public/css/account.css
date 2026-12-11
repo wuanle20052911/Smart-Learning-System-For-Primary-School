@@ -27,3 +27,5 @@ body:before{display:none!important;content:none!important}
 .history-answers article small{display:block;margin-top:6px;color:#80684f;line-height:1.55}
 .attempt-details{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #e2aa45}.question-review{display:grid;gap:3px;padding:8px;background:#fff;border-radius:8px;color:#5d4028;font-size:12px}.question-review span,.question-review small{line-height:1.45}.question-review.incorrect{border-left:4px solid #d14a1e}.question-review small{color:#8c683e}
 @media(max-width:600px){.topbar{padding:13px 16px}.account-page{width:calc(100% - 28px);padding:24px 0 50px}.account-card{padding:18px}.account-page h1{font-size:29px}.nav-chip{font-size:0;padding:8px}.nav-chip:first-child{font-size:13px}}
+/* Mục Đổi mật khẩu ở trang Thông tin cá nhân (học sinh, phụ huynh) */
+.change-password-card{margin-top:20px}.change-password-card h2{margin:0 0 7px;color:#153565;font:800 22px 'Baloo 2',sans-serif}.change-password-card>p{color:#557493;font-size:13px;line-height:1.6}.change-password-card .profile-form{max-width:420px}.change-password-card>.profile-message{margin-top:12px}

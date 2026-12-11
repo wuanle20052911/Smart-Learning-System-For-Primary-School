@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { updateStoredProfile } from '../services/api.js';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
+import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
 
 export default function AccountPage({ history = false, api, readSession, sessionKey, Header, Brand, go, logout }) {
   const session = readSession(); const [profile, setProfile] = useState(session?.profile || {}); const [studentClass, setStudentClass] = useState(null); const [avatars, setAvatars] = useState([]); const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar_url || ''); const [showAvatarPicker, setShowAvatarPicker] = useState(false); const [message, setMessage] = useState(''); const [attempts, setAttempts] = useState([]); const [selectedAttemptId, setSelectedAttemptId] = useState(null);
@@ -114,6 +115,7 @@ export default function AccountPage({ history = false, api, readSession, session
         <p className="profile-message">{linkRequestMessage}</p>
         {linkRequests.length > 0 && <div className="student-link-request-list"><h3>Yêu cầu đã gửi</h3>{linkRequests.map((request) => <p key={request.id}>{requestStatus[request.status] || request.status} · {new Date(request.created_at).toLocaleDateString('vi-VN')}</p>)}</div>}
       </section>}
+      {!history && <ChangePasswordForm api={api} user={session?.user} />}
     </main>
   </>;
 }

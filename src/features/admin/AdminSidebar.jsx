@@ -2,7 +2,7 @@ import React from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
 import { readSession } from '../../services/api.js';
 
-// Sidebar chung cho mọi trang quản trị (Tổng quan, Nhật ký, Cài đặt) để chuyển trang không đổi giao diện.
+// Sidebar chung cho các trang quản trị (Tổng quan, Cài đặt) để chuyển trang không đổi giao diện.
 // Các mục thuộc trang Tổng quan: đang ở Tổng quan thì cuộn tới, ở trang khác thì mở /admin#mục.
 const SECTIONS = [
   { id: 'admin-overview', label: 'Tổng quan', icon: <span aria-hidden="true">⌂</span> },
@@ -10,7 +10,7 @@ const SECTIONS = [
   { id: 'admin-accounts', label: 'Tài khoản', icon: <SystemIcon name="user" /> },
   { id: 'quick-management', label: 'Lớp học', icon: <SystemIcon name="graduation-cap" /> },
   { id: 'admin-subjects', label: 'Môn học', icon: <SystemIcon name="book" /> },
-  { page: 'logs', path: '/admin/audit-logs', label: 'Nhật ký', icon: <SystemIcon name="clipboard" /> },
+  { id: 'admin-logs', label: 'Nhật ký', icon: <SystemIcon name="clipboard" /> },
   { id: 'admin-ai-usage', label: 'Quan sát AI', icon: <SystemIcon name="chat-blue" /> },
   { page: 'settings', path: '/admin/settings', label: 'Cài đặt', icon: <SystemIcon name="settings" /> }
 ];

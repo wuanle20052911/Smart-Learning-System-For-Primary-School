@@ -13,6 +13,12 @@
 .ov-shell :where(.ov-side small) { display: block; color: #6c7a99; font-size: 12px; }
 .ov-shell :where(.ov-side button) { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 .ov-shell > .ov-main { box-sizing: border-box; }
+/* Mục Nhật ký trong trang Tổng quan: trả lại kiểu nút của nó sau khi .ov button đã reset viền và nền. */
+.ov .admin-logs-section { display: grid; gap: 16px; scroll-margin-top: 16px; }
+.ov .admin-logs-section .admin-error-log { margin-top: 0 !important; }
+.ov .admin-audit-refresh { border: 1px solid #e3eaf5; background: #fff; color: #477bd4; }
+.ov .admin-audit-actions .primary { background: linear-gradient(105deg, #4d83f2, #3673e8); color: #fff; }
+.ov .admin-audit-actions .secondary-action { border: 1px solid #dfe7f3; background: #fff; color: #4b91a8; }
 .ov-side { display: flex; flex-direction: column; flex: 0 0 230px; padding: 14px; border-radius: 16px; background: #fff; }
 .ov-brand, .ov-user { display: flex; align-items: center; gap: 10px; }
 .ov-brand img { width: 52px; }

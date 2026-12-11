@@ -1,29 +1,52 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
 import { friendlyErrorMessage } from '../../services/errorMessages.js';
+import { generateTemporaryPassword } from '../../services/passwordChange.js';
+import { ALL, NO_CLASS, ROLE_LABELS, buildClassOptions, filterAccounts } from '../../services/accountFilters.js';
 
-function AccountTable({ title, role, users, loading, updatingId, onToggle }) {
-  const accounts = users.filter((user) => user.role === role);
-  return <section className="card">
-    <h2><span className="admin-icon-label"><SystemIcon name="user" />{title} ({accounts.length})</span></h2>
-    {loading ? <p>Đang tải danh sách...</p> : accounts.length ? <div className="managed-classes">
-      {accounts.map((user) => <article className="managed-class-row" key={user.id}>
-        <div>
-          <strong>{user.full_name || 'Chưa cập nhật tên'}</strong>
-          <small>{user.email}</small>
-          <small>Trạng thái: {user.disabled ? 'Đã khóa' : 'Đang hoạt động'}</small>
-        </div>
-        <button
-          className="secondary-action"
-          type="button"
-          disabled={updatingId === user.id}
-          onClick={() => onToggle(user)}
-        >
-          {updatingId === user.id ? 'Đang cập nhật...' : user.disabled ? 'Mở tài khoản' : 'Khóa tài khoản'}
-        </button>
-      </article>)}
-    </div> : <p>Chưa có tài khoản nào.</p>}
-  </section>;
+function AccountTable({ users, loading, updatingId, onToggle, onResetPassword }) {
+  if (loading) return <p className="account-table-empty">Đang tải danh sách...</p>;
+  if (!users.length) return <p className="account-table-empty">Không có tài khoản nào khớp bộ lọc.</p>;
+  return <div className="account-table-wrap">
+    <table className="account-table">
+      <thead><tr><th>Họ tên</th><th>Vai trò</th><th>Lớp</th><th>Trạng thái</th><th aria-label="Thao tác"></th></tr></thead>
+      <tbody>
+        {users.map((user) => <tr key={user.id} className={user.disabled ? 'is-disabled' : ''}>
+          <td><strong>{user.full_name || 'Chưa cập nhật tên'}</strong><small>{user.email}</small></td>
+          <td><span className={`role-badge role-${user.role}`}>{ROLE_LABELS[user.role] || user.role}</span></td>
+          <td>{user.classes?.length ? user.classes.map((item) => <span className="class-chip" key={item.id}>{item.name}</span>) : <span className="muted">Chưa xếp lớp</span>}</td>
+          <td><span className={`status-badge ${user.disabled ? 'locked' : 'active'}`}>{user.disabled ? 'Đã khóa' : 'Hoạt động'}</span></td>
+          <td>
+            <div className="managed-account-actions">
+              <button className="account-action" type="button" disabled={updatingId === user.id} onClick={() => onResetPassword(user)} title="Đặt lại mật khẩu">
+                <SystemIcon name="unlock" />Đặt lại mật khẩu
+              </button>
+              <button className={`account-action ${user.disabled ? 'enable' : 'danger'}`} type="button" disabled={updatingId === user.id} onClick={() => onToggle(user)}>
+                <SystemIcon name={user.disabled ? 'check-circle' : 'shield'} />{updatingId === user.id ? 'Đang cập nhật...' : user.disabled ? 'Mở khóa' : 'Khóa'}
+              </button>
+            </div>
+          </td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>;
+}
+
+function FilterButtons({ label, value, options, onChange }) {
+  return <div className="account-filter-group" role="group" aria-label={label}>
+    <span>{label}</span>
+    <div>
+      {options.map((option) => <button
+        key={option.value}
+        type="button"
+        className={`filter-chip${value === option.value ? ' active' : ''}`}
+        aria-pressed={value === option.value}
+        onClick={() => onChange(option.value)}
+      >
+        {option.label}{option.count !== undefined && <b>{option.count}</b>}
+      </button>)}
+    </div>
+  </div>;
 }
 
 export default function AdminAccountManagement({ api, onError }) {
@@ -33,6 +56,12 @@ export default function AdminAccountManagement({ api, onError }) {
   const [updatingId, setUpdatingId] = useState('');
   const [savingLink, setSavingLink] = useState(false);
   const [error, setError] = useState('');
+  const [resetResult, setResetResult] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [roleFilter, setRoleFilter] = useState(ALL);
+  const [classFilter, setClassFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [query, setQuery] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -75,6 +104,42 @@ export default function AdminAccountManagement({ api, onError }) {
     }
   };
 
+  const resetPassword = async (user) => {
+    const name = user.full_name || user.email;
+    const suggested = generateTemporaryPassword();
+    const password = window.prompt(`Đặt mật khẩu tạm cho ${name}.\nBạn có thể giữ mật khẩu gợi ý hoặc sửa lại (ít nhất 6 ký tự):`, suggested);
+    if (password === null) return;
+    if (password.trim().length < 6) {
+      setError('Mật khẩu tạm cần ít nhất 6 ký tự.');
+      return;
+    }
+    setUpdatingId(user.id);
+    setError('');
+    setResetResult(null);
+    setCopied(false);
+    try {
+      const result = await api(`/api/auth/users/${encodeURIComponent(user.id)}/password-reset`, {
+        method: 'POST',
+        body: JSON.stringify({ password: password.trim() })
+      });
+      setResetResult({ name, email: user.email, password: result.temporaryPassword });
+    } catch (resetError) {
+      setError(friendlyErrorMessage(resetError, 'Không thể đặt lại mật khẩu.'));
+      onError?.('Không thể đặt lại mật khẩu', friendlyErrorMessage(resetError, 'Không thể đặt lại mật khẩu.'));
+    } finally {
+      setUpdatingId('');
+    }
+  };
+
+  const copyPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(resetResult.password);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   const createLink = async (event) => {
     event.preventDefault();
     const formElement = event.currentTarget;
@@ -112,15 +177,71 @@ export default function AdminAccountManagement({ api, onError }) {
 
   const parents = users.filter((user) => user.role === 'parent');
   const students = users.filter((user) => user.role === 'student');
+  const roleOptions = [
+    { value: ALL, label: 'Tất cả', count: users.length },
+    ...['student', 'parent', 'teacher'].map((role) => ({ value: role, label: ROLE_LABELS[role], count: users.filter((user) => user.role === role).length }))
+  ];
+  const classInfo = useMemo(() => buildClassOptions(users, roleFilter), [users, roleFilter]);
+  const classOptions = [
+    { value: ALL, label: 'Tất cả lớp', count: classInfo.total },
+    ...classInfo.options.map((item) => ({ value: item.id, label: item.name, count: item.count })),
+    ...(classInfo.withoutClass ? [{ value: NO_CLASS, label: 'Chưa xếp lớp', count: classInfo.withoutClass }] : [])
+  ];
+  const visibleUsers = useMemo(
+    () => filterAccounts(users, { role: roleFilter, classId: classFilter, status: statusFilter, query }),
+    [users, roleFilter, classFilter, statusFilter, query]
+  );
+  const hasFilter = roleFilter !== ALL || classFilter !== ALL || statusFilter !== ALL || query.trim();
+  const changeRole = (role) => {
+    setRoleFilter(role);
+    // Lớp đang chọn có thể không còn tài khoản nào thuộc vai trò mới.
+    const stillValid = classFilter === ALL || buildClassOptions(users, role).options.some((item) => item.id === classFilter)
+      || (classFilter === NO_CLASS && buildClassOptions(users, role).withoutClass > 0);
+    if (!stillValid) setClassFilter(ALL);
+  };
+  const clearFilters = () => { setRoleFilter(ALL); setClassFilter(ALL); setStatusFilter(ALL); setQuery(''); };
 
   return <section className="dashboard-card quick-management">
-    <div className="card-heading"><h2>Danh sách tài khoản</h2><button className="secondary-action" type="button" onClick={load} disabled={loading}>Làm mới</button></div>
+    <div className="card-heading"><h2>Danh sách tài khoản</h2><button className="account-action" type="button" onClick={load} disabled={loading}>{loading ? 'Đang tải...' : 'Làm mới'}</button></div>
     {error && <p className="message error" role="alert">{error}</p>}
-    <div className="grid">
-      <AccountTable title="Học sinh" role="student" users={users} loading={loading} updatingId={updatingId} onToggle={toggleAccount} />
-      <AccountTable title="Phụ huynh" role="parent" users={users} loading={loading} updatingId={updatingId} onToggle={toggleAccount} />
-      <AccountTable title="Giáo viên" role="teacher" users={users} loading={loading} updatingId={updatingId} onToggle={toggleAccount} />
-    </div>
+    {resetResult && <div className="password-reset-result" role="status">
+      <div>
+        <strong>Đã đặt lại mật khẩu cho {resetResult.name}</strong>
+        <small>Email đăng nhập: {resetResult.email}</small>
+        <p>Mật khẩu tạm: <code>{resetResult.password}</code></p>
+        <small>Mật khẩu chỉ hiện một lần. Hãy gửi cho người dùng và nhắc họ đổi lại ở mục Đổi mật khẩu sau khi đăng nhập.</small>
+      </div>
+      <div className="managed-account-actions">
+        <button className="account-action" type="button" onClick={copyPassword}>{copied ? 'Đã sao chép' : 'Sao chép'}</button>
+        <button className="account-action" type="button" onClick={() => setResetResult(null)}>Đóng</button>
+      </div>
+    </div>}
+    <section className="card account-directory">
+      <div className="account-toolbar">
+        <label className="account-search">
+          <SystemIcon name="search" />
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên hoặc email…" title="Gõ không dấu cũng tìm được" aria-label="Tìm tài khoản" />
+        </label>
+        <label className="account-select">
+          <span>Lớp</span>
+          <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)} aria-label="Lọc theo lớp">
+            {classOptions.map((option) => <option key={option.value} value={option.value}>{option.label} ({option.count})</option>)}
+          </select>
+        </label>
+        <label className="account-select">
+          <span>Trạng thái</span>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Lọc theo trạng thái">
+            <option value={ALL}>Tất cả</option>
+            <option value="active">Hoạt động</option>
+            <option value="disabled">Đã khóa</option>
+          </select>
+        </label>
+        {hasFilter && <button className="account-action" type="button" onClick={clearFilters}>Xóa bộ lọc</button>}
+      </div>
+      <FilterButtons label="Vai trò" value={roleFilter} options={roleOptions} onChange={changeRole} />
+      {!loading && <p className="account-result-count">Hiển thị {visibleUsers.length} / {users.length} tài khoản</p>}
+      <AccountTable users={visibleUsers} loading={loading} updatingId={updatingId} onToggle={toggleAccount} onResetPassword={resetPassword} />
+    </section>
     <section className="card parent-link-management">
       <h2>Liên kết phụ huynh với học sinh</h2>
       <p>Chỉ quản trị viên mới có thể tạo hoặc gỡ liên kết. Phụ huynh chỉ xem được học sinh được liên kết tại đây.</p>
@@ -131,7 +252,7 @@ export default function AdminAccountManagement({ api, onError }) {
       </form>
       {links.length ? <div className="managed-classes">{links.map((link) => <article className="managed-class-row" key={`${link.parent_id}-${link.student_id}`}>
         <div><strong>{link.parent?.full_name || 'Phụ huynh'}</strong><small>{link.parent?.email || '—'} ↔ {link.student?.full_name || 'Học sinh'} · {link.student?.email || '—'}</small><small>Liên kết ngày {new Date(link.linked_at).toLocaleDateString('vi-VN')}</small></div>
-        <button className="secondary-action admin-icon-label" type="button" onClick={() => removeLink(link)}><SystemIcon name="delete" />Gỡ liên kết</button>
+        <button className="account-action danger" type="button" onClick={() => removeLink(link)}><SystemIcon name="delete" />Gỡ liên kết</button>
       </article>)}</div> : !loading && <p>Chưa có liên kết phụ huynh–học sinh.</p>}
     </section>
   </section>;
