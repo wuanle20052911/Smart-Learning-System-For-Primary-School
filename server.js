@@ -23,6 +23,8 @@ const requireAuth = require('./middleware/requireAuth');
 const { startEmailAutomationSchedule } = require('./services/emailAutomation');
 const { notifyCriticalError } = require('./services/emailNotification');
 const { sanitizeErrorResponses, publicErrorMessage } = require('./services/publicError');
+const { trackRequestErrors, recordErrorLog } = require('./services/errorLog');
+const errorLogController = require('./controllers/errorLogController');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -100,8 +102,10 @@ if (!TTS_DIR) {
   console.warn('[TTS] Không tìm thấy vi-tts-chatbox/client/vi-tts.js. Route /vi-tts.js sẽ trả 404.');
 }
 
+app.use(trackRequestErrors);
 app.use(express.json({ limit: '10mb' }));
 app.use(sanitizeErrorResponses);
+app.post('/api/error-logs', requireAuth, errorLogController.reportClient);
 app.use('/api/auth', authRoutes);
 app.use('/api/parents', parentRoutes);
 app.use('/api/messages', messageRoutes);
@@ -303,6 +307,7 @@ app.listen(PORT, () => {
 
 process.on('unhandledRejection', (reason) => {
   console.error('Unhandled promise rejection:', reason);
+  recordErrorLog({ message: 'Lỗi Promise nghiêm trọng chưa được xử lý.', detail: reason });
   notifyCriticalError({
     title: 'Lỗi Promise nghiêm trọng',
     message: 'Ứng dụng phát hiện một promise rejection chưa được xử lý.',
@@ -312,6 +317,7 @@ process.on('unhandledRejection', (reason) => {
 
 process.on('uncaughtException', (error) => {
   console.error('Uncaught exception:', error);
+  recordErrorLog({ message: 'Ứng dụng gặp ngoại lệ nghiêm trọng và phải khởi động lại.', detail: error });
   notifyCriticalError({
     title: 'Lỗi nghiêm trọng của ứng dụng',
     message: 'Ứng dụng phát hiện một ngoại lệ chưa được xử lý.',
