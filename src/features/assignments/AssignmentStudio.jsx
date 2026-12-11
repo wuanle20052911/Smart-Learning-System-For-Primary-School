@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { extractLearningText, getLessonDisplayTitle, getLessonSourceCode } from '../../services/learningMaterials.js';
 import AssignmentSourcePanel from './AssignmentSourcePanel.jsx';
 import AssignmentQuestionReview from './AssignmentQuestionReview.jsx';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const readableFileTypes = {
   pdf: 'application/pdf',
@@ -20,7 +21,7 @@ async function getLessonMaterialUrl(lesson, api) {
         filename: lesson.source_filename || lesson.source_path.split('/').pop() || ''
       };
     } catch (error) {
-      sourcePathError = error.message;
+      sourcePathError = friendlyErrorMessage(error);
     }
   }
 
@@ -62,7 +63,7 @@ async function getLessonMaterialUrl(lesson, api) {
       const signed = await api(urlEndpoint);
       return { url: signed.url, filename: file.path.split(/[\\/]/).pop() || basename };
     } catch (error) {
-      errors.push(`${bucket}: ${error.message}`);
+      errors.push(`${bucket}: ${friendlyErrorMessage(error)}`);
     }
   }
 
@@ -131,7 +132,7 @@ export function AssignmentStudio({ onMessage, api }) {
         setClasses(classData.classes || []);
         setLessons(lessonData.lessons || []);
       })
-      .catch((error) => onMessage(`Không thể tải lớp hoặc bài học: ${error.message}`));
+      .catch((error) => onMessage(`Không thể tải lớp hoặc bài học: ${friendlyErrorMessage(error)}`));
   }, []);
   useEffect(() => {
     setTargetStudentId('');
@@ -142,7 +143,7 @@ export function AssignmentStudio({ onMessage, api }) {
     setStudentsLoading(true);
     api(`/api/catalog/classes/${classId}/students`)
       .then((data) => { if (active) setClassStudents(data.students || []); })
-      .catch((error) => { if (active) onMessage(`Không thể tải danh sách học sinh: ${error.message}`); })
+      .catch((error) => { if (active) onMessage(`Không thể tải danh sách học sinh: ${friendlyErrorMessage(error)}`); })
       .finally(() => { if (active) setStudentsLoading(false); });
     return () => { active = false; };
   }, [classId]);
@@ -194,7 +195,7 @@ export function AssignmentStudio({ onMessage, api }) {
       onMessage(`Đã lấy nội dung bài “${getLessonDisplayTitle(lesson)}”. Tạo câu hỏi rồi kiểm tra trước khi giao cho lớp.`);
     } catch (error) {
       setSelectedLessonId('');
-      onMessage(`Không thể lấy nội dung bài học: ${error.message}`);
+      onMessage(`Không thể lấy nội dung bài học: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -220,7 +221,7 @@ export function AssignmentStudio({ onMessage, api }) {
       setGeneratedCandidates((items) => [...items, ...generated]);
       onMessage(`AI đã tạo ${generated.length} câu mới. Chọn câu ưng ý để đưa vào hàng chờ; câu trong hàng chờ sẽ được giữ lại khi tạo thêm.`);
     } catch (error) {
-      onMessage(`AI local chưa tạo được câu hỏi: ${error.message || 'Lỗi không xác định.'} Các câu trong hàng chờ vẫn được giữ; thầy/cô có thể chọn bài ngắn hơn hoặc giảm số câu.`);
+      onMessage(`AI local chưa tạo được câu hỏi: ${friendlyErrorMessage(error, 'Lỗi không xác định.')} Các câu trong hàng chờ vẫn được giữ; thầy/cô có thể chọn bài ngắn hơn hoặc giảm số câu.`);
     } finally { setBusy(false); }
   };
   const buildPersonalizedDraft = async () => {
@@ -269,7 +270,7 @@ export function AssignmentStudio({ onMessage, api }) {
       setPublished(false);
       onMessage(`Đã tìm ${result.lessons.length} bài còn yếu và lấy ${result.questions.length} câu từ ngân hàng. Thầy/cô có thể kiểm tra, chỉnh sửa trước khi giao.`);
     } catch (error) {
-      onMessage(`Không thể tạo bài ôn từ ngân hàng: ${error.message}`);
+      onMessage(`Không thể tạo bài ôn từ ngân hàng: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -304,7 +305,7 @@ export function AssignmentStudio({ onMessage, api }) {
       setGeneratedCandidates((items) => items.map((item, current) => current === index ? replacement : item));
       onMessage('Đã tạo câu thay thế. Những câu khác và hàng chờ vẫn được giữ nguyên.');
     } catch (error) {
-      onMessage(`Không thể tạo câu thay thế: ${error.message || 'Lỗi không xác định.'} Câu hỏi hiện tại vẫn được giữ.`);
+      onMessage(`Không thể tạo câu thay thế: ${friendlyErrorMessage(error, 'Lỗi không xác định.')} Câu hỏi hiện tại vẫn được giữ.`);
     } finally { setBusy(false); }
   };
   const publish = async () => {
@@ -329,7 +330,7 @@ export function AssignmentStudio({ onMessage, api }) {
       }
       await api('/api/assignments', { method: 'POST', body: JSON.stringify({ title, description: sourceDescription, lesson_id: selectedLessonId || null, difficulty: { basic: 'easy', balanced: 'medium', application: 'hard' }[generationDifficulty], due_at: dueAt ? new Date(dueAt).toISOString() : null, published: true, class_id: classId || null, target_student_id: targetStudentId || null, learning_goal: learningGoal.trim(), questions: questions.map((item) => ({ type: item.type || 'multiple-choice', lesson_id: item.lesson_id || selectedLessonId || null, skill_id: item.skill_id || null, question: item.question, options: item.options || [], answer: item.answer, explanation: item.explanation || '', points: item.points || 1 })) }) });
       setPublished(true); onMessage(targetStudentId ? 'Đã xuất bản bài tập cá nhân hóa cho học sinh.' : 'Đã xuất bản bài tập cho cả lớp.');
-    } catch (error) { onMessage(`Không thể xuất bản bài tập: ${error.message}`); }
+    } catch (error) { onMessage(`Không thể xuất bản bài tập: ${friendlyErrorMessage(error)}`); }
     finally { setBusy(false); }
   };
   const saveToQuestionBank = async (question, index) => {
@@ -349,7 +350,7 @@ export function AssignmentStudio({ onMessage, api }) {
       setSavedQuestionIndexes((items) => [...new Set([...items, index])]);
       onMessage(`Đã lưu câu ${index + 1} vào ngân hàng câu hỏi.`);
     } catch (error) {
-      onMessage(`Không thể lưu câu hỏi: ${error.message}`);
+      onMessage(`Không thể lưu câu hỏi: ${friendlyErrorMessage(error)}`);
     }
   };
   const readFile = async (event) => {
@@ -365,7 +366,7 @@ export function AssignmentStudio({ onMessage, api }) {
       setMaterialName(file.name);
       onMessage(`Đã đọc tài liệu ${file.name}.`);
     } catch (error) {
-      event.target.value = ''; setMaterialName(''); onMessage(`Không đọc được tài liệu: ${error.message}`); return;
+      event.target.value = ''; setMaterialName(''); onMessage(`Không đọc được tài liệu: ${friendlyErrorMessage(error)}`); return;
     }
   };
   return <section className="assignment-studio">

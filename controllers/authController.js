@@ -3,6 +3,7 @@ const { clearAuthCache } = require('../middleware/requireAuth');
 const { normalizeVietnameseMobilePhone } = require('../services/phoneNumber');
 const { recordAdminActionOrRespond } = require('../services/adminAudit');
 const { notifyAccountCreated } = require('../services/emailNotification');
+const { publicErrorMessage } = require('../services/publicError');
 
 function isMissingParentPhoneMigration(error) {
   return ['42703', 'PGRST204'].includes(error.code) && /phone_number/i.test(error.message || '');
@@ -48,7 +49,7 @@ async function login(req, res) {
     if (isMissingParentPhoneMigration(error)) {
       return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/036_parent_phone_link_requests.sql trước khi đăng nhập.' });
     }
-    return res.status(401).json({ error: error.message || 'Unable to sign in.' });
+    return res.status(401).json({ error: publicErrorMessage(error, 'Email hoặc mật khẩu chưa đúng.') });
   }
 }
 
@@ -68,7 +69,7 @@ async function registerStudent(req, res) {
       message: data.session ? 'Đăng ký học sinh thành công.' : 'Vui lòng kiểm tra email để xác nhận tài khoản.'
     });
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Không thể đăng ký tài khoản học sinh.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể đăng ký tài khoản học sinh.') });
   }
 }
 
@@ -112,7 +113,7 @@ async function registerParent(req, res) {
       return res.status(400).json({ error: 'Địa chỉ email không hợp lệ hoặc nhà cung cấp email này không được Supabase chấp nhận.' });
     }
     console.error('Could not register parent account:', error.code || error.message);
-    return res.status(400).json({ error: error.message || 'Không thể đăng ký tài khoản phụ huynh.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể đăng ký tài khoản phụ huynh.') });
   }
 }
 
@@ -149,7 +150,7 @@ async function createTeacher(req, res) {
       return res.status(409).json({ error: 'Email này đã được đăng ký. Vui lòng dùng email khác.' });
     }
     console.error('Could not create teacher account:', error);
-    return res.status(400).json({ error: error.message || 'Không thể tạo tài khoản giáo viên.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo tài khoản giáo viên.') });
   }
 }
 
@@ -161,7 +162,7 @@ async function listManagedUsers(req, res) {
     return res.json({ users: await userModel.listManagedUsers() });
   } catch (error) {
     console.error('Could not list managed user accounts:', error);
-    return res.status(500).json({ error: error.message || 'Không thể tải danh sách tài khoản.' });
+    return res.status(500).json({ error: publicErrorMessage(error, 'Không thể tải danh sách tài khoản.') });
   }
 }
 
@@ -184,7 +185,7 @@ async function setManagedUserDisabled(req, res) {
     return res.json({ user });
   } catch (error) {
     console.error('Could not update managed user account status:', error);
-    return res.status(400).json({ error: error.message || 'Không thể cập nhật trạng thái tài khoản.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể cập nhật trạng thái tài khoản.') });
   }
 }
 
@@ -193,7 +194,7 @@ async function updateProfile(req, res) {
   try {
     updatedFields = normalizeProfile(req.body, req.profile?.role);
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Thông tin cá nhân không hợp lệ.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Thông tin cá nhân không hợp lệ.') });
   }
   try {
     const profile = await userModel.updateProfile(req.accessToken, req.user.id, updatedFields);
@@ -204,7 +205,7 @@ async function updateProfile(req, res) {
       return res.status(409).json({ error: 'Số điện thoại này đã được dùng cho một tài khoản phụ huynh khác.' });
     }
     console.error('Could not update profile:', error);
-    return res.status(400).json({ error: error.message || 'Không thể cập nhật thông tin cá nhân.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể cập nhật thông tin cá nhân.') });
   }
 }
 
@@ -244,7 +245,7 @@ async function changePassword(req, res) {
       `${error.code || ''} ${error.message || ''}`.includes(text)
     );
     return res.status(invalidPassword ? 401 : 400).json({
-      error: invalidPassword ? 'Mật khẩu hiện tại không đúng.' : (error.message || 'Không thể đổi mật khẩu.')
+      error: invalidPassword ? 'Mật khẩu hiện tại không đúng.' : (publicErrorMessage(error, 'Không thể đổi mật khẩu.'))
     });
   }
 }

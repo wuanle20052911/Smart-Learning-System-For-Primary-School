@@ -1,3 +1,5 @@
+import { friendlyErrorMessage, NETWORK_ERROR_MESSAGE } from './errorMessages.js';
+
 export const sessionKey = 'learnhub-session';
 
 export const readSession = () => {
@@ -69,18 +71,24 @@ export const api = async (url, options = {}) => {
       window.dispatchEvent(new CustomEvent('admin-api-error', {
         detail: {
           title: 'Không thể kết nối máy chủ',
-          text: error.message || 'Mất kết nối mạng hoặc máy chủ không phản hồi.',
+          text: 'Mất kết nối mạng hoặc máy chủ không phản hồi.',
           url,
           status: 0,
           code: null
         }
       }));
     }
-    throw new Error('Không thể kết nối máy chủ. Kiểm tra mạng hoặc trạng thái dịch vụ.');
+    if (error?.name === 'AbortError') throw error;
+    console.error('API request failed:', url, error);
+    const networkError = new Error(NETWORK_ERROR_MESSAGE);
+    networkError.status = 0;
+    networkError.url = url;
+    throw networkError;
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data.error || 'Đã xảy ra lỗi.');
+    if (data.error) console.error('API error:', url, response.status, data.error);
+    const error = new Error(friendlyErrorMessage(data.error, 'Đã xảy ra lỗi. Vui lòng thử lại.', response.status));
     error.status = response.status;
     error.url = url;
     error.databaseCode = data.code || data.errorCode || null;

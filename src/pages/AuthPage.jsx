@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { completeGoogleSignIn, signInWithGoogle } from '../services/supabaseAuth.js';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 function getHomePath(role) {
   if (role === 'admin') return '/admin';
@@ -90,7 +91,7 @@ export default function AuthPage({ api, go, sessionKey }) {
       setMessage({ text: data.message || 'Đăng nhập thành công.', type: 'success' });
       if (mode === 'login') setTimeout(() => go(getHomePath(data.profile?.role)), 400);
     } catch (error) {
-      setMessage({ text: error.message, type: 'error' });
+      setMessage({ text: friendlyErrorMessage(error), type: 'error' });
     } finally {
       setBusy(false);
     }
@@ -102,7 +103,7 @@ export default function AuthPage({ api, go, sessionKey }) {
     try {
       await signInWithGoogle();
     } catch (error) {
-      setMessage({ text: error.message || 'Không thể đăng nhập bằng Google.', type: 'error' });
+      setMessage({ text: friendlyErrorMessage(error, 'Không thể đăng nhập bằng Google.'), type: 'error' });
       setBusy(false);
     }
   };
@@ -126,7 +127,7 @@ export default function AuthPage({ api, go, sessionKey }) {
       } catch (error) {
         if (cancelled) return;
         setCallbackStatus('error');
-        setMessage({ text: error.message || 'Không thể hoàn tất đăng nhập Google.', type: 'error' });
+        setMessage({ text: friendlyErrorMessage(error, 'Không thể hoàn tất đăng nhập Google.'), type: 'error' });
       }
     };
     finishGoogleSignIn();

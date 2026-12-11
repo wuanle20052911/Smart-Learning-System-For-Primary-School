@@ -3,6 +3,7 @@ import GamePlayer from './GamePlayer.jsx';
 import GameResult from './GameResult.jsx';
 import { GAME_BY_ID } from './gameCatalog.js';
 import './games.css';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 export default function GameAssignmentView({ assignment, api, onBack, onStudyActivity }) {
   const questions = assignment.questions || [];
@@ -23,7 +24,7 @@ export default function GameAssignmentView({ assignment, api, onBack, onStudyAct
       setPending(null);
       onStudyActivity?.();
     } catch (submitError) {
-      setError(submitError.message || 'Không thể nộp bài.');
+      setError(friendlyErrorMessage(submitError, 'Không thể nộp bài.'));
     } finally {
       setBusy(false);
     }

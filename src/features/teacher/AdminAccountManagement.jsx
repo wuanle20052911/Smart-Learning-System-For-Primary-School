@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 function AccountTable({ title, role, users, loading, updatingId, onToggle }) {
   const accounts = users.filter((user) => user.role === role);
@@ -44,8 +45,8 @@ export default function AdminAccountManagement({ api, onError }) {
       setUsers(userData.users || []);
       setLinks(linkData.links || []);
     } catch (loadError) {
-      setError(loadError.message);
-      onError?.('Không thể tải danh sách tài khoản', loadError.message);
+      setError(friendlyErrorMessage(loadError));
+      onError?.('Không thể tải danh sách tài khoản', friendlyErrorMessage(loadError));
     } finally {
       setLoading(false);
     }
@@ -67,8 +68,8 @@ export default function AdminAccountManagement({ api, onError }) {
       });
       setUsers((current) => current.map((item) => item.id === result.user.id ? result.user : item));
     } catch (updateError) {
-      setError(updateError.message);
-      onError?.('Không thể cập nhật trạng thái tài khoản', updateError.message);
+      setError(friendlyErrorMessage(updateError));
+      onError?.('Không thể cập nhật trạng thái tài khoản', friendlyErrorMessage(updateError));
     } finally {
       setUpdatingId('');
     }
@@ -88,8 +89,8 @@ export default function AdminAccountManagement({ api, onError }) {
       formElement.reset();
       await load();
     } catch (linkError) {
-      setError(linkError.message);
-      onError?.('Không thể tạo liên kết phụ huynh', linkError.message);
+      setError(friendlyErrorMessage(linkError));
+      onError?.('Không thể tạo liên kết phụ huynh', friendlyErrorMessage(linkError));
     } finally {
       setSavingLink(false);
     }
@@ -104,8 +105,8 @@ export default function AdminAccountManagement({ api, onError }) {
       await api(`/api/parents/links/${encodeURIComponent(link.parent_id)}/${encodeURIComponent(link.student_id)}`, { method: 'DELETE' });
       setLinks((current) => current.filter((item) => item.parent_id !== link.parent_id || item.student_id !== link.student_id));
     } catch (linkError) {
-      setError(linkError.message);
-      onError?.('Không thể gỡ liên kết phụ huynh', linkError.message);
+      setError(friendlyErrorMessage(linkError));
+      onError?.('Không thể gỡ liên kết phụ huynh', friendlyErrorMessage(linkError));
     }
   };
 

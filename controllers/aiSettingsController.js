@@ -1,12 +1,13 @@
 const { getAIFeaturesEnabled, setAIFeaturesEnabled } = require('../services/aiFeatureSettings');
 const { recordAdminActionOrRespond } = require('../services/adminAudit');
+const { publicErrorMessage } = require('../services/publicError');
 
 async function getSettings(req, res) {
   try {
     return res.json({ enabled: await getAIFeaturesEnabled() });
   } catch (error) {
     console.error('Could not load AI feature settings:', error);
-    return res.status(503).json({ error: error.message || 'Không thể tải cài đặt AI.' });
+    return res.status(503).json({ error: publicErrorMessage(error, 'Không thể tải cài đặt AI.') });
   }
 }
 
@@ -25,7 +26,7 @@ async function updateSettings(req, res) {
     return res.json({ enabled, message: enabled ? 'Đã bật các chức năng AI.' : 'Đã tắt các chức năng AI.' });
   } catch (error) {
     console.error('Could not update AI feature settings:', error);
-    return res.status(503).json({ error: error.message || 'Không thể cập nhật cài đặt AI.' });
+    return res.status(503).json({ error: publicErrorMessage(error, 'Không thể cập nhật cài đặt AI.') });
   }
 }
 

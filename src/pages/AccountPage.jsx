@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { updateStoredProfile } from '../services/api.js';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 export default function AccountPage({ history = false, api, readSession, sessionKey, Header, Brand, go, logout }) {
   const session = readSession(); const [profile, setProfile] = useState(session?.profile || {}); const [studentClass, setStudentClass] = useState(null); const [avatars, setAvatars] = useState([]); const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar_url || ''); const [showAvatarPicker, setShowAvatarPicker] = useState(false); const [message, setMessage] = useState(''); const [attempts, setAttempts] = useState([]); const [selectedAttemptId, setSelectedAttemptId] = useState(null);
@@ -13,13 +14,13 @@ export default function AccountPage({ history = false, api, readSession, session
         setProfile(profileData.profile);
         setSelectedAvatar(profileData.profile?.avatar_url || '');
       })
-      .catch((error) => setMessage(error.message));
+      .catch((error) => setMessage(friendlyErrorMessage(error)));
     if (!history && session?.profile?.role === 'student') {
       api('/api/parents/requests/mine')
         .then((data) => setLinkRequests(data.requests || []))
-        .catch((error) => setLinkRequestMessage(error.message));
+        .catch((error) => setLinkRequestMessage(friendlyErrorMessage(error)));
     }
-    if (history) api('/api/attempts/mine').then((data) => setAttempts(data.attempts || [])).catch((error) => setMessage(error.message));
+    if (history) api('/api/attempts/mine').then((data) => setAttempts(data.attempts || [])).catch((error) => setMessage(friendlyErrorMessage(error)));
   }, []);
   const save = async (e) => {
     e.preventDefault();
@@ -30,7 +31,7 @@ export default function AccountPage({ history = false, api, readSession, session
       updateStoredProfile(data.profile);
       setProfile(data.profile);
       setMessage('Đã lưu thông tin thành công.');
-    } catch (error) { setMessage(error.message); }
+    } catch (error) { setMessage(friendlyErrorMessage(error)); }
   };
   const sendLinkRequest = async (event) => {
     event.preventDefault();
@@ -45,7 +46,7 @@ export default function AccountPage({ history = false, api, readSession, session
       setLinkRequestMessage(data.message);
       setParentPhone('');
     } catch (error) {
-      setLinkRequestMessage(error.message);
+      setLinkRequestMessage(friendlyErrorMessage(error));
     } finally {
       setLinkRequestBusy(false);
     }

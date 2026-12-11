@@ -6,6 +6,7 @@ import GamePlayer from './GamePlayer.jsx';
 import GameResult from './GameResult.jsx';
 import { isAnswerCorrect } from './gameAnswers.js';
 import './games.css';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const CHOICE_GAMES = ['quiz', 'compare-numbers', 'decode-place-value', 'open-box', 'gameshow', 'detective-pattern'];
 const PAIR_GAMES = ['match-up', 'find-match', 'flash-cards'];
@@ -179,7 +180,7 @@ export default function GameAssignmentStudio({ api, onMessage }) {
   const [problem, setProblem] = useState('');
 
   useEffect(() => {
-    api('/api/catalog/classes').then((data) => setClasses(data.classes || [])).catch((error) => onMessage(`Không thể tải danh sách lớp: ${error.message}`));
+    api('/api/catalog/classes').then((data) => setClasses(data.classes || [])).catch((error) => onMessage(`Không thể tải danh sách lớp: ${friendlyErrorMessage(error)}`));
   }, []);
 
   useEffect(() => {
@@ -244,7 +245,7 @@ export default function GameAssignmentStudio({ api, onMessage }) {
       setTitle('');
       setDueAt('');
     } catch (error) {
-      setProblem(error.message || 'Không thể giao bài tập.');
+      setProblem(friendlyErrorMessage(error, 'Không thể giao bài tập.'));
     } finally {
       setBusy(false);
     }

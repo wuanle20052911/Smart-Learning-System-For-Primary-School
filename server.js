@@ -22,6 +22,7 @@ const learningActivityRoutes = require('./routes/learningActivityRoutes');
 const requireAuth = require('./middleware/requireAuth');
 const { startEmailAutomationSchedule } = require('./services/emailAutomation');
 const { notifyCriticalError } = require('./services/emailNotification');
+const { sanitizeErrorResponses, publicErrorMessage } = require('./services/publicError');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -100,6 +101,7 @@ if (!TTS_DIR) {
 }
 
 app.use(express.json({ limit: '10mb' }));
+app.use(sanitizeErrorResponses);
 app.use('/api/auth', authRoutes);
 app.use('/api/parents', parentRoutes);
 app.use('/api/messages', messageRoutes);
@@ -210,7 +212,7 @@ app.post('/api/download-quiz', requireAuth, (req, res) => {
     res.send(content);
   } catch (error) {
     console.error('Download failed:', error);
-    res.status(500).json({ error: 'Failed to generate file', details: error.message });
+    res.status(500).json({ error: 'Không thể tạo file tải về. Vui lòng thử lại sau.' });
   }
 });
 
@@ -279,7 +281,7 @@ app.get(['/parent', '/competency', '/leaderboard'], (req, res) => {
 
 app.use((req, res) => {
   if (wantsHtml(req)) return sendErrorPage(res, 404);
-  return res.status(404).json({ error: 'Not found' });
+  return res.status(404).json({ error: 'Không tìm thấy nội dung yêu cầu.' });
 });
 
 // eslint-disable-next-line no-unused-vars
@@ -288,7 +290,7 @@ app.use((error, req, res, next) => {
   const status = Number(error?.status || error?.statusCode) || 500;
   if (res.headersSent) return undefined;
   if (wantsHtml(req)) return sendErrorPage(res, status >= 500 ? 500 : status);
-  return res.status(status).json({ error: status >= 500 ? 'Đã có lỗi xảy ra trên máy chủ.' : (error?.message || 'Yêu cầu không hợp lệ.') });
+  return res.status(status).json({ error: status >= 500 ? 'Đã có lỗi xảy ra trên máy chủ.' : publicErrorMessage(error, 'Yêu cầu không hợp lệ.') });
 });
 
 app.listen(PORT, () => {

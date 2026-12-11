@@ -3,6 +3,7 @@ const { getSupabaseClient } = require('../models/supabaseClient');
 const { randomUUID } = require('crypto');
 const path = require('path');
 const { normalizeGameSlugs } = require('../services/lessonGames');
+const { publicErrorMessage } = require('../services/publicError');
 
 const colors = new Set(['blue', 'yellow', 'green', 'pink']);
 const materialBucket = 'lesson-materials';
@@ -197,7 +198,7 @@ async function uploadMaterial(req, res) {
     });
   } catch (error) {
     console.error('Could not upload lesson material:', error);
-    return res.status(400).json({ error: error.message || 'Không thể tải tài liệu lên Supabase Storage.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tải tài liệu lên Supabase Storage.') });
   }
 }
 
@@ -235,7 +236,7 @@ async function uploadStoryImage(req, res) {
     return res.status(201).json({ path: data.path });
   } catch (error) {
     console.error('Could not upload lesson story image:', error);
-    return res.status(400).json({ error: error.message || 'Không thể tải ảnh câu chuyện lên Supabase Storage.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tải ảnh câu chuyện lên Supabase Storage.') });
   }
 }
 
@@ -337,10 +338,8 @@ async function create(req, res) {
   } catch (error) {
     console.error('Could not create lesson:', error);
     return res.status(400).json({
-      error: error.message || 'Không thể tạo bài học.',
-      code: error.code,
-      details: error.details,
-      hint: error.hint
+      error: publicErrorMessage(error, 'Không thể tạo bài học.'),
+      code: error.code
     });
   }
 }
@@ -352,10 +351,8 @@ async function update(req, res) {
   } catch (error) {
     console.error('Could not update lesson:', error);
     return res.status(400).json({
-      error: error.message || 'Không thể cập nhật bài học.',
-      code: error.code,
-      details: error.details,
-      hint: error.hint
+      error: publicErrorMessage(error, 'Không thể cập nhật bài học.'),
+      code: error.code
     });
   }
 }

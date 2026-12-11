@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const emptyBreak = () => ({ key: `new-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, name: '', start: '', end: '' });
 
@@ -25,7 +26,7 @@ export default function SchoolBreakSettings({ api }) {
     let active = true;
     api('/api/admin/school-breaks')
       .then((data) => { if (active) setBreaks(data.breaks.map((item, index) => ({ ...item, key: `saved-${index}` }))); })
-      .catch((error) => { if (active) setMessage({ text: error.message || 'Không thể tải lịch nghỉ.', error: true }); })
+      .catch((error) => { if (active) setMessage({ text: friendlyErrorMessage(error, 'Không thể tải lịch nghỉ.'), error: true }); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [api]);
@@ -51,7 +52,7 @@ export default function SchoolBreakSettings({ api }) {
       setDirty(false);
       setMessage({ text: data.message || 'Đã lưu lịch nghỉ.', error: false });
     } catch (error) {
-      setMessage({ text: error.message || 'Không thể lưu lịch nghỉ.', error: true });
+      setMessage({ text: friendlyErrorMessage(error, 'Không thể lưu lịch nghỉ.'), error: true });
     } finally {
       setSaving(false);
     }

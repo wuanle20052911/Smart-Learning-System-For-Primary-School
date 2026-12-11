@@ -4,6 +4,7 @@ const { isAssignmentClosed } = require('../services/assignmentDeadline');
 const { isCorrect } = require('../services/answerReview');
 const gradeExportModel = require('../models/gradeExportModel');
 const gradeExport = require('../services/gradeExport');
+const { publicErrorMessage } = require('../services/publicError');
 
 async function create(req, res) {
   try {
@@ -24,7 +25,7 @@ async function create(req, res) {
   } catch (error) {
     console.error('Could not submit assignment:', error);
     const status = ['ALREADY_SUBMITTED', 'ASSIGNMENT_CLOSED'].includes(error.code) ? 409 : 400;
-    return res.status(status).json({ error: error.message || 'Không thể nộp bài tập.' });
+    return res.status(status).json({ error: publicErrorMessage(error, 'Không thể nộp bài tập.') });
   }
 }
 
@@ -52,7 +53,7 @@ async function addFeedback(req, res) {
     });
   } catch (error) {
     console.error('Could not create feedback:', error);
-    return res.status(400).json({ error: error.message || 'Không thể lưu nhận xét.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể lưu nhận xét.') });
   }
 }
 
