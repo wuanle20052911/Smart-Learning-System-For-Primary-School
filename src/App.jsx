@@ -12,6 +12,7 @@ import Brand from './components/Brand.jsx';
 import Header from './components/Header.jsx';
 import AccessDenied from './components/AccessDenied.jsx';
 import ErrorPage from './components/ErrorPage.jsx';
+import StudentBackgroundMusic, { MUSIC_PATHS } from './components/StudentBackgroundMusic.jsx';
 import AssignedWorkView from './features/assignments/AssignedWorkView.jsx';
 import TeacherSubmissions from './features/assignments/TeacherSubmissions.jsx';
 import { AssignmentStudio } from './features/assignments/AssignmentStudio.jsx';
@@ -36,7 +37,7 @@ function normalizePath(pathname) {
   return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
 }
 
-function App() {
+function AppRoutes() {
   const [path, setPath] = useState(normalizePath(window.location.pathname));
   const [online, setOnline] = useState(() => navigator.onLine !== false);
   useEffect(() => {
@@ -139,6 +140,22 @@ function App() {
   }
   if (role !== 'student') return <AccessDenied destination={homePath} go={go} />;
   return <StudentHomePage api={api} readSession={readSession} Header={Header} Brand={Brand} LessonView={LessonView} AssignedWorkView={AssignedWorkView} go={go} logout={logout} />;
+}
+
+// Nhạc nền Giáng sinh chỉ phát cho học sinh đã đăng nhập, ở các trang trong MUSIC_PATHS.
+function App() {
+  const [path, setPath] = useState(normalizePath(window.location.pathname));
+  useEffect(() => {
+    const update = () => setPath(normalizePath(window.location.pathname));
+    window.addEventListener('popstate', update);
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+  const session = readSession();
+  const musicActive = Boolean(session?.access_token) && session.profile?.role === 'student' && MUSIC_PATHS.includes(path);
+  return <>
+    <AppRoutes />
+    <StudentBackgroundMusic active={musicActive} />
+  </>;
 }
 
 function roleHomePath(role) {

@@ -1,0 +1,68 @@
+/* Nút nhạc nền Giáng sinh ở góc dưới bên trái các trang học sinh. */
+.student-bgm {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid rgba(214, 226, 242, .9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 6px 20px rgba(31, 49, 82, .14);
+  font-family: 'Quicksand', sans-serif;
+}
+
+.student-bgm-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d94848, #b8262f);
+  color: #fff;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.student-bgm-toggle[aria-pressed="false"] { background: #c9d3e1; }
+
+.student-bgm-toggle i {
+  position: absolute;
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: #fff;
+  transform: rotate(-45deg);
+}
+
+.student-bgm.is-playing .student-bgm-toggle span { animation: student-bgm-bounce 1.2s ease-in-out infinite; }
+
+.student-bgm-volume-toggle {
+  min-width: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f5fb;
+  color: #3d5070;
+  font: 700 12px 'Quicksand', sans-serif;
+  cursor: pointer;
+}
+
+.student-bgm-volume { width: 100px; accent-color: #c92f38; }
+
+@keyframes student-bgm-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-bgm.is-playing .student-bgm-toggle span { animation: none; }
+}
+
+@media print { .student-bgm { display: none; } }
