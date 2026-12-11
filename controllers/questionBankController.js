@@ -1,5 +1,6 @@
 const questionBankModel = require('../models/questionBankModel');
 const { getSupabaseClient } = require('../models/supabaseClient');
+const { publicErrorMessage } = require('../services/publicError');
 
 function teacherOnly(req, res, next) {
   if (!['teacher', 'admin'].includes(req.profile?.role)) {
@@ -83,7 +84,7 @@ async function create(req, res) {
     return res.status(201).json({ question: await questionBankModel.create(req.accessToken, req.user.id, question) });
   } catch (error) {
     console.error('Could not create question bank item:', error);
-    return res.status(400).json({ error: error.message || 'Không thể lưu câu hỏi.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể lưu câu hỏi.') });
   }
 }
 

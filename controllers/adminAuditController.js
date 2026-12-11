@@ -1,4 +1,5 @@
 const adminAuditLogModel = require('../models/adminAuditLogModel');
+const { publicErrorMessage } = require('../services/publicError');
 
 async function list(req, res) {
   const requestedLimit = Number.parseInt(req.query.limit, 10);
@@ -35,7 +36,7 @@ async function list(req, res) {
         error: 'Chưa tìm thấy bảng admin_audit_logs. Trong Supabase SQL Editor, chạy lần lượt supabase/049_admin_audit_logs.sql và supabase/050_admin_audit_log_decisions.sql, sau đó tải lại trang.'
       });
     }
-    return res.status(503).json({ error: error.message || 'Không thể tải nhật ký quản trị.' });
+    return res.status(503).json({ error: publicErrorMessage(error, 'Không thể tải nhật ký quản trị.') });
   }
 }
 

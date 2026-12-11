@@ -5,6 +5,7 @@ import MessageCenter from '../features/messages/MessageCenter.jsx';
 import GameAssignmentStudio from '../features/games/GameAssignmentStudio.jsx';
 import TeacherReportCard from '../features/teacher/TeacherReportCard.jsx';
 import './TeacherPage.css';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 const navItems = [
   ['overview', 'teacher-home', 'Tổng quan'],
@@ -108,8 +109,8 @@ export default function TeacherPage({
         lessons: lessonData.lessons || []
       });
     } catch (error) {
-      setOverviewError(error.message || 'Không thể tải dữ liệu tổng quan.');
-      setMessage(`Không thể tải dữ liệu giáo viên: ${error.message}`);
+      setOverviewError(friendlyErrorMessage(error, 'Không thể tải dữ liệu tổng quan.'));
+      setMessage(`Không thể tải dữ liệu giáo viên: ${friendlyErrorMessage(error)}`);
     } finally {
       setOverviewLoading(false);
     }
@@ -119,7 +120,7 @@ export default function TeacherPage({
 
   const loadAnalytics = useCallback(() => api('/api/attempts/analytics')
     .then(setAnalytics)
-    .catch((error) => setMessage(`Không thể tải phân tích: ${error.message}`)), [api]);
+    .catch((error) => setMessage(`Không thể tải phân tích: ${friendlyErrorMessage(error)}`)), [api]);
 
   const currentLabel = activeView === 'messages'
     ? 'Tin nhắn phụ huynh và học sinh'

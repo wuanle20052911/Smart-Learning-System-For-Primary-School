@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const emptyForm = { name: '', description: '' };
 
@@ -17,8 +18,8 @@ export default function AdminSubjectManagement({ api, onError }) {
       const result = await api('/api/catalog/subjects');
       setSubjects(result.subjects || []);
     } catch (loadError) {
-      setError(loadError.message || 'Không thể tải môn học.');
-      onError?.('Không thể tải môn học', loadError.message);
+      setError(friendlyErrorMessage(loadError, 'Không thể tải môn học.'));
+      onError?.('Không thể tải môn học', friendlyErrorMessage(loadError));
     } finally {
       setLoading(false);
     }
@@ -51,8 +52,8 @@ export default function AdminSubjectManagement({ api, onError }) {
       }
       setEditing(null);
     } catch (saveError) {
-      setError(saveError.message || 'Không thể lưu môn học.');
-      onError?.('Không thể lưu môn học', saveError.message);
+      setError(friendlyErrorMessage(saveError, 'Không thể lưu môn học.'));
+      onError?.('Không thể lưu môn học', friendlyErrorMessage(saveError));
     } finally {
       setSaving(false);
     }
@@ -66,8 +67,8 @@ export default function AdminSubjectManagement({ api, onError }) {
       setSubjects((items) => items.filter((item) => item.id !== subject.id));
       if (editing?.id === subject.id) setEditing(null);
     } catch (removeError) {
-      setError(removeError.message || 'Không thể xóa môn học.');
-      onError?.('Không thể xóa môn học', removeError.message);
+      setError(friendlyErrorMessage(removeError, 'Không thể xóa môn học.'));
+      onError?.('Không thể xóa môn học', friendlyErrorMessage(removeError));
     }
   };
 

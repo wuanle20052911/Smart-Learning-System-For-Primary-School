@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import GradeExportPanel from './GradeExportPanel.jsx';
 import './GradeExportPanel.css';
 import { answerText, isAnswerCorrect } from '../games/gameAnswers.js';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const answerLabel = answerText;
 const isCorrect = isAnswerCorrect;
@@ -14,7 +15,7 @@ export default function TeacherSubmissions({ api, onMessage, classes = [] }) {
 
   const load = () => api('/api/submissions/teacher')
     .then((data) => setSubmissions(data.submissions || []))
-    .catch((error) => onMessage(`Không thể tải bài nộp: ${error.message}`));
+    .catch((error) => onMessage(`Không thể tải bài nộp: ${friendlyErrorMessage(error)}`));
 
   useEffect(() => { load(); }, []);
 
@@ -24,7 +25,7 @@ export default function TeacherSubmissions({ api, onMessage, classes = [] }) {
       setSelected(data.submission);
       setComment('');
     } catch (error) {
-      onMessage(`Không thể mở bài nộp: ${error.message}`);
+      onMessage(`Không thể mở bài nộp: ${friendlyErrorMessage(error)}`);
     }
   };
 
@@ -44,7 +45,7 @@ export default function TeacherSubmissions({ api, onMessage, classes = [] }) {
       setComment('');
       onMessage('Đã lưu nhận xét cho học sinh.');
     } catch (error) {
-      onMessage(`Không thể lưu nhận xét: ${error.message}`);
+      onMessage(`Không thể lưu nhận xét: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }

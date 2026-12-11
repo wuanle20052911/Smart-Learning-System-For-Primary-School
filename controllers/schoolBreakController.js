@@ -1,5 +1,6 @@
 const { getSchoolBreaks, setSchoolBreaks, normalizeSchoolBreaks } = require('../services/schoolBreaks');
 const { recordAdminActionOrRespond } = require('../services/adminAudit');
+const { publicErrorMessage } = require('../services/publicError');
 
 async function list(req, res) {
   res.set('Cache-Control', 'no-store');
@@ -7,7 +8,7 @@ async function list(req, res) {
     return res.json({ breaks: await getSchoolBreaks() });
   } catch (error) {
     console.error('Could not load school breaks:', error);
-    return res.status(503).json({ error: error.message || 'Không thể tải lịch nghỉ.' });
+    return res.status(503).json({ error: publicErrorMessage(error, 'Không thể tải lịch nghỉ.') });
   }
 }
 

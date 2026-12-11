@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const actionLabels = {
   'teacher.created': 'Tạo giáo viên',
@@ -67,7 +68,7 @@ export default function AdminAuditLog({ api }) {
       const result = await api(`/api/admin/audit-logs?${query.toString()}`);
       setLogs(result.logs || []);
     } catch (loadError) {
-      setError(loadError.message || 'Không thể tải nhật ký quản trị.');
+      setError(friendlyErrorMessage(loadError, 'Không thể tải nhật ký quản trị.'));
     } finally {
       setLoading(false);
     }

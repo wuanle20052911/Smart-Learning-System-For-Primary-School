@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 function summarizeAttempts(attempts) {
   const competencies = new Map();
@@ -25,7 +26,7 @@ export default function StudentCompetencyPage({ api, readSession, Header, Brand,
   useEffect(() => {
     api('/api/attempts/mine')
       .then((data) => setAttempts(data.attempts || []))
-      .catch((loadError) => setError(loadError.message || 'Không thể tải hồ sơ năng lực.'))
+      .catch((loadError) => setError(friendlyErrorMessage(loadError, 'Không thể tải hồ sơ năng lực.')))
       .finally(() => setLoading(false));
   }, [api]);
 

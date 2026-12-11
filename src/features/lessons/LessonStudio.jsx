@@ -3,6 +3,7 @@ import { deduplicateLessonsBySourceNumber, extractLearningText, getLessonChapter
 import { LESSON_GAMES, MAX_LESSON_GAMES } from './lessonGames.js';
 import LessonGameSession from './LessonGameSession.jsx';
 import { compressStoryImage } from '../../services/imageCompression.js';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const MAX_FILE_BYTES = 6 * 1024 * 1024;
 const MAX_STORY_SLIDES = 20;
@@ -128,7 +129,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
 
   useEffect(() => {
     refresh()
-      .catch((error) => onMessage(`Không thể tải môn học và bài học: ${error.message}`))
+      .catch((error) => onMessage(`Không thể tải môn học và bài học: ${friendlyErrorMessage(error)}`))
       .finally(() => setLoading(false));
   }, []);
 
@@ -147,7 +148,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
           ? current
           : '');
       })
-      .catch((error) => onMessage(`Không thể tải chương: ${error.message}`));
+      .catch((error) => onMessage(`Không thể tải chương: ${friendlyErrorMessage(error)}`));
   }, [subjectId]);
 
   useEffect(() => () => stopStoryDragAutoScroll(), []);
@@ -179,7 +180,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
     setSampleLoading(true);
     api(`/api/lessons/storage-files?bucket=${encodeURIComponent(sampleBucket)}`)
       .then((data) => setSampleFiles(data.files || []))
-      .catch((error) => onMessage(`Không thể tải file mẫu ${sampleBucket}: ${error.message}`))
+      .catch((error) => onMessage(`Không thể tải file mẫu ${sampleBucket}: ${friendlyErrorMessage(error)}`))
       .finally(() => setSampleLoading(false));
   }, [sourceMode, sampleBucket]);
 
@@ -197,7 +198,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       setSubjectName('');
       onMessage('Đã tạo môn học. Tiếp theo, tạo chương cho môn này.');
     } catch (error) {
-      onMessage(`Không thể tạo môn học: ${error.message}`);
+      onMessage(`Không thể tạo môn học: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -217,7 +218,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       setChapterName('');
       onMessage('Đã tạo chương. Chọn chương này để thêm bài học.');
     } catch (error) {
-      onMessage(`Không thể tạo chương: ${error.message}`);
+      onMessage(`Không thể tạo chương: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -240,7 +241,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       onMessage(text.trim() ? `Đã đọc nội dung ${nextFile.name}.` : 'File không có chữ để trích xuất; vẫn có thể lưu file gốc lên Storage.');
     } catch (error) {
       event.target.value = '';
-      onMessage(`Không đọc được tài liệu: ${error.message}`);
+      onMessage(`Không đọc được tài liệu: ${friendlyErrorMessage(error)}`);
     }
   };
 
@@ -359,7 +360,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       onMessage(`Đã lấy nội dung mẫu từ ${sampleBucket}/${objectPath}.`);
     } catch (error) {
       setSampleFilePath('');
-      onMessage(`Không đọc được file mẫu: ${error.message}`);
+      onMessage(`Không đọc được file mẫu: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -393,7 +394,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
         slides = data.slides || [];
       }
     } catch (error) {
-      onMessage(`Không thể tải ảnh câu chuyện: ${error.message}`);
+      onMessage(`Không thể tải ảnh câu chuyện: ${friendlyErrorMessage(error)}`);
       setBusy(false);
       return;
     }
@@ -437,7 +438,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       onRefresh?.();
       onMessage(`Đã xóa bài học “${getLessonDisplayTitle(lesson)}”.`);
     } catch (error) {
-      onMessage(`Không thể xóa bài học: ${error.message}`);
+      onMessage(`Không thể xóa bài học: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }
@@ -523,7 +524,7 @@ export default function LessonStudio({ api, onMessage, onRefresh }) {
       onRefresh?.();
       onMessage(`${wasEditing ? 'Đã cập nhật' : 'Đã lưu'} bài học trong chương “${chapter.name}”${material.source_path ? `; nguồn file: ${material.source_bucket}/${material.source_path}` : ''}.`);
     } catch (error) {
-      onMessage(`Không thể lưu bài học: ${error.message}`);
+      onMessage(`Không thể lưu bài học: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }

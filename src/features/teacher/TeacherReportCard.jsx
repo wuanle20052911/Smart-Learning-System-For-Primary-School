@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './TeacherReportCard.css';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const ICON = (name) => `/public/img/report-card/${name}.png`;
 const DEFAULT_AVATAR = '/public/img/avt/0ccb37e913a1419dc0063d7251243783.jpg';
@@ -117,7 +118,7 @@ export default function TeacherReportCard({ api, classes = [], onMessage }) {
         setStudents(list);
         setStudentId(list[0]?.id || '');
       })
-      .catch((loadError) => active && setError(loadError.message));
+      .catch((loadError) => active && setError(friendlyErrorMessage(loadError)));
     return () => { active = false; };
   }, [api, classId]);
 
@@ -137,7 +138,7 @@ export default function TeacherReportCard({ api, classes = [], onMessage }) {
         setComment({ strengths, improvements, parent_note: parentNote });
         setSavedComment({ strengths, improvements, parent_note: parentNote, updated_at: updatedAt });
       })
-      .catch((loadError) => { if (active) { setReport(null); setError(loadError.message); } })
+      .catch((loadError) => { if (active) { setReport(null); setError(friendlyErrorMessage(loadError)); } })
       .finally(() => active && setLoading(false));
     return () => { active = false; };
   }, [api, classId, studentId, period]);
@@ -152,7 +153,7 @@ export default function TeacherReportCard({ api, classes = [], onMessage }) {
       setComment({ strengths: data.comment.strengths, improvements: data.comment.improvements, parent_note: data.comment.parent_note });
       onMessage?.('Đã lưu nhận xét phiếu điểm.');
     } catch (saveError) {
-      onMessage?.(`Không thể lưu nhận xét: ${saveError.message}`);
+      onMessage?.(`Không thể lưu nhận xét: ${friendlyErrorMessage(saveError)}`);
     } finally {
       setSaving(false);
     }

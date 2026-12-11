@@ -7,6 +7,7 @@ const { normalizeDueAt } = require('../services/assignmentDeadline');
 const { buildPersonalizedDraft } = require('../services/personalizedAssignment');
 const { GAME_TYPES, normalizeGameQuestions, normalizeGameSettings } = require('../services/gameAssignments');
 const { notifyAssignmentRecipients } = require('../services/emailAutomation');
+const { publicErrorMessage } = require('../services/publicError');
 
 function normalize(body = {}) {
   const questions = Array.isArray(body.questions) ? body.questions : [];
@@ -101,7 +102,7 @@ async function create(req, res) {
     return res.status(201).json({ assignment });
   } catch (error) {
     console.error('Could not create assignment:', error);
-    return res.status(400).json({ error: error.message || 'Không thể tạo bài tập.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo bài tập.') });
   }
 }
 

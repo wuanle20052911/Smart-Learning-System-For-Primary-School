@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import GameAssignmentView from '../games/GameAssignmentView.jsx';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 export default function AssignedWorkView(props) {
   if (props.assignment?.game_type && props.assignment.isPractice !== true) return <GameAssignmentView {...props} />;
@@ -81,7 +82,7 @@ function QuestionWorkView({ assignment, onBack, onStudyActivity, api }) {
         });
         onStudyActivity?.();
       } catch (saveError) {
-        setError(saveError.message || 'Không thể lưu lịch sử luyện tập.');
+        setError(friendlyErrorMessage(saveError, 'Không thể lưu lịch sử luyện tập.'));
       } finally {
         setBusy(false);
       }
@@ -94,7 +95,7 @@ function QuestionWorkView({ assignment, onBack, onStudyActivity, api }) {
       setResult(data);
       onStudyActivity?.();
     } catch (submitError) {
-      setError(submitError.message || 'Không thể nộp bài tập.');
+      setError(friendlyErrorMessage(submitError, 'Không thể nộp bài tập.'));
     } finally {
       setBusy(false);
     }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { authHeaders } from '../../services/api.js';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 function fileNameFrom(disposition, fallback) {
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition || '');
@@ -23,7 +24,7 @@ export default function GradeExportPanel({ api, classes = [], onMessage }) {
   useEffect(() => {
     api('/api/assignments/mine')
       .then((data) => setAssignments(data.assignments || []))
-      .catch((error) => onMessage(`Không thể tải danh sách bài tập: ${error.message}`));
+      .catch((error) => onMessage(`Không thể tải danh sách bài tập: ${friendlyErrorMessage(error)}`));
   }, [api]);
 
   const classAssignments = assignments.filter((item) => item.published && item.class_id === classId);
@@ -50,7 +51,7 @@ export default function GradeExportPanel({ api, classes = [], onMessage }) {
       URL.revokeObjectURL(url);
       onMessage('Đã xuất file điểm.');
     } catch (error) {
-      onMessage(`Không thể xuất file điểm: ${error.message}`);
+      onMessage(`Không thể xuất file điểm: ${friendlyErrorMessage(error)}`);
     } finally {
       setBusy(false);
     }

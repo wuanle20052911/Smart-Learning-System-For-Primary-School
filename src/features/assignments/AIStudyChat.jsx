@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const starterPrompts = ['Nay nên học bài gì?', 'Hôm nay con có bài tập gì không?', 'Hôm nay con nên luyện tập gì?', 'Bài học này nói về nội dung gì?'];
 
@@ -57,7 +58,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
       tts.on('start', () => { setSpeaking(true); setTtsError(''); });
       tts.on('end', () => setSpeaking(false));
       tts.on('stop', () => setSpeaking(false));
-      tts.on('error', (error) => { setSpeaking(false); setTtsError(error?.message || 'Không thể phát giọng AI.'); });
+      tts.on('error', (error) => { setSpeaking(false); setTtsError(friendlyErrorMessage(error, 'Không thể phát giọng AI.')); });
     };
 
     if (window.ViTTS) initialize();
@@ -145,7 +146,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
         chunks: Array.isArray(reply.chunks) ? reply.chunks : []
       }]);
     } catch (error) {
-      setMessages((current) => [...current, { role: 'assistant', text: error.message || 'Mình đang bận một chút, con thử lại nhé.' }]);
+      setMessages((current) => [...current, { role: 'assistant', text: friendlyErrorMessage(error, 'Mình đang bận một chút, con thử lại nhé.') }]);
     } finally {
       setBusy(false);
     }

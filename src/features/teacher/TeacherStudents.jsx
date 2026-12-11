@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 export default function TeacherStudents({ classes, onMessage, api }) {
   const [classId, setClassId] = useState(classes[0]?.id || '');
@@ -15,7 +16,7 @@ export default function TeacherStudents({ classes, onMessage, api }) {
     setBusy(true);
     api(`/api/catalog/classes/${classId}/students`)
       .then((data) => setStudents(data.students || []))
-      .catch((error) => onMessage(`Không thể tải danh sách học sinh: ${error.message}`))
+      .catch((error) => onMessage(`Không thể tải danh sách học sinh: ${friendlyErrorMessage(error)}`))
       .finally(() => setBusy(false));
   }, [classId, onMessage]);
   const selectedClass = classes.find((item) => item.id === classId);
@@ -32,7 +33,7 @@ export default function TeacherStudents({ classes, onMessage, api }) {
       const data = await api(`/api/attempts/teacher/students/${encodeURIComponent(student.id)}`);
       setCompetencyProfile(data.attempts || []);
     } catch (error) {
-      onMessage(`Không thể tải hồ sơ năng lực: ${error.message}`);
+      onMessage(`Không thể tải hồ sơ năng lực: ${friendlyErrorMessage(error)}`);
     } finally {
       setProfileBusy(false);
     }

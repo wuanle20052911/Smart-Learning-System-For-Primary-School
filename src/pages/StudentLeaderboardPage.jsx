@@ -3,6 +3,7 @@ import goldBadge from '../assets/leaderboard/Glossy Golden First Place Trophy Ba
 import silverBadge from '../assets/leaderboard/Glossy Second Place Trophy Badge.png';
 import bronzeBadge from '../assets/leaderboard/Glossy Bronze Top 3 Trophy Badge.png';
 import { TitleBanner, GlowTrophy, Medal, FrameSparkles, SparkRays } from '../features/leaderboard/LeaderboardArt.jsx';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 const BADGES = { 1: goldBadge, 2: silverBadge, 3: bronzeBadge };
 const AVATAR_COLORS = ['#ff8a5b', '#5aa8f5', '#7bd3a6', '#b78cff', '#ffb84d', '#ff7aa8', '#4fc3c8', '#9ccc65'];
@@ -92,7 +93,7 @@ export default function StudentLeaderboardPage({ api, readSession, Header, Brand
     let active = true;
     api('/api/leaderboard/class')
       .then(({ leaderboard: entries = [] }) => { if (active) setLeaderboard(entries); })
-      .catch((loadError) => { if (active) setError(loadError.message || 'Không thể tải bảng xếp hạng lớp.'); })
+      .catch((loadError) => { if (active) setError(friendlyErrorMessage(loadError, 'Không thể tải bảng xếp hạng lớp.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [api]);

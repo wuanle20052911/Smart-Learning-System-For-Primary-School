@@ -1,6 +1,7 @@
 const catalogModel = require('../models/catalogModel');
 const adminOnly = require('../middleware/adminOnly');
 const { recordAdminActionOrRespond } = require('../services/adminAudit');
+const { publicErrorMessage } = require('../services/publicError');
 
 function teacherOnly(req, res, next) {
   if (!['teacher', 'admin'].includes(req.profile?.role)) return res.status(403).json({ error: 'Chỉ giáo viên mới có quyền quản lý danh mục.' });
@@ -87,7 +88,7 @@ async function removeManagerClassMember(req, res) {
     return res.json({ member });
   } catch (error) {
     console.error('Could not remove student from class:', error);
-    return res.status(400).json({ error: error.message || 'Không thể xóa học sinh khỏi lớp.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể xóa học sinh khỏi lớp.') });
   }
 }
 
@@ -118,7 +119,7 @@ async function createManagedSubject(req, res) {
     return res.status(201).json({ subject });
   } catch (error) {
     console.error('Could not create managed subject:', error);
-    return res.status(400).json({ error: error.message || 'Không thể tạo môn học.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo môn học.') });
   }
 }
 
@@ -141,7 +142,7 @@ async function updateManagedSubject(req, res) {
     return res.json({ subject });
   } catch (error) {
     console.error('Could not update managed subject:', error);
-    return res.status(400).json({ error: error.message || 'Không thể cập nhật môn học.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể cập nhật môn học.') });
   }
 }
 
@@ -157,7 +158,7 @@ async function removeManagedSubject(req, res) {
     return res.json({ subject });
   } catch (error) {
     console.error('Could not remove managed subject:', error);
-    return res.status(400).json({ error: error.message || 'Không thể xóa môn học.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể xóa môn học.') });
   }
 }
 
@@ -176,7 +177,7 @@ async function createSubject(req, res) {
     })) return;
     return res.status(201).json({ subject });
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Không thể tạo môn học.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo môn học.') });
   }
 }
 
@@ -195,7 +196,7 @@ async function createTopic(req, res) {
     })) return;
     return res.status(201).json({ topic });
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Không thể tạo chủ đề.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo chủ đề.') });
   }
 }
 
@@ -214,7 +215,7 @@ async function createSkill(req, res) {
     })) return;
     return res.status(201).json({ skill });
   } catch (error) {
-    return res.status(400).json({ error: error.message || 'Không thể tạo kỹ năng.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo kỹ năng.') });
   }
 }
 
@@ -232,7 +233,7 @@ async function createClass(req, res) {
     })) return;
     return res.status(201).json({ class: item });
   }
-  catch (error) { return res.status(400).json({ error: error.message || 'Không thể tạo lớp học.' }); }
+  catch (error) { return res.status(400).json({ error: publicErrorMessage(error, 'Không thể tạo lớp học.') }); }
 }
 
 async function addClassMember(req, res) {
@@ -254,7 +255,7 @@ async function addClassMember(req, res) {
     return res.status(201).json({ member });
   } catch (error) {
     console.error('Could not add student to class:', error);
-    return res.status(400).json({ error: error.message || 'Không thể thêm học sinh vào lớp.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể thêm học sinh vào lớp.') });
   }
 }
 
@@ -275,7 +276,7 @@ async function updateClass(req, res) {
     return res.json({ class: item });
   } catch (error) {
     console.error('Could not update class:', error);
-    return res.status(400).json({ error: error.message || 'Không thể cập nhật lớp học.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể cập nhật lớp học.') });
   }
 }
 

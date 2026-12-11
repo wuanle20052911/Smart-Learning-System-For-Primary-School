@@ -12,6 +12,7 @@ const { recordAIUsage } = require('../services/aiUsage');
 const { buildTeacherRiskStudents } = require('../services/riskAssessment');
 const learningActivityModel = require('../models/learningActivityModel');
 const { getSchoolBreaks } = require('../services/schoolBreaks');
+const { publicErrorMessage } = require('../services/publicError');
 
 function normalizeAttempt(body = {}) {
   const score = Number(body.score);
@@ -55,7 +56,7 @@ async function create(req, res) {
     });
   } catch (error) {
     console.error('Could not save quiz attempt:', error);
-    return res.status(400).json({ error: error.message || 'Không thể lưu kết quả bài làm.' });
+    return res.status(400).json({ error: publicErrorMessage(error, 'Không thể lưu kết quả bài làm.') });
   }
 }
 

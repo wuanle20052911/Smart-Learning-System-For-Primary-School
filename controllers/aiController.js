@@ -5,6 +5,7 @@ const {
   validateAIChatInput
 } = require('../services/aiPolicy');
 const { recordAIUsage } = require('../services/aiUsage');
+const { publicErrorMessage } = require('../services/publicError');
 const { getAIFeaturesEnabled } = require('../services/aiFeatureSettings');
 const { recordAIChatOnSuccess } = require('./learningActivityController');
 const { VERSION: QUIZ_PROMPT_VERSION, validateInput: validateQuizInput, generateQuiz } = require('../services/quizGeneration');
@@ -51,7 +52,7 @@ async function generateQuizRequest(req, res) {
 
   let input;
   try { input = validateQuizInput(req.body); }
-  catch (error) { return res.status(400).json({ error: error.message }); }
+  catch (error) { return res.status(400).json({ error: publicErrorMessage(error, 'Thông tin tạo câu hỏi chưa hợp lệ.') }); }
 
   const startedAt = Date.now();
   const telemetry = { model: null, promptTokens: 0, completionTokens: 0 };
@@ -77,9 +78,7 @@ async function generateQuizRequest(req, res) {
     const timeout = /thời gian chờ/.test(error.message);
     const statusCode = timeout ? 504 : error.statusCode === 503 ? 503 : 502;
     return res.status(statusCode).json({
-      error: error.message === 'fetch failed'
-        ? 'Không thể kết nối tới Gemini. Kiểm tra mạng và thử lại.'
-        : error.message
+      error: publicErrorMessage(error, 'AI chưa tạo được câu hỏi. Vui lòng thử lại sau.')
     });
   } finally {
     await recordAIUsage({
@@ -273,8 +272,7 @@ async function chat(req, res) {
     return res.status(503).json({
       error: knowledgeBaseSetupError
         ? error.message
-        : 'Chưa thể tìm câu trả lời trong tài liệu. Kiểm tra Ollama và chạy npm run kb:ingest nếu vector index chưa được tạo.',
-      details: error.message
+        : 'Chưa thể tìm câu trả lời trong tài liệu. Kiểm tra Ollama và chạy npm run kb:ingest nếu vector index chưa được tạo.'
     });
   } finally {
     clearTimeout(timeout);

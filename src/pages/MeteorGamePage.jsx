@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toMeteorGameQuestions } from '../services/meteorGameQuestions.js';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 export default function MeteorGamePage({ api, Header, Brand, readSession, go, logout }) {
   const iframeRef = useRef(null);
@@ -33,7 +34,7 @@ export default function MeteorGamePage({ api, Header, Brand, readSession, go, lo
           setError('');
         }
       } catch (loadError) {
-        if (active) setError(loadError.message || 'Không tải được câu hỏi từ bài đã học.');
+        if (active) setError(friendlyErrorMessage(loadError, 'Không tải được câu hỏi từ bài đã học.'));
       } finally {
         if (active) setLoading(false);
       }

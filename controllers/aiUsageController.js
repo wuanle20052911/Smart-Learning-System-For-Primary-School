@@ -1,4 +1,5 @@
 const { getAdminAIUsageSummary } = require('../services/aiUsage');
+const { publicErrorMessage } = require('../services/publicError');
 
 async function getSummary(req, res) {
   if (req.profile?.role !== 'admin') {
@@ -10,7 +11,7 @@ async function getSummary(req, res) {
     return res.json({ periodDays: 30, summary });
   } catch (error) {
     console.error('Could not load admin AI usage summary:', error);
-    return res.status(500).json({ error: error.message || 'Không thể tải thống kê AI.' });
+    return res.status(500).json({ error: publicErrorMessage(error, 'Không thể tải thống kê AI.') });
   }
 }
 

@@ -5,6 +5,7 @@ import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.j
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
 import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
   const [data, setData] = useState({ classes: [], teachers: [], students: [] });
@@ -76,7 +77,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setPasswordMessage(result.message);
       setToast(result.message);
     } catch (error) {
-      const text = error.message || 'Không thể đổi mật khẩu.';
+      const text = friendlyErrorMessage(error, 'Không thể đổi mật khẩu.');
       setPasswordMessage(text);
       addNotification('Không thể đổi mật khẩu', text);
     } finally {
@@ -108,8 +109,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         students: (userResult.users || []).filter((user) => user.role === 'student')
       });
     } catch (error) {
-      setManagementError(error.message);
-      addNotification('Không thể tải dữ liệu quản lý', error.message);
+      setManagementError(friendlyErrorMessage(error));
+      addNotification('Không thể tải dữ liệu quản lý', friendlyErrorMessage(error));
     } finally {
       setManagementLoading(false);
     }
@@ -131,7 +132,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         }
       })
       .catch((error) => {
-        if (active) setAuditStatus(error.message || 'Không thể tải nhật ký hoạt động.');
+        if (active) setAuditStatus(friendlyErrorMessage(error, 'Không thể tải nhật ký hoạt động.'));
       });
     return () => { active = false; };
   }, [api, settingsView]);
@@ -143,7 +144,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       .then((settings) => { if (active) setAIEnabled(settings.enabled); })
       .catch((error) => {
         if (active) {
-          const text = error.message || 'Không thể tải cài đặt AI.';
+          const text = friendlyErrorMessage(error, 'Không thể tải cài đặt AI.');
           setAISettingsMessage(text);
           addNotification('Không thể tải cài đặt AI', text);
         }
@@ -179,7 +180,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       })
       .catch((error) => {
         if (active) {
-          const text = error.message || 'Không thể tải danh sách học sinh trong lớp.';
+          const text = friendlyErrorMessage(error, 'Không thể tải danh sách học sinh trong lớp.');
           setRosterError(text);
           addNotification('Không thể tải danh sách học sinh', text);
         }
@@ -236,7 +237,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         if (!cancelled) throw new Error('Luồng thống kê AI đã ngắt kết nối.');
       } catch (error) {
         if (cancelled || error.name === 'AbortError') return;
-        const text = error.message || 'Không thể kết nối thống kê AI realtime.';
+        const text = friendlyErrorMessage(error, 'Không thể kết nối thống kê AI realtime.');
         setAIUsageConnected(false);
         setAIUsageError(text);
         addNotification('Lỗi kết nối thống kê AI', text);
@@ -270,8 +271,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setToast('Tài khoản giáo viên đã được tạo và có thể đăng nhập.');
       await load();
     } catch (error) {
-      setMessage(error.message);
-      addNotification('Không thể tạo tài khoản giáo viên', error.message);
+      setMessage(friendlyErrorMessage(error));
+      addNotification('Không thể tạo tài khoản giáo viên', friendlyErrorMessage(error));
     }
   };
 
@@ -293,8 +294,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setToast('Đã tạo lớp.');
       await load();
     } catch (error) {
-      setMessage(error.message);
-      addNotification('Không thể tạo lớp học', error.message);
+      setMessage(friendlyErrorMessage(error));
+      addNotification('Không thể tạo lớp học', friendlyErrorMessage(error));
     }
   };
 
@@ -315,8 +316,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setToast('Đã cập nhật lớp và giáo viên phụ trách.');
       await load();
     } catch (error) {
-      setMessage(error.message);
-      addNotification('Không thể cập nhật lớp học', error.message);
+      setMessage(friendlyErrorMessage(error));
+      addNotification('Không thể cập nhật lớp học', friendlyErrorMessage(error));
     }
   };
 
@@ -340,8 +341,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         setClassStudents(result.students || []);
       }
     } catch (error) {
-      setMessage(error.message);
-      addNotification('Không thể thêm học sinh vào lớp', error.message);
+      setMessage(friendlyErrorMessage(error));
+      addNotification('Không thể thêm học sinh vào lớp', friendlyErrorMessage(error));
     }
   };
 
@@ -356,8 +357,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setClassStudents((items) => items.filter((item) => item.id !== student.id));
       setToast(`Đã gỡ ${studentName} khỏi lớp.`);
     } catch (error) {
-      setRosterError(error.message || 'Không thể gỡ học sinh khỏi lớp.');
-      addNotification('Không thể gỡ học sinh khỏi lớp', error.message);
+      setRosterError(friendlyErrorMessage(error, 'Không thể gỡ học sinh khỏi lớp.'));
+      addNotification('Không thể gỡ học sinh khỏi lớp', friendlyErrorMessage(error));
     } finally {
       setRemovingStudentId('');
     }
@@ -375,7 +376,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       setAIEnabled(result.enabled);
       setAISettingsMessage(result.message);
     } catch (error) {
-      const text = error.message || 'Không thể cập nhật cài đặt AI.';
+      const text = friendlyErrorMessage(error, 'Không thể cập nhật cài đặt AI.');
       setAISettingsMessage(text);
       addNotification('Không thể cập nhật cài đặt AI', text);
     } finally {

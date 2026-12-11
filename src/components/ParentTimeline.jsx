@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { friendlyErrorMessage } from '../services/errorMessages.js';
 
 const TYPE_ICONS = {
   lesson_view: '📖',
@@ -68,7 +69,7 @@ export default function ParentTimeline({ api, studentId, onOpenReview }) {
       setItems((current) => (before ? [...current, ...data.items] : data.items));
       setNextBefore(data.next_before);
     } catch (loadError) {
-      setError(loadError.message || 'Không thể tải nhật ký học tập của con.');
+      setError(friendlyErrorMessage(loadError, 'Không thể tải nhật ký học tập của con.'));
     } finally {
       setLoading(false);
     }

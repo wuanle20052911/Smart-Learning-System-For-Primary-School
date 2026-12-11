@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './AdminAgentChat.css';
+import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
 const starterPrompts = [
   'Lớp 4A có bao nhiêu học sinh chưa nộp bài tuần này?',
@@ -39,7 +40,7 @@ export default function AdminAgentChat({ api, aiEnabled }) {
       const tts = window.ViTTS.init({ server: '', speed, volume });
       ttsRef.current = tts;
       tts.on('start', () => setTtsError(''));
-      tts.on('error', (error) => setTtsError(error?.message || 'Không thể phát giọng AI.'));
+      tts.on('error', (error) => setTtsError(friendlyErrorMessage(error, 'Không thể phát giọng AI.')));
       if (messageListRef.current) {
         ttsAttachRef.current = tts.attach({
           container: messageListRef.current,
@@ -108,7 +109,7 @@ export default function AdminAgentChat({ api, aiEnabled }) {
         role: 'assistant',
         content: requestError.status === 404
           ? 'Không tìm thấy API trợ lý trên máy chủ. Hãy kiểm tra backend đã được cập nhật và khởi động lại.'
-          : requestError.message || 'Không thể gửi câu hỏi. Vui lòng thử lại.',
+          : friendlyErrorMessage(requestError, 'Không thể gửi câu hỏi. Vui lòng thử lại.'),
         error: true
       }]);
     } finally {
