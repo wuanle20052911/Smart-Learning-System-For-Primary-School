@@ -10,6 +10,8 @@ const { getAIFeaturesEnabled } = require('../services/aiFeatureSettings');
 const { VERSION: STUDY_PLAN_PROMPT_VERSION, narrateStudyPlan } = require('../services/studyPlanNarration');
 const { recordAIUsage } = require('../services/aiUsage');
 const { buildTeacherRiskStudents } = require('../services/riskAssessment');
+const learningActivityModel = require('../models/learningActivityModel');
+const { getSchoolBreaks } = require('../services/schoolBreaks');
 
 function normalizeAttempt(body = {}) {
   const score = Number(body.score);
@@ -175,7 +177,10 @@ async function analyticsForTeacher(req, res) {
       classes.filter((classItem) => overdueClassIds.has(classItem.id))
         .map(async (classItem) => [classItem.id, await catalogModel.listClassStudents(catalogModel.getSupabaseClient(req.accessToken), classItem.id)])
     );
-    const students = buildTeacherRiskStudents({ attempts, assignments, submissions, rosters, now });
+    const schoolBreaks = await getSchoolBreaks();
+    const activities = await learningActivityModel.listForRisk(
+      learningActivityModel.riskStudentIds(attempts, rosters), now, undefined, schoolBreaks);
+    const students = buildTeacherRiskStudents({ attempts, assignments, submissions, rosters, activities, schoolBreaks, now });
     const { activeAlerts, recentResolvedAlerts } = await riskAlertModel.syncTeacherRiskAlerts(
       catalogModel.getSupabaseClient(req.accessToken),
       req.user.id,

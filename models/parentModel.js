@@ -1,6 +1,23 @@
 const { getSupabaseAdminClient } = require('./supabaseAdminClient');
 const { buildChildInsights } = require('../services/parentInsights');
 const { buildSubmissionReview, buildAttemptReview } = require('../services/answerReview');
+const learningActivityModel = require('./learningActivityModel');
+const { toTimelineItem } = require('../services/learningActivity');
+
+const ACTIVITY_HISTORY_DAYS = 35;
+
+// Bảng learning_activities có thể chưa được tạo (chưa chạy migration 056):
+// khi đó trang phụ huynh vẫn chạy với dữ liệu cũ, chỉ thiếu phần thời gian học.
+async function loadLearningActivities(studentIds, now = Date.now()) {
+  const since = new Date(now - ACTIVITY_HISTORY_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  try {
+    return await learningActivityModel.listSince(studentIds, since, undefined,
+      'student_id,activity_type,duration_seconds,created_at');
+  } catch (error) {
+    if (['42P01', 'PGRST205'].includes(error?.code)) return [];
+    throw error;
+  }
+}
 
 async function fetchAllPages(buildQuery) {
   const rows = [];
@@ -48,7 +65,7 @@ async function getDashboard(parentId) {
   ]);
 
   const classIds = [...new Set(memberships.map((item) => item.class_id))];
-  const [classes, assignments, submissions, alerts, completions] = await Promise.all([
+  const [classes, assignments, submissions, alerts, completions, learningActivities] = await Promise.all([
     classIds.length
       ? fetchAllPages(() => client.from('classes').select('id,name,grade').in('id', classIds).order('id'))
       : Promise.resolve([]),
@@ -74,7 +91,8 @@ async function getDashboard(parentId) {
       .select('student_id,lesson_id,completed_at')
       .in('student_id', visibleStudentIds)
       .order('completed_at', { ascending: false })
-      .order('lesson_id'))
+      .order('lesson_id')),
+    loadLearningActivities(visibleStudentIds)
   ]);
 
   const submissionIds = submissions.map((item) => item.id);
@@ -105,6 +123,7 @@ async function getDashboard(parentId) {
         feedback,
         alerts: alerts.filter((item) => item.student_id === student.id),
         completions: completions.filter((item) => item.student_id === student.id),
+        learningActivities: learningActivities.filter((item) => item.student_id === student.id),
         lessons
       });
     })
@@ -200,6 +219,16 @@ async function getAttemptReview(parentId, studentId, attemptId) {
     total_questions: attempt.total,
     questions: buildAttemptReview(attempt),
     feedback: []
+  };
+}
+
+async function getActivityTimeline(parentId, studentId, { before = null, limit = 30 } = {}) {
+  const client = getSupabaseAdminClient();
+  await assertLinked(client, parentId, studentId);
+  const { items, hasMore } = await learningActivityModel.listForStudent(studentId, { before, limit }, client);
+  return {
+    items: items.map(toTimelineItem),
+    next_before: hasMore && items.length ? items[items.length - 1].created_at : null
   };
 }
 
@@ -403,6 +432,6 @@ async function respondToRequest(parentId, requestId, action) {
 }
 
 module.exports = {
-  getDashboard, getSubmissionReview, getAttemptReview, listLinks, createLink, removeLink,
+  getDashboard, getSubmissionReview, getAttemptReview, getActivityTimeline, listLinks, createLink, removeLink,
   getIncomingRequests, getRequestHistory, unlinkChild, getStudentRequests, createLinkRequest, respondToRequest
 };

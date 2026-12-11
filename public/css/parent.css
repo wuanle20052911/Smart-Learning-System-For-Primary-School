@@ -253,3 +253,21 @@
 @keyframes chat-nudge { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-10deg); } 96% { transform: rotate(8deg); } }
 .topbar .top-actions { display: flex; align-items: center; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .header-chat .parent-icon { animation: none; } }
+.parent-streaks em.up { color: #3c8f68; }
+.parent-streaks em.down { color: #c4561c; }
+.parent-timeline { display: grid; gap: 14px; }
+.parent-timeline-day header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.parent-timeline-day h4 { margin: 0; color: #35567a; font-size: 12.5px; }
+.parent-timeline-day header small { color: #92a0b0; font-size: 10.5px; font-weight: 700; }
+.parent-timeline-day ol { display: grid; margin: 0; padding: 0; list-style: none; border-left: 2px dashed #eadfcf; margin-left: 20px; }
+.parent-timeline-day li { display: grid; grid-template-columns: 38px 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-left: -21px; padding: 7px 2px; }
+.parent-timeline-day time { color: #8291a3; font-size: 10.5px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.parent-timeline-icon { display: grid; width: 28px; height: 28px; place-items: center; border: 2px solid #eadfcf; border-radius: 50%; background: #fffdf8; font-size: 13px; }
+.parent-timeline-day li.type-lesson_complete .parent-timeline-icon { border-color: #a9dec4; background: #f1fbf6; }
+.parent-timeline-day li.type-quiz_attempt .parent-timeline-icon, .parent-timeline-day li.type-assignment_submit .parent-timeline-icon { border-color: #b9daf1; background: #f2f9ff; }
+.parent-timeline-day strong, .parent-timeline-day li small { display: block; }
+.parent-timeline-day strong { overflow: hidden; color: #3a526f; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.parent-timeline-day li small { margin-top: 3px; color: #92a0b0; font-size: 10px; }
+.parent-timeline-more { justify-self: center; padding: 7px 14px; border: 1.5px solid #e2cfa9; border-radius: 10px; background: #fffdf8; color: #8a6430; font: 800 11px 'Quicksand', sans-serif; cursor: pointer; }
+.parent-timeline-more:hover { background: #fff4e3; }
+@media (max-width: 460px) { .parent-timeline-day li { grid-template-columns: 34px 26px minmax(0, 1fr); }.parent-timeline-day li > button { grid-column: 3; justify-self: start; }.parent-timeline-day strong { white-space: normal; } }

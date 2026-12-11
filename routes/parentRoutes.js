@@ -9,6 +9,7 @@ router.use(requireAuth);
 router.get('/dashboard', parentController.parentOnly, parentController.dashboard);
 router.get('/children/:studentId/submissions/:itemId', parentController.parentOnly, parentController.submissionReview);
 router.get('/children/:studentId/attempts/:itemId', parentController.parentOnly, parentController.attemptReview);
+router.get('/children/:studentId/activities', parentController.parentOnly, parentController.activityTimeline);
 router.get('/requests/incoming', parentController.parentOnly, parentController.incomingRequests);
 router.get('/requests/history', parentController.parentOnly, parentController.requestHistory);
 router.delete('/children/:studentId', parentController.parentOnly, parentController.unlinkChild);

@@ -18,6 +18,7 @@ const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const parentRoutes = require('./routes/parentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const reportCardRoutes = require('./routes/reportCardRoutes');
+const learningActivityRoutes = require('./routes/learningActivityRoutes');
 const requireAuth = require('./middleware/requireAuth');
 const { startEmailAutomationSchedule } = require('./services/emailAutomation');
 const { notifyCriticalError } = require('./services/emailNotification');
@@ -126,6 +127,7 @@ app.use('/api/report-cards', reportCardRoutes);
 app.use('/api/catalog', catalogRoutes);
 app.use('/api/questions', questionBankRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/activities', learningActivityRoutes);
 
 async function proxyTts(req, res, suffix) {
   try {

@@ -2,6 +2,8 @@ const { getSupabaseAdminClient } = require('../models/supabaseAdminClient');
 const { syncTeacherRiskAlerts } = require('../models/riskAlertModel');
 const { buildTeacherRiskStudents, shouldNotifyParent } = require('./riskAssessment');
 const { notifyLearningRisk } = require('./emailNotification');
+const learningActivityModel = require('../models/learningActivityModel');
+const { getSchoolBreaks } = require('./schoolBreaks');
 
 const ATTEMPT_FIELDS = 'id,student_id,lesson_id,student_name,student_email,title,score,total,created_at';
 const ASSIGNMENT_FIELDS = 'id,class_id,due_at,published,created_by';
@@ -15,7 +17,7 @@ async function must(query) {
 
 // Đọc dữ liệu của một giáo viên bằng service-role client (giống trang Phân tích,
 // nhưng không cần giáo viên đăng nhập).
-async function loadTeacherData(client, teacherId, now) {
+async function loadTeacherData(client, teacherId, now, schoolBreaks = []) {
   const lessons = await must(client.from('lessons').select('id').eq('created_by', teacherId));
   const lessonIds = lessons.map((lesson) => lesson.id);
   const [attempts, assignments] = await Promise.all([
@@ -46,7 +48,9 @@ async function loadTeacherData(client, teacherId, now) {
     members.filter((member) => member.class_id === classId)
       .map((member) => userById.get(member.student_id) || { id: member.student_id })
   ]);
-  return { attempts, assignments, submissions, rosters };
+  const activities = await learningActivityModel.listForRisk(
+    learningActivityModel.riskStudentIds(attempts, rosters), now, client, schoolBreaks);
+  return { attempts, assignments, submissions, rosters, activities, schoolBreaks };
 }
 
 async function listTeacherIds(client) {
@@ -113,9 +117,10 @@ async function sendLearningRiskAlerts({
   now = Date.now()
 } = {}) {
   const teacherIds = await listTeacherIds(client);
+  const schoolBreaks = await getSchoolBreaks(client);
   const activeAlerts = [];
   for (const teacherId of teacherIds) {
-    const data = await loadTeacherData(client, teacherId, now);
+    const data = await loadTeacherData(client, teacherId, now, schoolBreaks);
     const students = buildTeacherRiskStudents({ ...data, now });
     const result = await syncTeacherRiskAlerts(client, teacherId, students);
     activeAlerts.push(...result.activeAlerts);
