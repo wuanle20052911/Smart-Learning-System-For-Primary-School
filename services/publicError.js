@@ -1,6 +1,8 @@
 // Chuẩn hóa thông báo lỗi trước khi gửi cho người dùng: chỉ giữ thông báo tiếng Việt viết có chủ đích,
 // còn lỗi kỹ thuật (fetch failed, lỗi Supabase/Postgres, stack...) thay bằng câu chung, chi tiết chỉ ghi ở log server.
 
+const { noteHiddenError, noteResponseMessage } = require('./errorLog');
+
 const SERVER_BUSY_MESSAGE = 'Hệ thống đang bận, vui lòng thử lại sau.';
 const REQUEST_FAILED_MESSAGE = 'Không thể thực hiện yêu cầu. Vui lòng kiểm tra lại thông tin và thử lại.';
 
@@ -34,6 +36,7 @@ function publicErrorMessage(error, fallback = REQUEST_FAILED_MESSAGE) {
   const message = messageOf(error);
   if (!isNetworkError(error) && isFriendlyMessage(message)) return message.trim();
   if (error) console.error(`[Lỗi đã ẩn với người dùng] ${fallback}:`, error);
+  noteHiddenError(error);
   if (isNetworkError(error)) return SERVER_BUSY_MESSAGE;
   return isFriendlyMessage(fallback) ? fallback : REQUEST_FAILED_MESSAGE;
 }
@@ -46,10 +49,13 @@ function sanitizeErrorResponses(req, res, next) {
       const { details, stack, hint, ...rest } = body;
       if (typeof rest.error === 'string' && !isFriendlyMessage(rest.error)) {
         console.error(`[API ${res.statusCode}] ${req.method} ${req.originalUrl}: ${rest.error}${details ? ` | ${details}` : ''}`);
+        noteHiddenError(rest.error);
         rest.error = res.statusCode >= 500 || isNetworkError(rest.error) ? SERVER_BUSY_MESSAGE : REQUEST_FAILED_MESSAGE;
       } else if (details || stack || hint) {
         console.error(`[API ${res.statusCode}] ${req.method} ${req.originalUrl}: ${details || stack || hint}`);
+        noteHiddenError(details || stack || hint);
       }
+      if (typeof rest.error === 'string') noteResponseMessage(rest.error);
       return json(rest);
     }
     return json(body);

@@ -1,5 +1,6 @@
 import React from 'react';
 import AdminAuditLog from '../features/teacher/AdminAuditLog.jsx';
+import AdminErrorLog from '../features/teacher/AdminErrorLog.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 
 export default function AdminAuditLogPage({ Brand, api, logout, go }) {
@@ -18,6 +19,7 @@ export default function AdminAuditLogPage({ Brand, api, logout, go }) {
     </aside>
     <section className="admin-main admin-audit-main">
       <AdminAuditLog api={api} />
+      <AdminErrorLog api={api} />
     </section>
   </main>;
 }
