@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import AdminPage from './pages/AdminPage.jsx';
-import AdminAuditLogPage from './pages/AdminAuditLogPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import StudentHomePage from './pages/StudentHomePage.jsx';
@@ -98,7 +97,8 @@ function App() {
   }
   if (path === '/admin/audit-logs') {
     if (role !== 'admin') return <AccessDenied destination={homePath} go={go} />;
-    return <AdminAuditLogPage Brand={Brand} api={api} logout={logout} go={go} />;
+    // Nhật ký nằm ngay trong trang Tổng quan; giữ đường dẫn cũ cho các liên kết đã lưu.
+    return <AdminPage Brand={Brand} api={api} logout={logout} go={go} initialSection="admin-logs" />;
   }
   if (path === '/teacher') {
     if (!['teacher', 'admin'].includes(role)) return <AccessDenied destination={homePath} go={go} />;

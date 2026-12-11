@@ -5,10 +5,12 @@ import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.j
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
 import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
 import AdminSidebar, { scrollToAdminSection } from '../features/admin/AdminSidebar.jsx';
+import AdminAuditLog from '../features/teacher/AdminAuditLog.jsx';
+import AdminErrorLog from '../features/teacher/AdminErrorLog.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
 
-export default function AdminPage({ Brand, api, logout, go, settingsView = false }) {
+export default function AdminPage({ Brand, api, logout, go, settingsView = false, initialSection = '' }) {
   const [data, setData] = useState({ classes: [], teachers: [], students: [] });
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditStatus, setAuditStatus] = useState('');
@@ -47,12 +49,12 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
 
   // Mở từ trang khác qua /admin#muc: chờ trang vẽ xong rồi cuộn tới mục đó.
   useEffect(() => {
-    const target = window.location.hash.slice(1);
+    const target = window.location.hash.slice(1) || initialSection;
     if (settingsView || !target) return undefined;
     // Cuộn lại một lần nữa sau khi dữ liệu tải xong làm các khối phía trên đổi chiều cao.
     const timers = [300, 1200].map((delay) => setTimeout(() => scrollToAdminSection(target, 'auto'), delay));
     return () => timers.forEach(clearTimeout);
-  }, [settingsView]);
+  }, [settingsView, initialSection]);
 
   useEffect(() => {
     document.documentElement.dataset.adminTheme = theme;
@@ -661,6 +663,10 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       </section>
       <div className="admin-governance-grid">
         <AdminSubjectManagement api={api} onError={(title, text) => addNotification(title, text)} />
+      </div>
+      <div className="admin-logs-section" id="admin-logs">
+        <AdminAuditLog api={api} />
+        <AdminErrorLog api={api} />
       </div>
       {toast && <div className="success-modal-backdrop" role="status" onClick={() => setToast('')}><div className="success-modal" role="alert" onClick={(event) => event.stopPropagation()}><div className="success-check">✓</div><h2>Thành công</h2><p>{toast}</p><button type="button" onClick={() => setToast('')}>Đã hiểu</button></div></div>}
     </section>
