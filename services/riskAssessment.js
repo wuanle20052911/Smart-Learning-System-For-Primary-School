@@ -75,4 +75,98 @@ function assessStudentRisk({ attempts, overdueAssignments, submittedOverdueAssig
   };
 }
 
-module.exports = { assessStudentRisk, MIN_SCORE_ATTEMPTS, MIN_OVERDUE_ASSIGNMENTS };
+const RISK_RANK = { Cao: 0, 'Theo dõi': 1, 'Chưa đủ dữ liệu': 2, 'Ổn định': 3 };
+
+// Gom lượt làm bài, bài tập quá hạn và bài nộp của một giáo viên thành danh sách
+// học sinh kèm mức rủi ro. Dùng chung cho trang Phân tích và job cảnh báo hằng ngày.
+// rosters: [[classId, [{ id | student_id, full_name, email }]]]
+function buildTeacherRiskStudents({ attempts = [], assignments = [], submissions = [], rosters = [], now = Date.now() }) {
+  const overdueAssignments = assignments.filter((assignment) => (
+    assignment.published
+    && assignment.class_id
+    && assignment.due_at
+    && new Date(assignment.due_at).getTime() < now
+  ));
+  const relevantClassIds = new Set(overdueAssignments.map((assignment) => assignment.class_id));
+  const byStudent = new Map();
+  attempts.forEach((attempt) => {
+    const current = byStudent.get(attempt.student_id) || {
+      student_id: attempt.student_id,
+      student_name: attempt.student_name || 'Học sinh chưa cập nhật',
+      student_email: attempt.student_email,
+      attempts: [],
+      lastAttemptAt: attempt.created_at
+    };
+    current.attempts.push(attempt);
+    if (new Date(attempt.created_at) > new Date(current.lastAttemptAt)) current.lastAttemptAt = attempt.created_at;
+    byStudent.set(attempt.student_id, current);
+  });
+
+  rosters.filter(([classId]) => relevantClassIds.has(classId)).forEach(([classId, students]) => {
+    (students || []).forEach((student) => {
+      const studentId = student.id || student.student_id;
+      if (!studentId) return;
+      const current = byStudent.get(studentId) || {
+        student_id: studentId,
+        student_name: student.full_name || 'Học sinh chưa cập nhật',
+        student_email: student.email || '',
+        attempts: [],
+        lastAttemptAt: null
+      };
+      if (!current.classIds) current.classIds = new Set();
+      current.classIds.add(classId);
+      byStudent.set(studentId, current);
+    });
+  });
+
+  const submissionsByStudent = new Map();
+  submissions.forEach((submission) => {
+    if (!submissionsByStudent.has(submission.student_id)) submissionsByStudent.set(submission.student_id, new Set());
+    submissionsByStudent.get(submission.student_id).add(submission.assignment_id);
+  });
+
+  return [...byStudent.values()].map((student) => {
+    const classIds = student.classIds || new Set();
+    const studentSubmissions = submissionsByStudent.get(student.student_id) || new Set();
+    const studentOverdue = overdueAssignments.filter((assignment) => classIds.has(assignment.class_id));
+    const completedOverdue = studentOverdue.filter((assignment) => studentSubmissions.has(assignment.id));
+    const assessment = assessStudentRisk({
+      attempts: student.attempts,
+      overdueAssignments: studentOverdue,
+      submittedOverdueAssignments: completedOverdue
+    });
+    const correctAnswers = student.attempts.reduce((sum, attempt) => sum + Number(attempt.score || 0), 0);
+    const totalQuestions = student.attempts.reduce((sum, attempt) => sum + Number(attempt.total || 0), 0);
+    return {
+      student_id: student.student_id,
+      student_name: student.student_name,
+      student_email: student.student_email,
+      attempts: assessment.attempts,
+      averageScore: assessment.averageScore,
+      accuracyRate: totalQuestions ? Math.round(correctAnswers / totalQuestions * 1000) / 10 : null,
+      completionRate: assessment.completionRate,
+      overdueAssignments: assessment.overdueAssignments,
+      missedOverdueAssignments: assessment.missedOverdueAssignments,
+      enoughData: assessment.enoughData,
+      risk: assessment.risk,
+      reasons: assessment.reasons,
+      lastAttemptAt: student.lastAttemptAt
+    };
+  }).sort((a, b) => RISK_RANK[a.risk] - RISK_RANK[b.risk] || (a.averageScore ?? Infinity) - (b.averageScore ?? Infinity));
+}
+
+// Chỉ báo phụ huynh khi cảnh báo mới xuất hiện hoặc tăng từ "Theo dõi" lên "Cao",
+// để không gửi lặp mỗi ngày cho cùng một cảnh báo.
+function shouldNotifyParent(alert) {
+  if (!alert || alert.status !== 'active') return false;
+  if (!alert.parent_notified_level) return true;
+  return alert.parent_notified_level === 'Theo dõi' && alert.risk_level === 'Cao';
+}
+
+module.exports = {
+  assessStudentRisk,
+  buildTeacherRiskStudents,
+  shouldNotifyParent,
+  MIN_SCORE_ATTEMPTS,
+  MIN_OVERDUE_ASSIGNMENTS
+};

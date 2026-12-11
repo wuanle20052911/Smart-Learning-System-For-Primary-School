@@ -32,6 +32,21 @@ async function runWeeklyReports(req, res) {
   }
 }
 
+async function runRiskAlerts(req, res) {
+  try {
+    const { sendLearningRiskAlerts } = require('../services/riskNotification');
+    return res.json(await sendLearningRiskAlerts());
+  } catch (error) {
+    await notifyCriticalError({
+      title: 'Cảnh báo học tập thất bại',
+      message: 'Không thể đánh giá hoặc gửi cảnh báo học tập cho phụ huynh.',
+      context: error.stack || error.message
+    });
+    console.error('Could not run learning-risk parent alerts:', error);
+    return res.status(500).json({ error: 'Không thể gửi cảnh báo học tập cho phụ huynh.' });
+  }
+}
+
 async function sendCriticalTest(req, res) {
   const result = await notifyCriticalError({
     title: 'Kiểm thử cảnh báo nghiêm trọng',
@@ -44,4 +59,4 @@ async function sendCriticalTest(req, res) {
   return res.json({ sent: true });
 }
 
-module.exports = { runReminders, runWeeklyReports, sendCriticalTest };
+module.exports = { runReminders, runWeeklyReports, runRiskAlerts, sendCriticalTest };

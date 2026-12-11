@@ -128,6 +128,19 @@ async function notifyAccountCreated({ email, fullName, role, password, loginUrl 
   });
 }
 
+async function notifyLearningRisk({ parentEmail, parentName, studentName, teacherName, riskLevel, reasons = [] }) {
+  const isHigh = riskLevel === 'Cao';
+  const headline = isHigh
+    ? `${studentName} đang cần được quan tâm thêm trong việc học`
+    : `Giáo viên đang theo dõi thêm việc học của ${studentName}`;
+  const reasonLines = reasons.length ? reasons : ['Kết quả học tập gần đây có dấu hiệu đi xuống.'];
+  return sendTo(parentEmail, {
+    subject: `[SmartLearning] ${isHigh ? 'Cảnh báo' : 'Lưu ý'} học tập: ${studentName}`,
+    text: `Xin chào ${parentName || 'quý phụ huynh'},\n\n${headline}.\nMức cảnh báo: ${riskLevel}\n\nLý do:\n${reasonLines.map((reason) => `- ${reason}`).join('\n')}\n\nGiáo viên phụ trách: ${teacherName || 'Giáo viên'}\nPhụ huynh có thể đăng nhập SmartLearning để xem chi tiết và nhắn tin trao đổi với giáo viên. Hãy trò chuyện nhẹ nhàng, động viên con nhé.`,
+    html: `<p>Xin chào <strong>${escapeHtml(parentName || 'quý phụ huynh')}</strong>,</p><p><strong>${escapeHtml(headline)}.</strong></p><p>Mức cảnh báo: <strong style="color:${isHigh ? '#b42318' : '#b54708'}">${escapeHtml(riskLevel)}</strong></p><p>Lý do:</p><ul>${reasonLines.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('')}</ul><p>Giáo viên phụ trách: ${escapeHtml(teacherName || 'Giáo viên')}</p><p>Phụ huynh có thể đăng nhập SmartLearning để xem chi tiết và nhắn tin trao đổi với giáo viên. Hãy trò chuyện nhẹ nhàng, động viên con nhé.</p>`
+  });
+}
+
 async function notifyCriticalError({ title, message, context }) {
   const to = String(process.env.GMAIL_CRITICAL_TO || process.env.GMAIL_NOTIFICATION_TO || '').trim();
   const { user, appPassword } = getMailConfig();
@@ -150,5 +163,5 @@ async function notifyCriticalError({ title, message, context }) {
 module.exports = {
   getMailConfig, escapeHtml, notifyMessage, sendEmail, sendTo,
   notifyNewAssignment, notifyIncompleteAssignment, notifyLearningReport,
-  notifyAccountCreated, notifyCriticalError
+  notifyLearningRisk, notifyAccountCreated, notifyCriticalError
 };

@@ -17,6 +17,7 @@ router.get('/ai-usage', aiUsageController.getSummary);
 router.post('/agent/chat', adminAgentController.chat);
 router.post('/email/reminders', emailAutomationController.runReminders);
 router.post('/email/weekly-reports', emailAutomationController.runWeeklyReports);
+router.post('/email/risk-alerts', emailAutomationController.runRiskAlerts);
 router.post('/email/critical-test', emailAutomationController.sendCriticalTest);
 
 module.exports = router;

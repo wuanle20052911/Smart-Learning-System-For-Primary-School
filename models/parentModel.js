@@ -65,7 +65,7 @@ async function getDashboard(parentId) {
       .order('submitted_at', { ascending: false })
       .order('id')),
     fetchAllPages(() => client.from('risk_alerts')
-      .select('id,student_id,risk_level,reason,last_seen_at')
+      .select('id,student_id,risk_level,reason,first_seen_at,last_seen_at')
       .in('student_id', visibleStudentIds)
       .eq('status', 'active')
       .order('last_seen_at', { ascending: false })

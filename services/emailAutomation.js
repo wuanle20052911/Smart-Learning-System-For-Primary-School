@@ -199,6 +199,18 @@ function startEmailAutomationSchedule() {
         context: error.stack || error.message
       });
     }
+    // Chạy riêng để lỗi của nhắc nhở không chặn cảnh báo học tập và ngược lại.
+    try {
+      const { sendLearningRiskAlerts } = require('./riskNotification');
+      await sendLearningRiskAlerts();
+    } catch (error) {
+      const { notifyCriticalError } = require('./emailNotification');
+      await notifyCriticalError({
+        title: 'Learning-risk alerts failed',
+        message: 'Không thể đánh giá hoặc gửi cảnh báo học tập cho phụ huynh.',
+        context: error.stack || error.message
+      });
+    }
   };
 
   const now = new Date();

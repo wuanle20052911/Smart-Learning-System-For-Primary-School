@@ -85,6 +85,7 @@
 .parent-attention.high { border-color: #eda08f; background: #fff2ee; }
 .parent-attention > span { font-size: 22px; line-height: 1.2; }
 .parent-attention strong { display: block; color: #8c4a22; font-size: 13px; }
+.parent-attention-new { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #d92d20; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; vertical-align: 1px; }
 .parent-attention p { margin: 4px 0 0; color: #7a5a3c; font-size: 12px; line-height: 1.5; }
 .parent-attention small { display: block; margin-top: 6px; color: #9a856c; font-size: 10px; }
 .parent-review-open { padding: 6px 10px; border: 1.5px solid #3e94cb; border-radius: 9px; background: #f2f9ff; color: #2f6f9f; font: 800 10px 'Quicksand', sans-serif; cursor: pointer; white-space: nowrap; }
