@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: So sánh số lớn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: So sánh số lớn",
+      "subtitle": "Toán Lớp 4 • Bài 14 (Tiết 31, 32: So sánh các số có nhiều chữ số)",
+      "icon": "⚖️",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Cuộc thi cân thóc",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Nhà tớ thu \u003cb>1 250 300\u003c/b> hạt thóc, nhà Sửu thu \u003cb>1 250 030\u003c/b> hạt. Nhà ai nhiều hơn hả Tí?"
+            },
+            {
+              "who": "ti",
+              "text": "Đầu tiên so \u003cb>số chữ số\u003c/b>. Nếu bằng nhau thì so \u003cb>từng hàng từ trái sang phải\u003c/b>!"
+            }
+          ],
+          "visual": {
+            "type": "compare",
+            "a": "1 250 300",
+            "b": "1 250 030"
+          }
+        },
+        {
+          "title": "Bí kíp so sánh",
+          "tips": [
+            "So \u003cb>số chữ số\u003c/b>: số nhiều chữ số hơn thì lớn hơn",
+            "Nếu bằng nhau, so \u003cb>từng hàng từ trái sang phải\u003c/b>",
+            "Ở hàng khác nhau đầu tiên, chữ số nào lớn hơn thì số đó \u003cb>lớn hơn\u003c/b>"
+          ],
+          "note": "1 250 300 > 1 250 030 vì ở hàng trăm 3 > 0."
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Bốn thử thách so sánh số lớn đang chờ. Bắt đầu thôi!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🔍",
+          "title": "Từng bước so sánh",
+          "desc": "So sánh 1 250 300 và 1 250 030 theo quy tắc.",
+          "story": "Cùng làm từng bước để biết nhà ai thu được nhiều thóc hơn: \u003cb>1 250 300\u003c/b> hay \u003cb>1 250 030\u003c/b>?",
+          "steps": [
+            {
+              "statement": "Đếm số chữ số",
+              "question": "Hai số 1 250 300 và 1 250 030 có số chữ số thế nào?",
+              "options": [
+                {
+                  "label": "Cùng có 7 chữ số",
+                  "correct": true
+                },
+                {
+                  "label": "Số thứ nhất nhiều chữ số hơn"
+                },
+                {
+                  "label": "Số thứ hai nhiều chữ số hơn"
+                }
+              ],
+              "log": "Cùng có 7 chữ số",
+              "hint": "Đếm từng chữ số của mỗi số.",
+              "visual": {
+                "type": "compare",
+                "a": "1 250 300",
+                "b": "1 250 030"
+              }
+            },
+            {
+              "statement": "Hàng khác nhau đầu tiên",
+              "question": "So từ trái sang phải, hai số khác nhau đầu tiên ở hàng nào?",
+              "options": [
+                {
+                  "label": "Hàng trăm",
+                  "correct": true
+                },
+                {
+                  "label": "Hàng chục"
+                },
+                {
+                  "label": "Hàng nghìn"
+                }
+              ],
+              "log": "Khác nhau ở hàng trăm: 3 và 0",
+              "hint": "Các hàng triệu, trăm nghìn, chục nghìn, nghìn đều giống nhau.",
+              "visual": {
+                "type": "compare",
+                "a": "1 250 300",
+                "b": "1 250 030"
+              }
+            },
+            {
+              "statement": "Kết luận",
+              "question": "Vậy số nào lớn hơn?",
+              "options": [
+                {
+                  "label": "1 250 300",
+                  "correct": true
+                },
+                {
+                  "label": "1 250 030"
+                },
+                {
+                  "label": "Hai số bằng nhau"
+                }
+              ],
+              "log": "1 250 300 > 1 250 030",
+              "hint": "Ở hàng trăm: 3 > 0.",
+              "visual": {
+                "type": "compare",
+                "a": "1 250 300",
+                "b": "1 250 030"
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "✏️",
+          "title": "Điền dấu",
+          "desc": "Chọn dấu >, \u003c hoặc = cho từng cặp số.",
+          "story": "Thầy đồ ra bài: điền dấu \u003cb>&gt;, &lt;, =\u003c/b> vào ô trống.",
+          "steps": [
+            {
+              "statement": "890 000 … 899 999",
+              "question": "Chọn dấu thích hợp: 890 000 \u003cb>□\u003c/b> 899 999",
+              "options": [
+                {
+                  "label": "\u003c",
+                  "correct": true
+                },
+                {
+                  "label": ">"
+                },
+                {
+                  "label": "="
+                }
+              ],
+              "log": "890 000 \u003c 899 999",
+              "hint": "Cùng 6 chữ số; hàng trăm nghìn và chục nghìn giống nhau, đến hàng nghìn thì 0 \u003c 9.",
+              "visual": {
+                "type": "compare",
+                "a": "890 000",
+                "b": "899 999"
+              }
+            },
+            {
+              "statement": "12 500 000 … 12 050 000",
+              "question": "Chọn dấu thích hợp: 12 500 000 \u003cb>□\u003c/b> 12 050 000",
+              "options": [
+                {
+                  "label": ">",
+                  "correct": true
+                },
+                {
+                  "label": "\u003c"
+                },
+                {
+                  "label": "="
+                }
+              ],
+              "log": "12 500 000 > 12 050 000",
+              "hint": "Cùng 8 chữ số. Ở hàng trăm nghìn: 5 > 0.",
+              "visual": {
+                "type": "compare",
+                "a": "12 500 000",
+                "b": "12 050 000"
+              }
+            },
+            {
+              "statement": "999 999 … 1 000 000",
+              "question": "Chọn dấu thích hợp: 999 999 \u003cb>□\u003c/b> 1 000 000",
+              "options": [
+                {
+                  "label": "\u003c",
+                  "correct": true
+                },
+                {
+                  "label": ">"
+                },
+                {
+                  "label": "="
+                }
+              ],
+              "log": "999 999 \u003c 1 000 000",
+              "hint": "999 999 có 6 chữ số, 1 000 000 có 7 chữ số.",
+              "visual": {
+                "type": "compare",
+                "a": "999 999",
+                "b": "1 000 000"
+              }
+            },
+            {
+              "statement": "4 060 000 … 4 060 000",
+              "question": "Chọn dấu thích hợp: 4 060 000 \u003cb>□\u003c/b> 4 060 000",
+              "options": [
+                {
+                  "label": "=",
+                  "correct": true
+                },
+                {
+                  "label": ">"
+                },
+                {
+                  "label": "\u003c"
+                }
+              ],
+              "log": "4 060 000 = 4 060 000",
+              "hint": "Hai số giống hệt nhau ở mọi hàng.",
+              "visual": {
+                "type": "compare",
+                "a": "4 060 000",
+                "b": "4 060 000"
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "📈",
+          "title": "Sắp xếp tăng dần",
+          "desc": "Xếp các số từ bé đến lớn.",
+          "story": "Ba kho thóc có \u003cb>5 600 000\u003c/b>, \u003cb>560 000\u003c/b> và \u003cb>5 060 000\u003c/b> hạt. Xếp từ bé đến lớn nhé!",
+          "steps": [
+            {
+              "statement": "Số ít chữ số nhất",
+              "question": "Số nào có \u003cb>ít chữ số nhất\u003c/b>, nên bé nhất?",
+              "options": [
+                {
+                  "label": "560 000",
+                  "correct": true
+                },
+                {
+                  "label": "5 600 000"
+                },
+                {
+                  "label": "5 060 000"
+                }
+              ],
+              "log": "560 000 bé nhất",
+              "hint": "Số có 6 chữ số bé hơn số có 7 chữ số.",
+              "visual": {
+                "type": "numbers",
+                "items": [
+                  "5 600 000",
+                  "560 000",
+                  "5 060 000"
+                ]
+              }
+            },
+            {
+              "statement": "Xếp tăng dần",
+              "question": "Bấm các số theo thứ tự \u003cb>từ bé đến lớn\u003c/b>:",
+              "order": {
+                "items": [
+                  "5 600 000",
+                  "560 000",
+                  "5 060 000"
+                ],
+                "answer": [
+                  "560 000",
+                  "5 060 000",
+                  "5 600 000"
+                ],
+                "separator": "\u003c"
+              },
+              "log": "560 000 \u003c 5 060 000 \u003c 5 600 000",
+              "hint": "So hàng trăm nghìn của hai số có 7 chữ số: 0 \u003c 6."
+            },
+            {
+              "statement": "Xếp tăng dần (khó hơn)",
+              "question": "Bấm các số theo thứ tự \u003cb>từ bé đến lớn\u003c/b>:",
+              "order": {
+                "items": [
+                  "3 200 000",
+                  "302 000",
+                  "3 020 000",
+                  "320 000"
+                ],
+                "answer": [
+                  "302 000",
+                  "320 000",
+                  "3 020 000",
+                  "3 200 000"
+                ],
+                "separator": "\u003c"
+              },
+              "log": "302 000 \u003c 320 000 \u003c 3 020 000 \u003c 3 200 000",
+              "hint": "Chia hai nhóm: số có 6 chữ số và số có 7 chữ số, rồi so từng nhóm."
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "📉",
+          "title": "Sắp xếp giảm dần",
+          "desc": "Xếp các số từ lớn đến bé.",
+          "story": "Nhà vua muốn biết kho nào nhiều nhất: \u003cb>8 250 000\u003c/b>, \u003cb>8 205 000\u003c/b>, \u003cb>8 025 000\u003c/b>.",
+          "steps": [
+            {
+              "statement": "Số lớn nhất",
+              "question": "Số nào \u003cb>lớn nhất\u003c/b>?",
+              "options": [
+                {
+                  "label": "8 250 000",
+                  "correct": true
+                },
+                {
+                  "label": "8 205 000"
+                },
+                {
+                  "label": "8 025 000"
+                }
+              ],
+              "log": "8 250 000 lớn nhất",
+              "hint": "Cùng 7 chữ số, so hàng trăm nghìn: 2, 2, 0; rồi so hàng chục nghìn.",
+              "visual": {
+                "type": "numbers",
+                "items": [
+                  "8 250 000",
+                  "8 205 000",
+                  "8 025 000"
+                ]
+              }
+            },
+            {
+              "statement": "Xếp giảm dần",
+              "question": "Bấm các số theo thứ tự \u003cb>từ lớn đến bé\u003c/b>:",
+              "order": {
+                "items": [
+                  "8 025 000",
+                  "8 250 000",
+                  "8 205 000"
+                ],
+                "answer": [
+                  "8 250 000",
+                  "8 205 000",
+                  "8 025 000"
+                ],
+                "separator": ">"
+              },
+              "log": "8 250 000 > 8 205 000 > 8 025 000",
+              "hint": "Bắt đầu từ số lớn nhất."
+            },
+            {
+              "statement": "Xếp giảm dần (khó hơn)",
+              "question": "Bấm các số theo thứ tự \u003cb>từ lớn đến bé\u003c/b>:",
+              "order": {
+                "items": [
+                  "45 060 000",
+                  "46 500 000",
+                  "45 600 000"
+                ],
+                "answer": [
+                  "46 500 000",
+                  "45 600 000",
+                  "45 060 000"
+                ],
+                "separator": ">"
+              },
+              "log": "46 500 000 > 45 600 000 > 45 060 000",
+              "hint": "So hàng triệu trước: 6 > 5."
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Số trong lớp triệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Số trong lớp triệu",
+      "subtitle": "Toán Lớp 4 • Bài 12 (Tiết 26, 27, 28: Các số trong phạm vi lớp triệu)",
+      "icon": "🏦",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Ngân khố nhà vua",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Ngân khố nhà vua có \u003cb>12 345 678\u003c/b> đồng tiền! Số dài thế này đọc sao nổi?"
+            },
+            {
+              "who": "ti",
+              "text": "Dễ thôi! Tách số thành \u003cb>từng nhóm 3 chữ số\u003c/b> từ phải sang: lớp đơn vị, lớp nghìn, lớp triệu."
+            }
+          ],
+          "visual": {
+            "type": "place",
+            "number": "12 345 678",
+            "highlight": []
+          }
+        },
+        {
+          "title": "Bí kíp đọc số lớn",
+          "tips": [
+            "Tách số thành \u003cb>nhóm 3 chữ số\u003c/b> từ phải sang trái",
+            "Đọc \u003cb>lớp triệu\u003c/b> rồi thêm chữ “triệu”",
+            "Đọc \u003cb>lớp nghìn\u003c/b> rồi thêm chữ “nghìn”",
+            "Đọc \u003cb>lớp đơn vị\u003c/b> cuối cùng"
+          ],
+          "note": "12 345 678: Mười hai triệu ba trăm bốn mươi lăm nghìn sáu trăm bảy mươi tám."
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Cùng tớ kiểm kê ngân khố qua bốn thử thách nào!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🧩",
+          "title": "Tách lớp số",
+          "desc": "Tìm lớp triệu, lớp nghìn, lớp đơn vị của 45 800 206.",
+          "story": "Rương vàng thứ nhất có \u003cb>45 800 206\u003c/b> đồng. Hãy tách số này thành từng lớp.",
+          "steps": [
+            {
+              "statement": "Lớp triệu",
+              "question": "Lớp triệu của số 45 800 206 là:",
+              "options": [
+                {
+                  "label": "45",
+                  "correct": true
+                },
+                {
+                  "label": "458"
+                },
+                {
+                  "label": "4"
+                }
+              ],
+              "log": "Lớp triệu: 45",
+              "hint": "Tách nhóm 3 chữ số từ phải sang, phần còn lại bên trái là lớp triệu.",
+              "visual": {
+                "type": "place",
+                "number": "45 800 206",
+                "highlight": [
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "statement": "Lớp nghìn",
+              "question": "Lớp nghìn của số 45 800 206 là:",
+              "options": [
+                {
+                  "label": "800",
+                  "correct": true
+                },
+                {
+                  "label": "80"
+                },
+                {
+                  "label": "458"
+                }
+              ],
+              "log": "Lớp nghìn: 800",
+              "hint": "Lớp nghìn là nhóm 3 chữ số ở giữa.",
+              "visual": {
+                "type": "place",
+                "number": "45 800 206",
+                "highlight": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "statement": "Lớp đơn vị",
+              "question": "Lớp đơn vị của số 45 800 206 là:",
+              "options": [
+                {
+                  "label": "206",
+                  "correct": true
+                },
+                {
+                  "label": "26"
+                },
+                {
+                  "label": "620"
+                }
+              ],
+              "log": "Lớp đơn vị: 206",
+              "hint": "Lớp đơn vị là 3 chữ số cuối cùng bên phải.",
+              "visual": {
+                "type": "place",
+                "number": "45 800 206",
+                "highlight": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "🗣️",
+          "title": "Đọc số",
+          "desc": "Đọc đúng các số trong lớp triệu.",
+          "story": "Quan coi kho đọc sổ sách: \u003cb>12 345 678\u003c/b>, \u003cb>15 006 230\u003c/b>, \u003cb>42 500 018\u003c/b>. Dần Béo đọc thử nhé!",
+          "steps": [
+            {
+              "statement": "Đọc 12 345 678",
+              "question": "Số \u003cb>12 345 678\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Mười hai triệu ba trăm bốn mươi lăm nghìn sáu trăm bảy mươi tám",
+                  "correct": true
+                },
+                {
+                  "label": "Một trăm hai mươi ba triệu bốn trăm năm mươi sáu nghìn bảy mươi tám"
+                },
+                {
+                  "label": "Mười hai nghìn ba trăm bốn mươi lăm triệu sáu trăm bảy mươi tám"
+                }
+              ],
+              "log": "Mười hai triệu ba trăm bốn mươi lăm nghìn sáu trăm bảy mươi tám",
+              "hint": "Lớp triệu là 12, lớp nghìn là 345, lớp đơn vị là 678.",
+              "visual": {
+                "type": "place",
+                "number": "12 345 678",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Đọc 15 006 230",
+              "question": "Số \u003cb>15 006 230\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Mười lăm triệu không trăm linh sáu nghìn hai trăm ba mươi",
+                  "correct": true
+                },
+                {
+                  "label": "Một trăm năm mươi triệu sáu nghìn hai trăm ba mươi"
+                },
+                {
+                  "label": "Mười lăm triệu không trăm sáu mươi nghìn hai trăm ba mươi"
+                }
+              ],
+              "log": "Mười lăm triệu không trăm linh sáu nghìn hai trăm ba mươi",
+              "hint": "Lớp nghìn là 006: đọc “không trăm linh sáu nghìn”.",
+              "visual": {
+                "type": "place",
+                "number": "15 006 230",
+                "highlight": []
+              }
+            },
+            {
+              "statement": "Đọc 42 500 018",
+              "question": "Số \u003cb>42 500 018\u003c/b> đọc là:",
+              "options": [
+                {
+                  "label": "Bốn mươi hai triệu năm trăm nghìn không trăm mười tám",
+                  "correct": true
+                },
+                {
+                  "label": "Bốn mươi hai triệu năm mươi nghìn không trăm mười tám"
+                },
+                {
+                  "label": "Bốn trăm hai mươi lăm triệu không trăm mười tám"
+                }
+              ],
+              "log": "Bốn mươi hai triệu năm trăm nghìn không trăm mười tám",
+              "hint": "Lớp nghìn là 500, lớp đơn vị là 018.",
+              "visual": {
+                "type": "place",
+                "number": "42 500 018",
+                "highlight": []
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "✍️",
+          "title": "Viết số",
+          "desc": "Nghe đọc rồi viết thành số trong lớp triệu.",
+          "story": "Nhà vua đọc số tiền thưởng, Dần Béo phải \u003cb>viết thành số\u003c/b> thật chính xác.",
+          "steps": [
+            {
+              "statement": "Hai mươi ba triệu bốn trăm nghìn mười hai",
+              "question": "Viết số: \u003cb>Hai mươi ba triệu bốn trăm nghìn mười hai\u003c/b>.",
+              "options": [
+                {
+                  "label": "23 400 012",
+                  "correct": true
+                },
+                {
+                  "label": "23 400 120"
+                },
+                {
+                  "label": "23 040 012"
+                }
+              ],
+              "log": "23 400 012",
+              "hint": "Lớp triệu 23, lớp nghìn 400, lớp đơn vị “mười hai” viết là 012."
+            },
+            {
+              "statement": "Chín triệu",
+              "question": "Viết số: \u003cb>Chín triệu\u003c/b>.",
+              "options": [
+                {
+                  "label": "9 000 000",
+                  "correct": true
+                },
+                {
+                  "label": "900 000"
+                },
+                {
+                  "label": "90 000 000"
+                }
+              ],
+              "log": "9 000 000",
+              "hint": "Lớp nghìn và lớp đơn vị đều là 000."
+            },
+            {
+              "statement": "Ba mươi lăm triệu bảy nghìn",
+              "question": "Viết số: \u003cb>Ba mươi lăm triệu bảy nghìn\u003c/b>.",
+              "options": [
+                {
+                  "label": "35 007 000",
+                  "correct": true
+                },
+                {
+                  "label": "35 700 000"
+                },
+                {
+                  "label": "35 070 000"
+                }
+              ],
+              "log": "35 007 000",
+              "hint": "Lớp nghìn “bảy nghìn” viết là 007."
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "🔍",
+          "title": "Xác định từng lớp",
+          "desc": "Tách lớp các số 72 408 315 và 90 005 420.",
+          "story": "Hai rương vàng cuối cùng có \u003cb>72 408 315\u003c/b> và \u003cb>90 005 420\u003c/b> đồng. Xác định từng lớp nhé!",
+          "steps": [
+            {
+              "statement": "Lớp triệu của 72 408 315",
+              "question": "Lớp triệu của số 72 408 315 là:",
+              "options": [
+                {
+                  "label": "72",
+                  "correct": true
+                },
+                {
+                  "label": "724"
+                },
+                {
+                  "label": "7"
+                }
+              ],
+              "log": "Lớp triệu: 72",
+              "hint": "Phần bên trái, trước hai nhóm 3 chữ số.",
+              "visual": {
+                "type": "place",
+                "number": "72 408 315",
+                "highlight": [
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "statement": "Lớp nghìn của 72 408 315",
+              "question": "Lớp nghìn của số 72 408 315 là:",
+              "options": [
+                {
+                  "label": "408",
+                  "correct": true
+                },
+                {
+                  "label": "315"
+                },
+                {
+                  "label": "240"
+                }
+              ],
+              "log": "Lớp nghìn: 408",
+              "hint": "Nhóm 3 chữ số ở giữa.",
+              "visual": {
+                "type": "place",
+                "number": "72 408 315",
+                "highlight": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "statement": "Lớp đơn vị của 72 408 315",
+              "question": "Lớp đơn vị của số 72 408 315 là:",
+              "options": [
+                {
+                  "label": "315",
+                  "correct": true
+                },
+                {
+                  "label": "408"
+                },
+                {
+                  "label": "153"
+                }
+              ],
+              "log": "Lớp đơn vị: 315",
+              "hint": "Ba chữ số cuối cùng.",
+              "visual": {
+                "type": "place",
+                "number": "72 408 315",
+                "highlight": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "statement": "Lớp triệu của 90 005 420",
+              "question": "Lớp triệu của số 90 005 420 là:",
+              "options": [
+                {
+                  "label": "90",
+                  "correct": true
+                },
+                {
+                  "label": "900"
+                },
+                {
+                  "label": "9"
+                }
+              ],
+              "log": "Lớp triệu: 90",
+              "hint": "Phần bên trái, trước hai nhóm 3 chữ số.",
+              "visual": {
+                "type": "place",
+                "number": "90 005 420",
+                "highlight": [
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "statement": "Lớp nghìn của 90 005 420",
+              "question": "Lớp nghìn của số 90 005 420 gồm các chữ số:",
+              "options": [
+                {
+                  "label": "005",
+                  "correct": true
+                },
+                {
+                  "label": "054"
+                },
+                {
+                  "label": "900"
+                }
+              ],
+              "log": "Lớp nghìn: 005",
+              "hint": "Nhóm 3 chữ số ở giữa, kể cả các chữ số 0.",
+              "visual": {
+                "type": "place",
+                "number": "90 005 420",
+                "highlight": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -17,10 +17,15 @@ test('every catalog game has a unique slug and an existing HTML file', () => {
 test('lesson catalog keeps even-odd street, number comparison and the Trang Ti grade 4 games', () => {
   const lessonGames = [
     'phan-loai-chan-le', 'so-sanh-so',
-    'trang-ti-bieu-thuc-chua-chu', 'trang-ti-giai-toan-nhieu-buoc', 'trang-ti-luyen-tap-chung'
+    'trang-ti-bieu-thuc-chua-chu', 'trang-ti-giai-toan-nhieu-buoc', 'trang-ti-luyen-tap-chung',
+    'trang-ti-do-goc', 'trang-ti-goc-nhon-tu-bet', 'trang-ti-on-tap-goc',
+    'trang-ti-so-sau-chu-so', 'trang-ti-lop-trieu', 'trang-ti-lam-tron-so',
+    'trang-ti-so-sanh-so-lon', 'trang-ti-day-so-tu-nhien'
   ];
   assert.deepEqual(catalog.map((game) => game.slug), lessonGames);
-  assert.deepEqual(normalizeGameSlugs(lessonGames), lessonGames);
+  const angleGames = ['trang-ti-do-goc', 'trang-ti-goc-nhon-tu-bet', 'trang-ti-on-tap-goc'];
+  assert.deepEqual(normalizeGameSlugs(angleGames), angleGames);
+  assert.throws(() => normalizeGameSlugs(lessonGames), /tối đa 6/);
   const assignmentGames = [
     'sap-xep-so-tang-dan', 'giai-ma-hang-so', 'match-up', 'gameshow',
     'open-box', 'digit-arrange', 'flash-cards'

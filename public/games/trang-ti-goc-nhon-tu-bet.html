@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Góc nhọn, góc tù, góc bẹt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Góc nhọn, góc tù, góc bẹt",
+      "subtitle": "Toán Lớp 4 • Bài 8 (Tiết 16, 17, 18: Góc nhọn, góc tù, góc bẹt)",
+      "icon": "📐",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Góc nào cũng giống nhau?",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Tí ơi, góc nào trông cũng như nhau, sao thầy lại đặt nhiều tên thế?"
+            },
+            {
+              "who": "ti",
+              "text": "Khác nhau đấy! Có bốn loại góc thường gặp: \u003cb>nhọn, vuông, tù và bẹt\u003c/b>. Ta nhìn số đo để gọi tên."
+            }
+          ],
+          "visual": {
+            "type": "angles",
+            "items": [
+              {
+                "deg": 35,
+                "name": "Góc nhọn",
+                "note": "\u003c 90°"
+              },
+              {
+                "deg": 90,
+                "name": "Góc vuông",
+                "note": "= 90°"
+              },
+              {
+                "deg": 125,
+                "name": "Góc tù",
+                "note": "90° → 180°"
+              },
+              {
+                "deg": 180,
+                "name": "Góc bẹt",
+                "note": "= 180°"
+              }
+            ]
+          }
+        },
+        {
+          "title": "Bảng bốn loại góc",
+          "tips": [
+            "\u003cb>Góc nhọn\u003c/b>: nhỏ hơn 90°",
+            "\u003cb>Góc vuông\u003c/b>: bằng 90°",
+            "\u003cb>Góc tù\u003c/b>: lớn hơn 90° và nhỏ hơn 180°",
+            "\u003cb>Góc bẹt\u003c/b>: bằng 180°"
+          ],
+          "note": "Mẹo: Nhọn → nhỏ hơn góc vuông. Tù → lớn hơn góc vuông. Bẹt → thẳng hàng."
+        },
+        {
+          "title": "Bốn bước vẽ góc",
+          "tips": [
+            "Vẽ \u003cb>một tia\u003c/b>",
+            "Đặt \u003cb>thước đo góc\u003c/b>",
+            "\u003cb>Đánh dấu\u003c/b> số đo",
+            "Kẻ \u003cb>tia còn lại\u003c/b>"
+          ],
+          "note": "Vẽ xong, nhìn số đo để gọi tên loại góc vừa vẽ."
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Bốn thử thách về các loại góc đang chờ. Xuất phát thôi!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🔺",
+          "title": "Nhận biết loại góc",
+          "desc": "Gọi tên góc 35°, 90°, 125° và 180°.",
+          "story": "Thầy đồ vẽ bốn góc lên bảng: \u003cb>35°, 90°, 125°, 180°\u003c/b>. Hãy gọi tên từng góc.",
+          "steps": [
+            {
+              "statement": "Góc 35° là",
+              "question": "Góc \u003cb>35°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc nhọn",
+                  "correct": true
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "35° → góc nhọn",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 35,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 90° là",
+              "question": "Góc \u003cb>90°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc vuông",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "90° → góc vuông",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 90,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 125° là",
+              "question": "Góc \u003cb>125°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc tù",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "125° → góc tù",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 125,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 180° là",
+              "question": "Góc \u003cb>180°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc bẹt",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                }
+              ],
+              "log": "180° → góc bẹt",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 180,
+                "showValue": true,
+                "letters": false
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "🏡",
+          "title": "Góc trong đời sống",
+          "desc": "Tìm các loại góc quanh làng cùng Dần Béo.",
+          "story": "Trạng Tí dẫn Dần Béo đi quanh làng để tìm \u003cb>các loại góc\u003c/b> trên đồ vật.",
+          "steps": [
+            {
+              "statement": "Đầu mũi tên",
+              "question": "Góc ở \u003cb>đầu mũi tên\u003c/b> là góc gì?",
+              "options": [
+                {
+                  "label": "Góc nhọn",
+                  "correct": true
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "Đầu mũi tên: góc nhọn",
+              "hint": "Đầu mũi tên rất nhọn, nhỏ hơn góc vuông."
+            },
+            {
+              "statement": "Góc quyển sách",
+              "question": "Góc ở \u003cb>góc quyển sách\u003c/b> là góc gì?",
+              "options": [
+                {
+                  "label": "Góc vuông",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "Góc quyển sách: góc vuông",
+              "hint": "Góc quyển sách vừa khít với góc ê-ke."
+            },
+            {
+              "statement": "Cánh cửa mở rộng",
+              "question": "Cánh cửa \u003cb>mở rộng\u003c/b> tạo với tường một góc gì?",
+              "options": [
+                {
+                  "label": "Góc tù",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "Cửa mở rộng: góc tù",
+              "hint": "Cửa mở rộng hơn góc vuông nhưng chưa thẳng hàng."
+            },
+            {
+              "statement": "Đường thẳng",
+              "question": "Hai tia nằm trên \u003cb>một đường thẳng\u003c/b> tạo thành góc gì?",
+              "options": [
+                {
+                  "label": "Góc bẹt",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                }
+              ],
+              "log": "Đường thẳng: góc bẹt",
+              "hint": "Hai cạnh thẳng hàng thì góc bằng 180°."
+            },
+            {
+              "statement": "Đồ vật có góc vuông",
+              "question": "Đồ vật nào có \u003cb>góc vuông\u003c/b>?",
+              "options": [
+                {
+                  "label": "Viên gạch",
+                  "correct": true
+                },
+                {
+                  "label": "Đầu mũi tên"
+                },
+                {
+                  "label": "Cánh cửa mở rộng"
+                }
+              ],
+              "log": "Viên gạch có góc vuông",
+              "hint": "Hãy nghĩ tới đồ vật có góc giống góc quyển sách, mặt bàn."
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "⚡",
+          "title": "Phân loại nhanh",
+          "desc": "Nhìn số đo, gọi tên góc thật nhanh.",
+          "story": "Dần Béo đo được năm góc: \u003cb>50°, 89°, 100°, 170°, 180°\u003c/b>. Hãy phân loại giúp bạn!",
+          "steps": [
+            {
+              "statement": "Góc 50° là",
+              "question": "Góc \u003cb>50°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc nhọn",
+                  "correct": true
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "50° → góc nhọn",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 50,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 89° là",
+              "question": "Góc \u003cb>89°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc nhọn",
+                  "correct": true
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "89° → góc nhọn",
+              "hint": "89° vẫn nhỏ hơn 90° một chút, nên chưa phải góc vuông.",
+              "visual": {
+                "type": "angle",
+                "deg": 89,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 100° là",
+              "question": "Góc \u003cb>100°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc tù",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "100° → góc tù",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 100,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 170° là",
+              "question": "Góc \u003cb>170°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc tù",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "170° → góc tù",
+              "hint": "170° lớn hơn 90° nhưng vẫn nhỏ hơn 180°.",
+              "visual": {
+                "type": "angle",
+                "deg": 170,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 180° là",
+              "question": "Góc \u003cb>180°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc bẹt",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                }
+              ],
+              "log": "180° → góc bẹt",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 180,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc lớn hơn góc vuông",
+              "question": "Những góc nào \u003cb>lớn hơn góc vuông\u003c/b>?",
+              "options": [
+                {
+                  "label": "Góc tù và góc bẹt",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc nhọn và góc vuông"
+                }
+              ],
+              "log": "Góc tù và góc bẹt",
+              "hint": "Góc vuông bằng 90°. Góc nào có số đo lớn hơn 90°?"
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "✏️",
+          "title": "Vẽ các loại góc",
+          "desc": "Xếp đúng các bước vẽ rồi gọi tên góc vừa vẽ.",
+          "story": "Trạng Tí vẽ ba góc \u003cb>45°, 90°, 135°\u003c/b>. Dần Béo cần nhớ cách vẽ và gọi tên chúng.",
+          "steps": [
+            {
+              "statement": "Các bước vẽ góc",
+              "question": "Bấm các bước vẽ góc theo \u003cb>đúng thứ tự\u003c/b>:",
+              "order": {
+                "items": [
+                  "Đặt thước đo góc",
+                  "Kẻ tia còn lại",
+                  "Vẽ một tia",
+                  "Đánh dấu số đo"
+                ],
+                "answer": [
+                  "Vẽ một tia",
+                  "Đặt thước đo góc",
+                  "Đánh dấu số đo",
+                  "Kẻ tia còn lại"
+                ],
+                "separator": "→"
+              },
+              "log": "Vẽ tia → đặt thước → đánh dấu → kẻ tia",
+              "hint": "Phải có một tia trước thì mới đặt thước lên được."
+            },
+            {
+              "statement": "Góc 45° là",
+              "question": "Góc \u003cb>45°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc nhọn",
+                  "correct": true
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "45° → góc nhọn",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 45,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 90° là",
+              "question": "Góc \u003cb>90°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc vuông",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc tù"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "90° → góc vuông",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 90,
+                "showValue": true,
+                "letters": false
+              }
+            },
+            {
+              "statement": "Góc 135° là",
+              "question": "Góc \u003cb>135°\u003c/b> là loại góc gì?",
+              "options": [
+                {
+                  "label": "Góc tù",
+                  "correct": true
+                },
+                {
+                  "label": "Góc nhọn"
+                },
+                {
+                  "label": "Góc vuông"
+                },
+                {
+                  "label": "Góc bẹt"
+                }
+              ],
+              "log": "135° → góc tù",
+              "hint": "So số đo với 90° và 180°: nhỏ hơn 90° là nhọn, bằng 90° là vuông, từ 90° đến 180° là tù, bằng 180° là bẹt.",
+              "visual": {
+                "type": "angle",
+                "deg": 135,
+                "showValue": true,
+                "letters": false
+              }
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

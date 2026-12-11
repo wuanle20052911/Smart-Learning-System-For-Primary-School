@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trạng Tí: Đo góc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="trang-ti-engine.css">
+</head>
+<body>
+  <div id="tt-app"></div>
+  <script src="trang-ti-engine.js"></script>
+  <script>
+    TrangTi.start({
+      "title": "Trạng Tí: Đo góc",
+      "subtitle": "Toán Lớp 4 • Bài 7 (Tiết 14, 15: Đo góc, đơn vị đo góc)",
+      "icon": "📐",
+      "footer": "Trạng Tí • Học toán vui cùng MathJoy",
+      "intro": [
+        {
+          "title": "Dần Béo gặp chuyện khó",
+          "dialog": [
+            {
+              "who": "dan",
+              "text": "Trạng Tí ơi! Thầy đồ bảo tớ đo góc mái đình, mà tớ chẳng biết \u003cb>góc\u003c/b> là gì cả!"
+            },
+            {
+              "who": "ti",
+              "text": "Đừng lo! Góc là hình tạo bởi \u003cb>hai tia chung một điểm gốc\u003c/b>. Điểm chung là \u003cb>đỉnh\u003c/b>, hai tia là \u003cb>cạnh\u003c/b>."
+            }
+          ],
+          "visual": {
+            "type": "angle",
+            "deg": 60
+          }
+        },
+        {
+          "title": "Độ và thước đo góc",
+          "tips": [
+            "Đơn vị đo góc là \u003cb>độ\u003c/b>, ký hiệu \u003cb>°\u003c/b>",
+            "Thước đo góc có \u003cb>tâm thước\u003c/b>",
+            "Thước có \u003cb>vạch 0°\u003c/b>",
+            "Các số từ \u003cb>0° đến 180°\u003c/b>"
+          ],
+          "visual": {
+            "type": "angle",
+            "deg": 45,
+            "protractor": true
+          }
+        },
+        {
+          "title": "Ba bước đo góc",
+          "tips": [
+            "Đặt \u003cb>tâm thước\u003c/b> trùng với \u003cb>đỉnh góc\u003c/b>",
+            "Đặt một cạnh góc trùng với \u003cb>vạch 0°\u003c/b>",
+            "Đọc số nơi \u003cb>cạnh còn lại\u003c/b> đi qua"
+          ],
+          "note": "Mẹo: chỉ đọc một dãy số bắt đầu từ vạch 0° (dãy số đậm) nhé!"
+        },
+        {
+          "title": "Sẵn sàng vượt thử thách chưa?",
+          "finale": true,
+          "dialog": [
+            {
+              "who": "ti",
+              "text": "Cùng tớ giúp Dần Béo vượt qua bốn thử thách đo góc nào!"
+            }
+          ]
+        }
+      ],
+      "quests": [
+        {
+          "badge": "THỬ THÁCH 1",
+          "color": "sky",
+          "icon": "🏯",
+          "title": "Gọi tên góc",
+          "desc": "Tìm đỉnh và hai cạnh của góc AOB trên mái đình.",
+          "story": "Trên bức tranh mái đình có góc \u003cb>AOB\u003c/b>. Dần Béo hỏi: góc này có đỉnh nào, cạnh nào?",
+          "steps": [
+            {
+              "statement": "Góc là hình tạo bởi",
+              "question": "Góc được tạo bởi những gì?",
+              "options": [
+                {
+                  "label": "Hai tia chung một điểm gốc",
+                  "correct": true
+                },
+                {
+                  "label": "Hai đoạn thẳng song song"
+                },
+                {
+                  "label": "Một đường cong khép kín"
+                }
+              ],
+              "log": "Hai tia chung một điểm gốc",
+              "hint": "Nhớ định nghĩa: hai cạnh của góc là hai tia xuất phát từ cùng một điểm.",
+              "visual": {
+                "type": "angle",
+                "deg": 70
+              }
+            },
+            {
+              "statement": "Đỉnh của góc AOB là",
+              "question": "Đỉnh của góc \u003cb>AOB\u003c/b> là điểm nào?",
+              "options": [
+                {
+                  "label": "Điểm O",
+                  "correct": true
+                },
+                {
+                  "label": "Điểm A"
+                },
+                {
+                  "label": "Điểm B"
+                }
+              ],
+              "log": "Đỉnh O",
+              "hint": "Đỉnh là điểm chung của hai cạnh, thường là chữ đứng giữa tên góc.",
+              "visual": {
+                "type": "angle",
+                "deg": 70
+              }
+            },
+            {
+              "statement": "Hai cạnh của góc AOB là",
+              "question": "Hai cạnh của góc \u003cb>AOB\u003c/b> là gì?",
+              "options": [
+                {
+                  "label": "OA và OB",
+                  "correct": true
+                },
+                {
+                  "label": "AB và OB"
+                },
+                {
+                  "label": "OA và AB"
+                }
+              ],
+              "log": "Cạnh OA và OB",
+              "hint": "Hai cạnh đều bắt đầu từ đỉnh O.",
+              "visual": {
+                "type": "angle",
+                "deg": 70
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 2",
+          "color": "amber",
+          "icon": "📒",
+          "title": "Đơn vị đo góc",
+          "desc": "Giúp Dần Béo ghi đúng đơn vị độ vào sổ.",
+          "story": "Dần Béo ghi số đo các góc vào sổ nhưng quên viết đơn vị: \u003cb>45, 90, 120\u003c/b>. Cùng sửa giúp bạn nhé!",
+          "steps": [
+            {
+              "statement": "Đơn vị đo góc là",
+              "question": "Góc được đo bằng đơn vị nào?",
+              "options": [
+                {
+                  "label": "Độ (°)",
+                  "correct": true
+                },
+                {
+                  "label": "Xăng-ti-mét (cm)"
+                },
+                {
+                  "label": "Ki-lô-gam (kg)"
+                }
+              ],
+              "log": "Độ, ký hiệu °",
+              "hint": "Đơn vị đo góc là độ, viết ký hiệu ° ở góc trên bên phải con số."
+            },
+            {
+              "statement": "Viết số đo 45",
+              "question": "Số đo \u003cb>45\u003c/b> của góc viết đúng là:",
+              "options": [
+                {
+                  "label": "45°",
+                  "correct": true
+                },
+                {
+                  "label": "45 cm"
+                },
+                {
+                  "label": "45 m"
+                }
+              ],
+              "log": "45°",
+              "hint": "Thêm ký hiệu độ ° sau số đo góc."
+            },
+            {
+              "statement": "Viết số đo 120",
+              "question": "Số đo \u003cb>120\u003c/b> của góc viết đúng là:",
+              "options": [
+                {
+                  "label": "120°",
+                  "correct": true
+                },
+                {
+                  "label": "120 cm"
+                },
+                {
+                  "label": "12°"
+                }
+              ],
+              "log": "120°",
+              "hint": "Giữ nguyên số 120 và thêm ký hiệu °."
+            },
+            {
+              "statement": "Đọc thước được số 70",
+              "question": "Đo một góc bằng thước và đọc được số \u003cb>70\u003c/b>. Góc đó bằng bao nhiêu?",
+              "options": [
+                {
+                  "label": "70°",
+                  "correct": true
+                },
+                {
+                  "label": "70 cm"
+                },
+                {
+                  "label": "7°"
+                }
+              ],
+              "log": "Góc bằng 70°",
+              "hint": "Số đọc được trên thước đo góc chính là số độ của góc."
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 3",
+          "color": "green",
+          "icon": "📏",
+          "title": "Dùng thước đo góc",
+          "desc": "Làm đúng ba bước để đo góc AOB.",
+          "story": "Trạng Tí đưa cho Dần Béo chiếc \u003cb>thước đo góc\u003c/b> và chỉ cách đo góc AOB.",
+          "steps": [
+            {
+              "statement": "Các bộ phận của thước",
+              "question": "Bộ phận nào \u003cb>không có\u003c/b> trên thước đo góc?",
+              "options": [
+                {
+                  "label": "Vạch 200°",
+                  "correct": true
+                },
+                {
+                  "label": "Tâm thước"
+                },
+                {
+                  "label": "Vạch 0°"
+                }
+              ],
+              "log": "Tâm thước, vạch 0°, các vạch chia độ",
+              "hint": "Các số trên thước đo góc chỉ đi từ 0° đến 180°.",
+              "visual": {
+                "type": "angle",
+                "deg": 60,
+                "protractor": true
+              }
+            },
+            {
+              "statement": "Bước 1",
+              "question": "Bước đầu tiên khi đo góc là gì?",
+              "options": [
+                {
+                  "label": "Đặt tâm thước trùng với đỉnh góc",
+                  "correct": true
+                },
+                {
+                  "label": "Đọc số đo ngay"
+                },
+                {
+                  "label": "Đặt thước vào giữa hai cạnh"
+                }
+              ],
+              "log": "Tâm thước trùng đỉnh O",
+              "hint": "Phải đặt tâm thước đúng vào đỉnh góc trước tiên.",
+              "visual": {
+                "type": "angle",
+                "deg": 60,
+                "protractor": true
+              }
+            },
+            {
+              "statement": "Bước 2",
+              "question": "Tiếp theo, đặt một cạnh của góc trùng với vạch nào?",
+              "options": [
+                {
+                  "label": "Vạch 0°",
+                  "correct": true
+                },
+                {
+                  "label": "Vạch 90°"
+                },
+                {
+                  "label": "Vạch 180°"
+                }
+              ],
+              "log": "Cạnh OA trùng vạch 0°",
+              "hint": "Một cạnh phải nằm trên vạch 0° thì mới đọc được số đo.",
+              "visual": {
+                "type": "angle",
+                "deg": 60,
+                "protractor": true
+              }
+            },
+            {
+              "statement": "Bước 3: đọc số đo",
+              "question": "Cạnh OB đi qua vạch nào? Góc AOB bằng bao nhiêu?",
+              "options": [
+                {
+                  "label": "60°",
+                  "correct": true
+                },
+                {
+                  "label": "120°"
+                },
+                {
+                  "label": "30°"
+                }
+              ],
+              "log": "Góc AOB = 60°",
+              "hint": "Đọc dãy số đậm bắt đầu từ vạch 0°, không đọc dãy số mờ.",
+              "visual": {
+                "type": "angle",
+                "deg": 60,
+                "protractor": true
+              }
+            }
+          ]
+        },
+        {
+          "badge": "THỬ THÁCH 4",
+          "color": "purple",
+          "icon": "⚖️",
+          "title": "So sánh góc",
+          "desc": "Đo và so sánh xem góc nào lớn hơn.",
+          "story": "Dần Béo đo được nhiều góc khác nhau và muốn biết \u003cb>góc nào lớn hơn\u003c/b>.",
+          "steps": [
+            {
+              "statement": "So sánh 40° và 70°",
+              "question": "Góc nào lớn hơn: \u003cb>40°\u003c/b> hay \u003cb>70°\u003c/b>?",
+              "options": [
+                {
+                  "label": "70°",
+                  "correct": true
+                },
+                {
+                  "label": "40°"
+                },
+                {
+                  "label": "Bằng nhau"
+                }
+              ],
+              "log": "70° lớn hơn",
+              "hint": "Số độ càng lớn thì góc càng mở rộng.",
+              "visual": {
+                "type": "angles",
+                "items": [
+                  {
+                    "deg": 40,
+                    "name": "Góc 40°"
+                  },
+                  {
+                    "deg": 70,
+                    "name": "Góc 70°"
+                  }
+                ]
+              }
+            },
+            {
+              "statement": "So sánh 95° và 80°",
+              "question": "Góc nào lớn hơn: \u003cb>95°\u003c/b> hay \u003cb>80°\u003c/b>?",
+              "options": [
+                {
+                  "label": "95°",
+                  "correct": true
+                },
+                {
+                  "label": "80°"
+                },
+                {
+                  "label": "Bằng nhau"
+                }
+              ],
+              "log": "95° lớn hơn",
+              "hint": "So sánh hai số đo: 95 và 80.",
+              "visual": {
+                "type": "angles",
+                "items": [
+                  {
+                    "deg": 95,
+                    "name": "Góc 95°"
+                  },
+                  {
+                    "deg": 80,
+                    "name": "Góc 80°"
+                  }
+                ]
+              }
+            },
+            {
+              "statement": "Đo góc trong hình",
+              "question": "Góc AOB trong hình bằng bao nhiêu độ?",
+              "options": [
+                {
+                  "label": "120°",
+                  "correct": true
+                },
+                {
+                  "label": "60°"
+                },
+                {
+                  "label": "100°"
+                }
+              ],
+              "log": "Góc AOB = 120°",
+              "hint": "Cạnh OA nằm ở vạch 0°, hãy đọc dãy số đậm.",
+              "visual": {
+                "type": "angle",
+                "deg": 120,
+                "protractor": true
+              }
+            },
+            {
+              "statement": "Xếp từ bé đến lớn",
+              "question": "Bấm lần lượt các góc theo thứ tự \u003cb>từ bé đến lớn\u003c/b>:",
+              "order": {
+                "items": [
+                  "95°",
+                  "40°",
+                  "120°",
+                  "70°"
+                ],
+                "answer": [
+                  "40°",
+                  "70°",
+                  "95°",
+                  "120°"
+                ],
+                "separator": "\u003c"
+              },
+              "log": "40° \u003c 70° \u003c 95° \u003c 120°",
+              "hint": "Tìm góc có số đo nhỏ nhất trước."
+            }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

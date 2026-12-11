@@ -274,23 +274,9 @@ Response mẫu:
 }
 ```
 
-### POST /api/generate-story-adventure
-
-Học sinh tạo truyện học tập dạng nhiều khung và một minigame dựa trên nội dung bài đã xuất bản. Màn giới thiệu trước minigame cho biết chủ đề và cách chơi; đây là phần xem trước trong ứng dụng, không phải quảng cáo bên thứ ba.
-
-```json
-{
-  "lessonId": "id-bai-hoc-da-xuat-ban"
-}
-```
-
-Minigame được chọn theo từng bài: trắc nghiệm, đúng/sai hoặc sắp xếp thứ tự. Truyện có 4 khung đối thoại giữa hai nhân vật xuyên suốt; mỗi khung có bảng ghi quy tắc/ví dụ, bóng thoại và minh họa nhân vật dạng SVG trên giao diện. Giới hạn nội dung được áp dụng ngay trong schema; nếu đầu ra sai định dạng hoặc lệch tiêu đề bài, AI được yêu cầu sửa một lần trước bước rà soát nội dung. API yêu cầu access token của học sinh và nội dung bài học đủ để tạo hoạt động.
-
-Thời gian chờ mặc định cho cả lượt tạo và rà soát là 5 phút (`OLLAMA_STORY_TIMEOUT_MS`, tính bằng mili giây). Khi không chỉ định `OLLAMA_STORY_MODEL`, hệ thống ưu tiên model local 3B nếu có; có thể cấu hình model khác bằng biến môi trường này.
-
 ### Truyện ảnh bài học và trò chơi nối tiếp
 
-Mỗi bài học có thể gắn các trò chơi HTML độc lập còn có trong `services/lessonGames.json`. Hiện **Phố Số Chẵn Số Lẻ** và **So sánh số** xuất hiện trong mục **Trò chơi sau bài học**; So sánh số cũng có thể được giao riêng trong **Bài tập trò chơi**. Các game còn lại được giao tại **Bài tập trò chơi**, nơi giáo viên có thể chỉnh câu hỏi/đáp án trước khi giao. Chạy `supabase/041_lesson_games.sql`, `supabase/046_move_math_games_to_assignments.sql`, `supabase/047_restore_compare_lesson_game.sql` và `supabase/048_add_detective_pattern_game_type.sql` để đồng bộ danh mục và loại trò chơi với cơ sở dữ liệu. Bài có truyện ảnh: học sinh xem hết các ảnh rồi mới mở màn chọn trò chơi. Bài không có truyện: nút **Chơi trò chơi** nằm cạnh các nút luyện tập.
+Mỗi bài học có thể gắn các trò chơi HTML độc lập còn có trong `services/lessonGames.json`. Hiện mục **Trò chơi sau bài học** có **Phố Số Chẵn Số Lẻ**, **So sánh số** và các game **Trạng Tí** cho Toán lớp 4 (Bài 4–10, 12–15; dùng chung `public/games/trang-ti-engine.js` và `trang-ti-engine.css`); So sánh số cũng có thể được giao riêng trong **Bài tập trò chơi**. Các game còn lại được giao tại **Bài tập trò chơi**, nơi giáo viên có thể chỉnh câu hỏi/đáp án trước khi giao. Chạy `supabase/041_lesson_games.sql`, `supabase/046_move_math_games_to_assignments.sql`, `supabase/047_restore_compare_lesson_game.sql` và `supabase/048_add_detective_pattern_game_type.sql` để đồng bộ danh mục và loại trò chơi với cơ sở dữ liệu. Bài có truyện ảnh: học sinh xem hết các ảnh rồi mới mở màn chọn trò chơi. Bài không có truyện: nút **Chơi trò chơi** nằm cạnh các nút luyện tập.
 
 File game nằm trong repo (không tải lên Supabase) để code chạy trong app luôn được xem qua PR. Thêm một trò chơi mới:
 

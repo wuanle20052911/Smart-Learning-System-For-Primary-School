@@ -33,5 +33,61 @@
     "icon": "🏆",
     "title": "Trạng Tí: Luyện tập chung",
     "description": "Toán lớp 4, Bài 6: ôn tập cuối chương với các thử thách cùng Trạng Tí."
+  },
+  {
+    "slug": "trang-ti-do-goc",
+    "href": "/public/games/trang-ti-do-goc.html",
+    "icon": "📐",
+    "title": "Trạng Tí: Đo góc",
+    "description": "Toán lớp 4, Bài 7: nhận biết đỉnh, cạnh của góc và đo góc bằng thước đo góc."
+  },
+  {
+    "slug": "trang-ti-goc-nhon-tu-bet",
+    "href": "/public/games/trang-ti-goc-nhon-tu-bet.html",
+    "icon": "📐",
+    "title": "Trạng Tí: Góc nhọn, góc tù, góc bẹt",
+    "description": "Toán lớp 4, Bài 8: phân biệt góc nhọn, góc vuông, góc tù, góc bẹt và cách vẽ góc."
+  },
+  {
+    "slug": "trang-ti-on-tap-goc",
+    "href": "/public/games/trang-ti-on-tap-goc.html",
+    "icon": "🧭",
+    "title": "Trạng Tí: Ôn tập góc",
+    "description": "Toán lớp 4, Bài 9: ôn tập đo góc, so sánh góc và phân loại góc."
+  },
+  {
+    "slug": "trang-ti-so-sau-chu-so",
+    "href": "/public/games/trang-ti-so-sau-chu-so.html",
+    "icon": "🔢",
+    "title": "Trạng Tí: Số có sáu chữ số",
+    "description": "Toán lớp 4, Bài 10: đọc, viết, phân tích số có sáu chữ số và làm quen số 1 000 000."
+  },
+  {
+    "slug": "trang-ti-lop-trieu",
+    "href": "/public/games/trang-ti-lop-trieu.html",
+    "icon": "🏦",
+    "title": "Trạng Tí: Số trong lớp triệu",
+    "description": "Toán lớp 4, Bài 12: đọc, viết và tách lớp các số trong phạm vi lớp triệu."
+  },
+  {
+    "slug": "trang-ti-lam-tron-so",
+    "href": "/public/games/trang-ti-lam-tron-so.html",
+    "icon": "🎯",
+    "title": "Trạng Tí: Làm tròn số",
+    "description": "Toán lớp 4, Bài 13: làm tròn số đến hàng nghìn bằng cách nhìn chữ số hàng trăm."
+  },
+  {
+    "slug": "trang-ti-so-sanh-so-lon",
+    "href": "/public/games/trang-ti-so-sanh-so-lon.html",
+    "icon": "⚖️",
+    "title": "Trạng Tí: So sánh số lớn",
+    "description": "Toán lớp 4, Bài 14: so sánh và sắp xếp các số có nhiều chữ số."
+  },
+  {
+    "slug": "trang-ti-day-so-tu-nhien",
+    "href": "/public/games/trang-ti-day-so-tu-nhien.html",
+    "icon": "🪜",
+    "title": "Trạng Tí: Dãy số tự nhiên",
+    "description": "Toán lớp 4, Bài 15: viết tiếp dãy số tự nhiên, tìm số liền trước và số liền sau."
   }
 ]
