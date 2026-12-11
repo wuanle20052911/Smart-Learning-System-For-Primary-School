@@ -33,7 +33,6 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
   const [aiSettingsLoading, setAISettingsLoading] = useState(true);
   const [aiSettingsSaving, setAISettingsSaving] = useState(false);
   const [aiSettingsMessage, setAISettingsMessage] = useState('');
-  const [theme, setTheme] = useState(() => localStorage.getItem('admin-theme') || 'light');
   const [passwordMessage, setPasswordMessage] = useState('');
   const [passwordBusy, setPasswordBusy] = useState(false);
   const session = readSession();
@@ -56,14 +55,11 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     return () => timers.forEach(clearTimeout);
   }, [settingsView, initialSection]);
 
+  // Đã bỏ chế độ sáng/tối: xóa lựa chọn cũ để trình duyệt từng chọn chế độ tối trở về giao diện mặc định.
   useEffect(() => {
-    document.documentElement.dataset.adminTheme = theme;
-  }, [theme]);
-
-  const changeTheme = (nextTheme) => {
-    setTheme(nextTheme);
-    localStorage.setItem('admin-theme', nextTheme);
-  };
+    delete document.documentElement.dataset.adminTheme;
+    localStorage.removeItem('admin-theme');
+  }, []);
 
   const changePassword = async (event) => {
     event.preventDefault();
@@ -403,7 +399,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
     <AdminSidebar active="settings" go={go} logout={logout} />
     <section className="ov-main admin-settings-page">
       <header className="dashboard-header">
-        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý giao diện, bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
+        <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
         <div className="dashboard-actions">
           <button type="button" onClick={() => go('/admin')}>← Quay lại tổng quan</button>
           <div className="admin-notification">
@@ -419,16 +415,8 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         </div>
       </header>
       <section className="dashboard-card admin-settings-card" id="admin-settings">
-        <div className="card-heading"><div><h2>Cài đặt tài khoản</h2><small>Giao diện và bảo mật tài khoản quản trị</small></div></div>
+        <div className="card-heading"><div><h2>Cài đặt tài khoản</h2><small>Bảo mật tài khoản quản trị</small></div></div>
         <div className="admin-settings-grid">
-          <div className="admin-theme-settings">
-            <strong>Giao diện</strong>
-            <p>Chọn chế độ sáng hoặc tối cho trang quản trị.</p>
-            <div className="admin-theme-options" role="group" aria-label="Chọn giao diện">
-              <button type="button" className={theme === 'light' ? 'active' : ''} onClick={() => changeTheme('light')}><span className="theme-preview light" aria-hidden="true"><i /><i /><i /></span><b>Chế độ sáng</b></button>
-              <button type="button" className={theme === 'dark' ? 'active' : ''} onClick={() => changeTheme('dark')}><span className="theme-preview dark" aria-hidden="true"><i /><i /><i /></span><b>Chế độ tối</b></button>
-            </div>
-          </div>
           <form className="admin-password-form" onSubmit={changePassword}>
             <strong>Đổi mật khẩu</strong>
             <p>Dùng mật khẩu mới có ít nhất 6 ký tự.</p>
