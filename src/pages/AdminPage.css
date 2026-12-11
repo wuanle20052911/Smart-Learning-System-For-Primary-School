@@ -6,6 +6,13 @@
 .ov small { display: block; color: #6c7a99; font-size: 12px; }
 .ov button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 .ov button:disabled { cursor: not-allowed; opacity: .5; }
+/* Khung cho các trang quản trị khác (Nhật ký, Cài đặt): cùng bố cục và sidebar với Tổng quan,
+   nhưng không reset kiểu nút/chữ của nội dung bên trong như .ov. */
+.ov-shell { display: flex; gap: 16px; min-height: 100vh; padding: 16px; background: #eef3fd; color: #1d2f55; font-family: Quicksand, sans-serif; }
+.ov-shell .ov-side, .ov-shell .ov-side * { box-sizing: border-box; }
+.ov-shell :where(.ov-side small) { display: block; color: #6c7a99; font-size: 12px; }
+.ov-shell :where(.ov-side button) { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+.ov-shell > .ov-main { box-sizing: border-box; }
 .ov-side { display: flex; flex-direction: column; flex: 0 0 230px; padding: 14px; border-radius: 16px; background: #fff; }
 .ov-brand, .ov-user { display: flex; align-items: center; gap: 10px; }
 .ov-brand img { width: 52px; }
@@ -53,7 +60,7 @@
 .ov-legend { text-align: center; }
 
 @media (max-width: 900px) {
-  .ov { flex-direction: column; padding: 8px; }
+  .ov, .ov-shell { flex-direction: column; padding: 8px; }
   .ov-side { flex: none; }
   .ov-side nav { display: flex; flex-wrap: wrap; }
   .ov-art { display: none; }

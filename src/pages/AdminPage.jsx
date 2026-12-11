@@ -4,6 +4,7 @@ import AdminAccountManagement from '../features/teacher/AdminAccountManagement.j
 import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
 import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
+import AdminSidebar, { scrollToAdminSection } from '../features/admin/AdminSidebar.jsx';
 import SystemIcon from '../components/SystemIcon.jsx';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
 
@@ -43,6 +44,15 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
       time: new Date()
     }, ...current].slice(0, 20));
   }, []);
+
+  // Mở từ trang khác qua /admin#muc: chờ trang vẽ xong rồi cuộn tới mục đó.
+  useEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (settingsView || !target) return undefined;
+    // Cuộn lại một lần nữa sau khi dữ liệu tải xong làm các khối phía trên đổi chiều cao.
+    const timers = [300, 1200].map((delay) => setTimeout(() => scrollToAdminSection(target, 'auto'), delay));
+    return () => timers.forEach(clearTimeout);
+  }, [settingsView]);
 
   useEffect(() => {
     document.documentElement.dataset.adminTheme = theme;
@@ -387,21 +397,9 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
   const formatLatency = (value) => `${(Number(value || 0) / 1000).toFixed(2)} giây`;
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
-  if (settingsView) return <main className="admin-dashboard">
-    <aside className="admin-sidebar">
-      <Brand href="/admin" go={go} />
-      <div className="sidebar-school">CỔNG QUẢN LÝ NHÀ TRƯỜNG</div>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}>▦ <span>Tổng quan</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="user" /><span>Tài khoản</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="graduation-cap" /><span>Lớp học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="book" /><span>Môn học</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin/audit-logs')}><SystemIcon name="clipboard" /><span>Nhật ký</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="chat-blue" /><span>Trợ lý dữ liệu AI</span></button>
-      <button className="sidebar-item" type="button" onClick={() => go('/admin')}><SystemIcon name="chat-blue" /><span>Quan sát AI</span></button>
-      <button className="sidebar-item active" type="button" onClick={() => scrollTo('admin-settings')}><SystemIcon name="settings" /><span>Cài đặt</span></button>
-      <button className="sidebar-logout" type="button" onClick={logout}>↪ <span>Đăng xuất</span></button>
-    </aside>
-    <section className="admin-main admin-settings-page">
+  if (settingsView) return <main className="ov-shell">
+    <AdminSidebar active="settings" go={go} logout={logout} />
+    <section className="ov-main admin-settings-page">
       <header className="dashboard-header">
         <div><span className="eyebrow">QUẢN TRỊ HỆ THỐNG</span><h1>Cài đặt</h1><p>Quản lý giao diện, bảo mật tài khoản quản trị và lịch nghỉ của trường.</p></div>
         <div className="dashboard-actions">
@@ -445,25 +443,7 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
   </main>;
 
   return <main className="ov">
-    <aside className="ov-side">
-      <div className="ov-brand"><img src="/img/logo.png" alt="" /><div><b>MathJoy</b><small>Quản trị hệ thống</small></div></div>
-      <nav>
-        <button className="active" type="button" onClick={() => scrollTo('admin-overview')}><span aria-hidden="true">⌂</span>Tổng quan</button>
-        <button type="button" onClick={() => scrollTo('admin-agent')}><SystemIcon name="chat-blue" />Trợ lý dữ liệu AI</button>
-        <button type="button" onClick={() => scrollTo('admin-accounts')}><SystemIcon name="user" />Tài khoản</button>
-        <button type="button" onClick={() => scrollTo('quick-management')}><SystemIcon name="graduation-cap" />Lớp học</button>
-        <button type="button" onClick={() => scrollTo('admin-subjects')}><SystemIcon name="book" />Môn học</button>
-        <button type="button" onClick={() => go('/admin/audit-logs')}><SystemIcon name="clipboard" />Nhật ký</button>
-        <button type="button" onClick={() => scrollTo('admin-ai-usage')}><SystemIcon name="chat-blue" />Quan sát AI</button>
-        <button type="button" onClick={() => go('/admin/settings')}><SystemIcon name="settings" />Cài đặt</button>
-      </nav>
-      <div className="ov-art"><img className="ov-school" src="/img/anh truong hoc 2.png" alt="" /><img className="ov-kids" src="/img/students.png" alt="" /></div>
-      <div className="ov-user">
-        <span className="ov-initial">{session.profile?.full_name?.trim()?.[0]?.toUpperCase() || 'A'}</span>
-        <div><b>{session.profile?.full_name || 'Admin'}</b><small>Quản trị viên</small></div>
-        <button type="button" onClick={logout} aria-label="Đăng xuất">↪</button>
-      </div>
-    </aside>
+    <AdminSidebar active="overview" go={go} logout={logout} />
     <section className="ov-main">
       <header>
         <div><h1>Tổng quan</h1><h2>Chào mừng bạn quay lại! </h2><p>Theo dõi hoạt động dạy và học của trường.</p></div>
