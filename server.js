@@ -4,7 +4,6 @@ const { spawn } = require('child_process');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
-const { generateQuizHTML, generateQuizTXT } = require('./quiz-generator');
 const authRoutes = require('./routes/authRoutes');
 const aiRoutes = require('./routes/aiRoutes');
 const lessonRoutes = require('./routes/lessonRoutes');
@@ -188,36 +187,6 @@ app.get('/tts-demo', (req, res) => {
 
 app.get('/health', (req, res) => {
   res.json({ ok: true, status: 'healthy', ollama: OLLAMA_BASE_URL, model: OLLAMA_MODEL });
-});
-
-// New endpoint to download quiz as file
-app.post('/api/download-quiz', requireAuth, (req, res) => {
-  const { quiz, format = 'html', filename = 'de-on-tap' } = req.body;
-
-  if (!quiz || !Array.isArray(quiz)) {
-    return res.status(400).json({ error: 'Invalid quiz data' });
-  }
-
-  try {
-    let content, contentType, fileExtension;
-
-    if (format === 'txt') {
-      content = generateQuizTXT(quiz);
-      contentType = 'text/plain; charset=utf-8';
-      fileExtension = '.txt';
-    } else {
-      content = generateQuizHTML(quiz);
-      contentType = 'text/html; charset=utf-8';
-      fileExtension = '.html';
-    }
-
-    res.setHeader('Content-Type', contentType);
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}${fileExtension}"`);
-    res.send(content);
-  } catch (error) {
-    console.error('Download failed:', error);
-    res.status(500).json({ error: 'Không thể tạo file tải về. Vui lòng thử lại sau.' });
-  }
 });
 
 app.use('/public', express.static(path.join(__dirname, 'public')));

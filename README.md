@@ -10,7 +10,6 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
 - Hỗ trợ upload file văn bản `.txt`, `.docx`, `.pdf` hoặc nhập nội dung thủ công
 - Sinh câu hỏi theo chủ đề và số lượng yêu cầu
 - Tự động kiểm tra và lọc câu hỏi không hợp lệ
-- Xuất câu hỏi ra file HTML hoặc TXT
 - Chatbot hỏi đáp chỉ dựa trên Markdown trong Supabase Storage, tìm kiếm bằng Ollama embedding và hiển thị nguồn trích dẫn
 - Phụ huynh đăng ký tài khoản, xem tiến độ/điểm mạnh-yếu và khuyến nghị dựa trên học sinh được quản trị viên liên kết
 - Hội thoại chatbot chỉ tồn tại trong phiên giao diện hiện tại, không lưu vào Supabase
@@ -284,25 +283,6 @@ File game nằm trong repo (không tải lên Supabase) để code chạy trong 
 1. Tạo `public/games/<slug>.html` (dùng chung `public/games/game-ui.css`).
 2. Thêm một mục vào `services/lessonGames.json` với `slug`, `href`, `icon`, `title`, `description`. Server chỉ chấp nhận slug có trong danh mục này.
 3. Mở trang soạn bài và tích chọn trò chơi cho bài học.
-
-### POST /api/download-quiz
-
-Xuất bộ câu hỏi ra file HTML hoặc TXT.
-
-```json
-{
-  "quiz": [
-    {
-      "question": "...",
-      "options": ["A", "B", "C", "D"],
-      "correctIndex": 0,
-      "explanation": "..."
-    }
-  ],
-  "format": "html",
-  "filename": "de-on-tap"
-}
-```
 
 ## Lưu ý
 
