@@ -66,6 +66,17 @@ async function notifyAssignmentRecipients(assignment) {
   return { sent, skipped };
 }
 
+// Lấy các dòng có `column` nằm trong `ids`; chia lô để URL của PostgREST không quá dài.
+async function selectIn(client, table, fields, column, ids, chunkSize = 200) {
+  const chunks = [];
+  for (let index = 0; index < ids.length; index += chunkSize) chunks.push(ids.slice(index, index + chunkSize));
+  const results = await Promise.all(chunks.map((chunk) => client.from(table).select(fields).in(column, chunk)));
+  return results.flatMap(({ data, error }) => {
+    if (error) throw error;
+    return data || [];
+  });
+}
+
 async function sendIncompleteAssignmentReminders() {
   const client = getSupabaseAdminClient();
   const [{ data: assignments, error: assignmentError }, { data: submissions, error: submissionError }] = await Promise.all([
@@ -76,51 +87,61 @@ async function sendIncompleteAssignmentReminders() {
   if (submissionError) throw submissionError;
 
   const submitted = new Set((submissions || []).map((row) => `${row.assignment_id}:${row.student_id}`));
+  const classIds = unique((assignments || []).filter((item) => !item.target_student_id).map((item) => item.class_id));
+  const members = await selectIn(client, 'class_members', 'class_id,student_id', 'class_id', classIds);
+  const studentsByClass = new Map();
+  for (const member of members) {
+    if (!studentsByClass.has(member.class_id)) studentsByClass.set(member.class_id, []);
+    studentsByClass.get(member.class_id).push(member.student_id);
+  }
+
+  const pending = [];
+  for (const assignment of assignments || []) {
+    const studentIds = assignment.target_student_id
+      ? [assignment.target_student_id]
+      : studentsByClass.get(assignment.class_id) || [];
+    for (const studentId of unique(studentIds)) {
+      if (!submitted.has(`${assignment.id}:${studentId}`)) pending.push({ assignment, studentId });
+    }
+  }
+  if (!pending.length) return { sent: 0, skipped: 0 };
+
+  const pendingStudentIds = unique(pending.map((item) => item.studentId));
+  const links = await selectIn(client, 'parent_student_links', 'parent_id,student_id', 'student_id', pendingStudentIds);
+  const users = await selectIn(client, 'users', 'id,email,full_name', 'id',
+    unique([...pendingStudentIds, ...links.map((link) => link.parent_id)]));
+  const userById = new Map(users.map((user) => [user.id, user]));
+  const parentIdsByStudent = new Map();
+  for (const link of links) {
+    if (!parentIdsByStudent.has(link.student_id)) parentIdsByStudent.set(link.student_id, []);
+    parentIdsByStudent.get(link.student_id).push(link.parent_id);
+  }
+
   let sent = 0;
   let skipped = 0;
-
-  for (const assignment of assignments || []) {
-    let studentIds = [];
-    if (assignment.target_student_id) {
-      studentIds = [assignment.target_student_id];
-    } else if (assignment.class_id) {
-      const { data: members, error } = await client.from('class_members')
-        .select('student_id').eq('class_id', assignment.class_id);
-      if (error) throw error;
-      studentIds = (members || []).map((member) => member.student_id);
+  for (const { assignment, studentId } of pending) {
+    const parents = unique(parentIdsByStudent.get(studentId) || [])
+      .map((parentId) => userById.get(parentId))
+      .filter(Boolean);
+    if (!parents.length) {
+      skipped += 1;
+      continue;
     }
-
-    for (const studentId of unique(studentIds)) {
-      if (submitted.has(`${assignment.id}:${studentId}`)) continue;
-      const [{ data: student, error: studentError }, { data: links, error: linkError }] = await Promise.all([
-        client.from('users').select('id,email,full_name').eq('id', studentId).maybeSingle(),
-        client.from('parent_student_links').select('parent_id').eq('student_id', studentId)
-      ]);
-      if (studentError) throw studentError;
-      if (linkError) throw linkError;
-      const parentIds = unique((links || []).map((link) => link.parent_id));
-      if (!parentIds.length) {
+    const student = userById.get(studentId);
+    for (const parent of parents) {
+      if (!parent.email) {
         skipped += 1;
         continue;
       }
-      const { data: parents, error: parentError } = await client.from('users')
-        .select('id,email,full_name').in('id', parentIds);
-      if (parentError) throw parentError;
-      for (const parent of parents || []) {
-        if (!parent.email) {
-          skipped += 1;
-          continue;
-        }
-        const result = await notifyIncompleteAssignment({
-          parentEmail: parent.email,
-          parentName: parent.full_name,
-          studentName: student?.full_name || 'Học sinh',
-          title: assignment.title,
-          dueAt: assignment.due_at ? new Date(assignment.due_at).toLocaleString('vi-VN') : null
-        });
-        if (result.sent) sent += 1;
-        else skipped += 1;
-      }
+      const result = await notifyIncompleteAssignment({
+        parentEmail: parent.email,
+        parentName: parent.full_name,
+        studentName: student?.full_name || 'Học sinh',
+        title: assignment.title,
+        dueAt: assignment.due_at ? new Date(assignment.due_at).toLocaleString('vi-VN') : null
+      });
+      if (result.sent) sent += 1;
+      else skipped += 1;
     }
   }
   return { sent, skipped };

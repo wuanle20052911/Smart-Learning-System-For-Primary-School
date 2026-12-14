@@ -60,11 +60,22 @@ function createMemoryDb(tables) {
     maybeSingle() { this.singleRow = true; return this; }
     insert(payload) { this.action = 'insert'; this.payload = payload; return this; }
     update(payload) { this.action = 'update'; this.payload = payload; return this; }
+    upsert(payload) { this.action = 'upsert'; this.payload = payload; return this; }
     then(resolve, reject) { return Promise.resolve(this.run()).then(resolve, reject); }
     run() {
       const rows = tables[this.name] || (tables[this.name] = []);
       if (this.action === 'insert') {
-        rows.push({ id: `alert-${rows.length + 1}`, status: 'active', first_seen_at: new Date(NOW).toISOString(), parent_notified_level: null, ...this.payload });
+        for (const item of [].concat(this.payload)) {
+          rows.push({ id: `alert-${rows.length + 1}`, status: 'active', first_seen_at: new Date(NOW).toISOString(), parent_notified_level: null, ...item });
+        }
+        return { data: null, error: null };
+      }
+      if (this.action === 'upsert') {
+        for (const item of [].concat(this.payload)) {
+          const existing = rows.find((row) => row.id === item.id);
+          if (existing) Object.assign(existing, item);
+          else rows.push({ status: 'active', parent_notified_level: null, ...item });
+        }
         return { data: null, error: null };
       }
       const matched = rows.filter((row) => this.filters.every((filter) => filter(row)));

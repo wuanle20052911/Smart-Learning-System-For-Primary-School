@@ -15,6 +15,7 @@ function createMemoryClient() {
     }
     select() { return this; }
     eq(field, value) { this.filters.push((row) => row[field] === value); return this; }
+    in(field, values) { this.filters.push((row) => values.includes(row[field])); return this; }
     order(field, { ascending = true } = {}) {
       this.sort = (left, right) => (left[field] > right[field] ? 1 : left[field] < right[field] ? -1 : 0) * (ascending ? 1 : -1);
       return this;
@@ -22,16 +23,27 @@ function createMemoryClient() {
     limit(count) { this.maxRows = count; return this; }
     insert(payload) { this.action = 'insert'; this.payload = payload; return this; }
     update(payload) { this.action = 'update'; this.payload = payload; return this; }
+    upsert(payload) { this.action = 'upsert'; this.payload = payload; return this; }
     single() { this.singleResult = true; return this; }
     then(resolve, reject) { return this.execute().then(resolve, reject); }
     async execute() {
       let matched = rows.filter((row) => this.filters.every((filter) => filter(row)));
       if (this.action === 'insert') {
-        if (rows.some((row) => row.teacher_id === this.payload.teacher_id && row.student_id === this.payload.student_id && row.status === 'active')) {
+        const payloads = [].concat(this.payload);
+        if (payloads.some((item) => rows.some((row) => row.teacher_id === item.teacher_id && row.student_id === item.student_id && row.status === 'active'))) {
           return { data: null, error: { code: '23505' } };
         }
-        const row = { id: `alert-${nextId++}`, status: 'active', first_seen_at: new Date().toISOString(), created_at: new Date().toISOString(), ...this.payload };
-        rows.push(row);
+        for (const item of payloads) {
+          rows.push({ id: `alert-${nextId++}`, status: 'active', first_seen_at: new Date().toISOString(), created_at: new Date().toISOString(), ...item });
+        }
+        return { data: null, error: null };
+      }
+      if (this.action === 'upsert') {
+        for (const item of [].concat(this.payload)) {
+          const existing = rows.find((row) => row.id === item.id);
+          if (existing) Object.assign(existing, item);
+          else rows.push({ status: 'active', ...item });
+        }
         return { data: null, error: null };
       }
       if (this.action === 'update') {
@@ -43,7 +55,8 @@ function createMemoryClient() {
     }
   }
 
-  return { rows, from: () => new Query() };
+  const calls = [];
+  return { rows, calls, from: () => { const query = new Query(); const run = query.execute.bind(query); query.execute = () => { calls.push(query.action); return run(); }; return query; } };
 }
 
 const student = (risk, enoughData = true) => ({
@@ -88,4 +101,23 @@ test('does not close an existing alert when there is insufficient new evidence',
 
   assert.equal(result.activeAlerts.length, 1);
   assert.equal(result.activeAlerts[0].status, 'active');
+});
+
+test('writes many students with one statement per kind of change', async () => {
+  const client = createMemoryClient();
+  const many = (risk, ids) => ids.map((id) => ({ ...student(risk), student_id: id }));
+  await syncTeacherRiskAlerts(client, 'teacher-1', many('Cao', ['s1', 's2', 's3', 's4']));
+  assert.equal(client.rows.length, 4);
+
+  client.calls.length = 0;
+  const result = await syncTeacherRiskAlerts(client, 'teacher-1', [
+    ...many('Theo dõi', ['s1', 's2']),
+    ...many('Ổn định', ['s3', 's4']),
+    ...many('Cao', ['s5', 's6'])
+  ]);
+
+  assert.deepEqual(client.calls.filter((action) => action !== 'select').sort(), ['insert', 'update', 'upsert']);
+  assert.deepEqual(result.activeAlerts.map((alert) => alert.student_id).sort(), ['s1', 's2', 's5', 's6']);
+  assert.ok(result.activeAlerts.filter((alert) => ['s1', 's2'].includes(alert.student_id)).every((alert) => alert.risk_level === 'Theo dõi'));
+  assert.equal(result.recentResolvedAlerts.length, 2);
 });
