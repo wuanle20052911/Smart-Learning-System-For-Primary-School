@@ -1,0 +1,9 @@
+/* Phân biệt cuộc trò chuyện với phụ huynh và với học sinh trong hộp tin nhắn của giáo viên. */
+.msg-kind-filter { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 10px 0; }
+.msg-kind-filter button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid #dbe4ef; border-radius: 999px; background: #fff; color: #44546a; font: 700 12px 'Quicksand', sans-serif; cursor: pointer; }
+.msg-kind-filter button.active { border-color: #2f7fd1; background: #2f7fd1; color: #fff; }
+.msg-kind-filter button:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+.msg-kind-filter b { min-width: 18px; padding: 0 5px; border-radius: 999px; background: #e5534b; color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
+.msg-kind-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 16px; vertical-align: 1px; }
+.msg-kind-tag.parent { background: #fff0e4; color: #b4561c; }
+.msg-kind-tag.student { background: #e3f6ec; color: #1f7a50; }

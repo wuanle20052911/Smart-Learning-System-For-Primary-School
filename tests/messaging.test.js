@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   buildContacts, summarizeThreads, findContact, normalizeMessageBody, createTtlCache,
-  buildFamilyContacts, summarizeFamilyThreads, findFamilyContact
+  buildStudentContacts, summarizeStudentThreads, findStudentContact, sortThreads
 } = require('../services/messaging');
 const { parseMessageAttachment } = require('../services/messageAttachment');
 
@@ -140,37 +140,85 @@ test('a failed load is not cached', async () => {
   assert.equal(await cache.get('k', async () => 'ok'), 'ok');
 });
 
-test('family conversations are limited to linked parent-student pairs', () => {
-  const contacts = buildFamilyContacts({
-    links: [
-      { parent_id: 'p1', student_id: 's1' },
-      { parent_id: 'p2', student_id: 's1' },
-      { parent_id: 't1', student_id: 's1' }
+function studentContacts() {
+  return buildStudentContacts({
+    memberships: [
+      { student_id: 's1', class_id: 'c1' },
+      { student_id: 's1', class_id: 'c2' },
+      { student_id: 's2', class_id: 'c2' },
+      { student_id: 'p1', class_id: 'c1' }
+    ],
+    classes: [
+      { id: 'c1', name: 'Lớp 3A', created_by: 'a1', assigned_teacher_id: 't1' },
+      { id: 'c2', name: 'Lớp 3B', created_by: 't2', assigned_teacher_id: null }
     ],
     usersById
   });
-  assert.deepEqual(contacts.map((contact) => contact.key).sort(), ['s1:p1', 's1:p2']);
-  assert.ok(findFamilyContact(contacts, { id: 's1', role: 'student' }, 's1', 'p1'));
-  assert.ok(findFamilyContact(contacts, { id: 'p1', role: 'parent' }, 's1', 's1'));
-  assert.equal(findFamilyContact(contacts, { id: 'p2', role: 'parent' }, 's1', 'p1'), null);
+}
+
+test('student conversations pair each student with every teacher of their classes', () => {
+  const contacts = studentContacts();
+  assert.deepEqual(contacts.map((contact) => contact.key).sort(), ['student:s1:t1', 'student:s1:t2', 'student:s2:t2']);
+  assert.ok(contacts.every((contact) => contact.kind === 'student' && !contact.parent));
+  assert.ok(contacts.every((contact) => contact.teacher.id !== 'a1'), 'admins who created a class are not teachers');
 });
 
-test('family thread summaries count only incoming unread messages and retain separate parent chats', () => {
-  const contacts = buildFamilyContacts({
-    links: [{ parent_id: 'p1', student_id: 's1' }, { parent_id: 'p2', student_id: 's1' }],
+test('a teacher of two of a student\'s classes gets one student conversation listing both', () => {
+  const contacts = buildStudentContacts({
+    memberships: [{ student_id: 's1', class_id: 'c1' }, { student_id: 's1', class_id: 'c3' }],
+    classes: [
+      { id: 'c1', name: 'Lớp 3A', created_by: 't1', assigned_teacher_id: null },
+      { id: 'c3', name: 'CLB Toán', created_by: 't1', assigned_teacher_id: 't1' }
+    ],
     usersById
   });
-  const threads = summarizeFamilyThreads(contacts, [
-    { student_id: 's1', parent_id: 'p1', sender_id: 'p1', body: 'Chào con', created_at: '2026-11-20T08:00:00Z', read_at: null },
-    { student_id: 's1', parent_id: 'p1', sender_id: 'p1', body: 'Con học tốt nhé', created_at: '2026-11-20T09:00:00Z', read_at: null },
-    { student_id: 's1', parent_id: 'p1', sender_id: 's1', body: 'Con cảm ơn', created_at: '2026-11-20T07:00:00Z', read_at: null },
-    { student_id: 's1', parent_id: 'p2', sender_id: 'p2', body: 'Đã đọc', created_at: '2026-11-19T07:00:00Z', read_at: '2026-11-19T08:00:00Z' }
+  assert.equal(contacts.length, 1);
+  assert.deepEqual(contacts[0].classes, ['Lớp 3A', 'CLB Toán']);
+});
+
+test('findStudentContact only lets the student and their class teacher into the conversation', () => {
+  const contacts = studentContacts();
+  assert.ok(findStudentContact(contacts, { id: 's1', role: 'student' }, 's1', 't1'));
+  assert.ok(findStudentContact(contacts, { id: 't1', role: 'teacher' }, 's1', 't1'));
+  assert.equal(findStudentContact(contacts, { id: 's2', role: 'student' }, 's1', 't1'), null, 'another student');
+  assert.equal(findStudentContact(contacts, { id: 's2', role: 'student' }, 's2', 't1'), null, 't1 does not teach s2');
+  assert.equal(findStudentContact(contacts, { id: 't1', role: 'teacher' }, 's2', 't1'), null);
+  assert.equal(findStudentContact(contacts, { id: 't2', role: 'teacher' }, 's1', 't1'), null, 'another teacher');
+  assert.equal(findStudentContact(contacts, { id: 'p1', role: 'parent' }, 's1', 't1'), null, 'parents cannot join');
+});
+
+test('parent conversations carry kind parent so the teacher inbox can tell them apart', () => {
+  assert.ok(contactsFor().every((contact) => contact.kind === 'parent'));
+});
+
+test('student thread summaries count only incoming unread messages', () => {
+  const contacts = studentContacts().filter((contact) => contact.student.id === 's1');
+  const threads = summarizeStudentThreads(contacts, [
+    { student_id: 's1', teacher_id: 't2', sender_id: 't2', body: 'Em làm bài tốt lắm', created_at: '2026-11-20T09:00:00Z', read_at: null },
+    { student_id: 's1', teacher_id: 't2', sender_id: 't2', body: 'Nhớ ôn bài nhé', created_at: '2026-11-20T08:00:00Z', read_at: null },
+    { student_id: 's1', teacher_id: 't2', sender_id: 's1', body: 'Em chào cô', created_at: '2026-11-20T07:00:00Z', read_at: null },
+    { student_id: 's1', teacher_id: 't1', sender_id: 't1', body: '', attachment_name: 'voice.webm', attachment_type: 'audio/webm', created_at: '2026-11-19T07:00:00Z', read_at: '2026-11-19T08:00:00Z' }
   ], 's1');
-  assert.equal(threads[0].parent.id, 'p1');
+  assert.equal(threads[0].teacher.id, 't2');
   assert.equal(threads[0].unread, 2);
-  assert.equal(threads[0].last_message.body, 'Con học tốt nhé');
-  assert.equal(threads[0].last_message.from_me, false);
+  assert.equal(threads[0].last_message.body, 'Em làm bài tốt lắm');
   assert.equal(threads[1].unread, 0);
+  assert.equal(threads[1].last_message.body, '🎙 voice.webm');
+});
+
+test('a teacher inbox merges parent and student conversations by latest activity', () => {
+  const parentThreads = summarizeThreads(contactsFor().filter((contact) => contact.teacher.id === 't2'), [
+    { student_id: 's2', parent_id: 'p2', teacher_id: 't2', sender_id: 'p2', body: 'Chào cô', created_at: '2026-11-20T08:00:00Z', read_at: null }
+  ], 't2');
+  const studentThreads = summarizeStudentThreads(studentContacts().filter((contact) => contact.teacher.id === 't2'), [
+    { student_id: 's1', teacher_id: 't2', sender_id: 's1', body: 'Em hỏi bài ạ', created_at: '2026-11-20T09:00:00Z', read_at: null }
+  ], 't2');
+  const inbox = sortThreads([...parentThreads, ...studentThreads]);
+  assert.equal(inbox.length, 4);
+  assert.equal(inbox[0].kind, 'student');
+  assert.equal(inbox[0].student.id, 's1');
+  assert.equal(inbox[1].kind, 'parent');
+  assert.equal(inbox.reduce((total, thread) => total + thread.unread, 0), 2);
 });
 
 test('message attachments validate allowed type, extension, size, and file signature', () => {

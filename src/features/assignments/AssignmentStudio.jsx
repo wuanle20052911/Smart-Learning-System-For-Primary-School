@@ -3,6 +3,7 @@ import { extractLearningText, getLessonDisplayTitle, getLessonSourceCode } from 
 import AssignmentSourcePanel from './AssignmentSourcePanel.jsx';
 import AssignmentQuestionReview from './AssignmentQuestionReview.jsx';
 import { friendlyErrorMessage } from '../../services/errorMessages.js';
+import { blankQuestion } from './questionTypes.js';
 
 const readableFileTypes = {
   pdf: 'application/pdf',
@@ -86,25 +87,34 @@ async function getLessonText(lesson, api) {
   return content.slice(0, 18000);
 }
 
-function parseGeneratedQuestions(payload, limit) {
+function parseGeneratedQuestions(payload, limit, type) {
   const responseText = (payload.content || []).filter((item) => item.type === 'text').map((item) => item.text).join('').trim();
   let parsed = JSON.parse(responseText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim());
   if (!Array.isArray(parsed)) parsed = parsed.questions || [parsed];
   return parsed.map((item) => {
-    if (!item || typeof item.question !== 'string' || !item.question.trim() || item.type && item.type !== 'multiple-choice') return null;
-    const answer = Number.isInteger(item.correctIndex) ? item.correctIndex : Number(item.answer);
-    if (!Array.isArray(item.options) || item.options.length !== 4
+    if (!item || typeof item.question !== 'string' || !item.question.trim() || item.type !== type) return null;
+    const { pairs, correctMatches, correctIndex, ...rest } = item;
+    if (type === 'matching') {
+      const options = Array.isArray(item.options) ? item.options : pairs;
+      const answer = Array.isArray(item.answer) ? item.answer : correctMatches;
+      if (!Array.isArray(options) || options.length < 2 || !options.every((pair) => pair?.left && pair?.right)
+        || !Array.isArray(answer) || answer.length !== options.length) return null;
+      return { ...rest, options, answer };
+    }
+    if (type === 'fill-blank' || type === 'short-answer') {
+      const answer = String(item.answer ?? '').trim();
+      return answer ? { ...rest, options: [], answer } : null;
+    }
+    const answer = Number.isInteger(correctIndex) ? correctIndex : Number(item.answer);
+    const size = type === 'true-false' ? 2 : 4;
+    if (!Array.isArray(item.options) || item.options.length !== size
       || !item.options.every((option) => typeof option === 'string' && option.trim())
-      || !Number.isInteger(answer) || answer < 0 || answer >= item.options.length) return null;
-    return { ...item, type: 'multiple-choice', answer };
+      || !Number.isInteger(answer) || answer < 0 || answer >= size) return null;
+    return { ...rest, answer };
   }).filter(Boolean).slice(0, limit);
 }
 
 export function AssignmentStudio({ onMessage, api }) {
-  const sampleQuestions = [
-    { type: 'multiple-choice', question: 'Phân số nào bé hơn 1?', options: ['5/3', '3/5', '7/4', '9/2'], answer: 1, explanation: 'Tử số nhỏ hơn mẫu số nên 3/5 bé hơn 1.' },
-    { type: 'multiple-choice', question: 'Kết quả của 2/5 + 1/5 là gì?', options: ['1/5', '2/5', '3/5', '4/5'], answer: 2, explanation: 'Cộng hai tử số và giữ nguyên mẫu số: 2/5 + 1/5 = 3/5.' }
-  ];
   const [material, setMaterial] = useState('');
   const [materialName, setMaterialName] = useState('');
   const [title, setTitle] = useState('Ôn tập Phân số - Phiếu 1');
@@ -114,7 +124,7 @@ export function AssignmentStudio({ onMessage, api }) {
   const [classes, setClasses] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [selectedLessonId, setSelectedLessonId] = useState('');
-  const questionType = 'multiple-choice';
+  const [questionType, setQuestionType] = useState('multiple-choice');
   const [questionCount, setQuestionCount] = useState(5);
   const [classId, setClassId] = useState('');
   const [targetStudentId, setTargetStudentId] = useState('');
@@ -149,6 +159,12 @@ export function AssignmentStudio({ onMessage, api }) {
   }, [classId]);
   const updateQuestion = (index, key, value) => setQuestions((items) => items.map((item, itemIndex) => itemIndex === index ? { ...item, [key]: value } : item));
   const updateOption = (qIndex, optionIndex, value) => setQuestions((items) => items.map((item, index) => index === qIndex ? { ...item, options: item.options.map((option, current) => current === optionIndex ? value : option) } : item));
+  const updateMatchingPair = (questionIndex, pairIndex, key, value) => setQuestions((items) => items.map((item, index) => index === questionIndex
+    ? { ...item, options: item.options.map((pair, current) => current === pairIndex ? { ...pair, [key]: value } : pair) }
+    : item));
+  const updateMatchingAnswer = (questionIndex, pairIndex, value) => setQuestions((items) => items.map((item, index) => index === questionIndex
+    ? { ...item, answer: item.answer.map((answer, current) => current === pairIndex ? Number(value) : answer) }
+    : item));
   const clearDraftQuestions = () => {
     setQuestions([]);
     setGeneratedCandidates([]);
@@ -171,8 +187,7 @@ export function AssignmentStudio({ onMessage, api }) {
   );
   const selectedGrade = () => String(classes.find((item) => item.id === classId)?.grade || '').match(/[1-5]/)?.[0] || '';
   const addQuestion = () => {
-    const newQuestion = { ...sampleQuestions[0], options: [...sampleQuestions[0].options], answer: 0, question: 'Nhập câu hỏi mới' };
-    setQuestions((items) => [...items, newQuestion]);
+    setQuestions((items) => [...items, blankQuestion(questionType)]);
     setPublished(false);
   };
   const selectLesson = async (lessonId) => {
@@ -216,7 +231,7 @@ export function AssignmentStudio({ onMessage, api }) {
         difficulty: generationDifficulty,
         instructions: buildGenerationInstructions()
       }) });
-      const generated = parseGeneratedQuestions(payload, questionCount);
+      const generated = parseGeneratedQuestions(payload, questionCount, questionType);
       if (!generated.length) throw new Error('AI không trả về câu hỏi hợp lệ.');
       setGeneratedCandidates((items) => [...items, ...generated]);
       onMessage(`AI đã tạo ${generated.length} câu mới. Chọn câu ưng ý để đưa vào hàng chờ; câu trong hàng chờ sẽ được giữ lại khi tạo thêm.`);
@@ -252,7 +267,7 @@ export function AssignmentStudio({ onMessage, api }) {
       }
       const lessonNames = result.lessons.map((lesson) => lesson.lesson_title);
       setQuestions(result.questions.map((question) => ({
-        type: 'multiple-choice',
+        type: question.type,
         question: question.question,
         options: question.options,
         answer: question.answer,
@@ -294,13 +309,13 @@ export function AssignmentStudio({ onMessage, api }) {
       const lesson = lessons.find((item) => item.id === selectedLessonId);
       const avoidQuestions = [candidate.question, ...questions.map((item) => item.question)].join('\n').slice(0, 650);
       const payload = await api('/api/generate-quiz', { method: 'POST', body: JSON.stringify({
-        material, questionType, questionCount: 1,
+        material, questionType: candidate.type, questionCount: 1,
         lessonTitle: lesson ? getLessonDisplayTitle(lesson) : materialName,
         grade: selectedGrade(),
         difficulty: generationDifficulty,
         instructions: buildGenerationInstructions(avoidQuestions)
       }) });
-      const [replacement] = parseGeneratedQuestions(payload, 1);
+      const [replacement] = parseGeneratedQuestions(payload, 1, candidate.type);
       if (!replacement) throw new Error('AI không trả về câu hỏi thay thế hợp lệ.');
       setGeneratedCandidates((items) => items.map((item, current) => current === index ? replacement : item));
       onMessage('Đã tạo câu thay thế. Những câu khác và hàng chờ vẫn được giữ nguyên.');
@@ -383,6 +398,7 @@ export function AssignmentStudio({ onMessage, api }) {
         lessons={lessons}
         selectedLessonId={selectedLessonId}
         questionCount={questionCount}
+        questionType={questionType}
         materialName={materialName}
         material={material}
         busy={busy}
@@ -390,6 +406,7 @@ export function AssignmentStudio({ onMessage, api }) {
         personalizedMode={Boolean(targetStudentId)}
         onSelectLesson={selectLesson}
         onQuestionCountChange={setQuestionCount}
+        onQuestionTypeChange={setQuestionType}
         onFileChange={(event) => {
           setSelectedLessonId('');
           setQuestions([]);
@@ -434,6 +451,8 @@ export function AssignmentStudio({ onMessage, api }) {
         onDueAtChange={setDueAt}
         onUpdateQuestion={updateQuestion}
         onUpdateOption={updateOption}
+        onUpdateMatchingPair={updateMatchingPair}
+        onUpdateMatchingAnswer={updateMatchingAnswer}
         onRemoveQuestion={(index) => setQuestions((items) => items.filter((_, current) => current !== index))}
         onKeepCandidate={addCandidateToQueue}
         onRegenerateCandidate={regenerateCandidate}

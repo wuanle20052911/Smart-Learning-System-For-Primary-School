@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import LessonGameSession from './LessonGameSession.jsx';
+import LessonGameFrame from './LessonGameFrame.jsx';
 
-export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, onContinue, onGameFinished }) {
+export default function LessonMiniGames({ lessonTitle, games, hasStory, storyFinished = false, onBack, onContinue, onGameFinished }) {
   const [activeGame, setActiveGame] = useState(null);
+  const [framedGame, setFramedGame] = useState(null);
   const backLabel = hasStory ? '← Xem lại truyện' : '← Quay lại bài học';
   return <section className="lesson-game-select" aria-label="Trò chơi của bài học">
     <header className="study-adventure-header">
-      <div><span className="study-adventure-kicker">{hasStory ? 'CÂU CHUYỆN ĐÃ KẾT THÚC' : 'TRÒ CHƠI CỦA BÀI HỌC'}</span><h2>{lessonTitle}</h2></div>
+      <div><span className="study-adventure-kicker">{storyFinished ? 'CÂU CHUYỆN ĐÃ KẾT THÚC' : 'TRÒ CHƠI CỦA BÀI HỌC'}</span><h2>{lessonTitle}</h2></div>
       <button className="lesson-close" type="button" onClick={onBack}>{backLabel}</button>
     </header>
     <div className="lesson-game-select-content">
@@ -28,22 +30,19 @@ export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, 
             <p className="lesson-game-select-intro">Mỗi trò chơi là một chặng riêng. Hoàn thành các thử thách để ôn lại kiến thức của bài nhé.</p>
           </div>
           <div className="lesson-game-grid">
-            {games.map((game, index) => {
-              const content = <>
-                <span className="lesson-game-icon" aria-hidden="true">{game.icon}</span>
-                <small>TRÒ CHƠI {index + 1}</small>
-                <strong>{game.title}</strong>
-                <p>{game.description}</p>
-                <span className="lesson-game-link">{game.gameType ? 'Bắt đầu chơi' : 'Bắt đầu chơi ↗'}</span>
-              </>;
-              return game.gameType
-                ? <button className="lesson-game-card" type="button" key={game.slug} onClick={() => setActiveGame(game)}>
-                  {content}
-                </button>
-                : <a className="lesson-game-card" href={game.href} target="_blank" rel="noopener noreferrer" key={game.slug}>
-                  {content}
-                </a>;
-            })}
+            {games.map((game, index) => <button
+              className="lesson-game-card"
+              type="button"
+              key={game.slug}
+              // Game có sẵn trong ứng dụng chạy trực tiếp; game dạng trang HTML mở trong khung ngay tại đây.
+              onClick={() => (game.gameType ? setActiveGame(game) : setFramedGame(game))}
+            >
+              <span className="lesson-game-icon" aria-hidden="true">{game.icon}</span>
+              <small>TRÒ CHƠI {index + 1}</small>
+              <strong>{game.title}</strong>
+              <p>{game.description}</p>
+              <span className="lesson-game-link">Bắt đầu chơi</span>
+            </button>)}
           </div>
           <div className="lesson-game-select-actions">
             <button className="adventure-secondary-button" type="button" onClick={onBack}>{backLabel}</button>
@@ -51,5 +50,6 @@ export default function LessonMiniGames({ lessonTitle, games, hasStory, onBack, 
           </div>
         </>}
     </div>
+    {framedGame && <LessonGameFrame game={framedGame} onClose={() => setFramedGame(null)} />}
   </section>;
 }

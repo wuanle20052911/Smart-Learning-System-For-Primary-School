@@ -24,7 +24,8 @@ async function getRealtimeClient() {
   return realtimeClientPromise;
 }
 
-export function subscribeToFamilyMessages({ studentId, parentId, onMessage }) {
+// Báo khi có tin mới trong cuộc trò chuyện học sinh–giáo viên (RLS chỉ cho hai người trong cuộc đọc).
+export function subscribeToStudentTeacherMessages({ studentId, teacherId, onMessage }) {
   let cancelled = false;
   let client;
   let channel;
@@ -38,24 +39,24 @@ export function subscribeToFamilyMessages({ studentId, parentId, onMessage }) {
       client = realtimeClient;
       client.realtime.setAuth(accessToken);
       channel = client
-        .channel(`family-messages:${studentId}:${parentId}:${Date.now()}`)
+        .channel(`student-teacher-messages:${studentId}:${teacherId}:${Date.now()}`)
         .on('postgres_changes', {
           event: 'INSERT',
           schema: 'public',
-          table: 'parent_student_messages',
+          table: 'student_teacher_messages',
           filter: `student_id=eq.${studentId}`
         }, (payload) => {
           const message = payload.new;
-          if (message.parent_id === parentId) onMessage(message);
+          if (message.teacher_id === teacherId) onMessage(message);
         })
         .subscribe((status, error) => {
           if (['CHANNEL_ERROR', 'TIMED_OUT'].includes(status)) {
-            console.error('Family message realtime subscription failed:', error || status);
+            console.error('Student-teacher message realtime subscription failed:', error || status);
           }
         });
     })
     .catch((error) => {
-      console.error('Could not start family message realtime subscription:', error);
+      console.error('Could not start student-teacher message realtime subscription:', error);
     });
 
   return () => {

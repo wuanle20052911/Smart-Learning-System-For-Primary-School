@@ -4,6 +4,7 @@ const questionBankModel = require('../models/questionBankModel');
 const quizAttemptModel = require('../models/quizAttemptModel');
 const { getSupabaseClient } = require('../models/supabaseClient');
 const { normalizeDueAt } = require('../services/assignmentDeadline');
+const { questionError } = require('../services/questionValidation');
 const { buildPersonalizedDraft } = require('../services/personalizedAssignment');
 const { GAME_TYPES, normalizeGameQuestions, normalizeGameSettings } = require('../services/gameAssignments');
 const { notifyAssignmentRecipients } = require('../services/emailAutomation');
@@ -42,15 +43,9 @@ function normalize(body = {}) {
       game_settings: gameType ? normalizeGameSettings(gameType, body.game_settings) : {}
     },
     questions: gameType ? normalizeGameQuestions(gameType, questions) : questions.map((question, index) => {
-      if (question.type !== 'multiple-choice' || typeof question.question !== 'string' || !question.question.trim()) {
-        throw new Error(`Câu hỏi ${index + 1}: chỉ hỗ trợ câu trắc nghiệm.`);
-      }
-      const options = Array.isArray(question.options) ? question.options : [];
-      if (options.length !== 4 || !options.every((option) => typeof option === 'string' && option.trim())
-        || new Set(options.map((option) => option.trim().toLocaleLowerCase('vi-VN'))).size !== 4
-        || !Number.isInteger(question.answer) || question.answer < 0 || question.answer >= options.length) {
-        throw new Error(`Câu hỏi ${index + 1} cần có lựa chọn và đáp án đúng hợp lệ.`);
-      }
+      const error = questionError(question);
+      if (error) throw new Error(`Câu hỏi ${index + 1}: ${error}`);
+      const options = question.options;
       return {
         skill_id: question.skill_id || null,
         type: question.type,

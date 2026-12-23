@@ -177,18 +177,9 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
     let active = true;
     const check = () => {
       if (document.hidden) return;
-      Promise.all([
-        api('/api/messages/unread').catch((error) => {
-          console.error('Could not load unread teacher messages:', error);
-          return { unread: 0 };
-        }),
-        api('/api/messages/family/unread').catch((error) => {
-          console.error('Could not load unread family messages:', error);
-          return { unread: 0 };
-        })
-      ]).then(([teacherMessages, familyMessages]) => {
-        if (active) setUnreadMessages((teacherMessages.unread || 0) + (familyMessages.unread || 0));
-      });
+      api('/api/messages/unread')
+        .then((data) => { if (active) setUnreadMessages(data.unread || 0); })
+        .catch((error) => console.error('Could not load unread teacher messages:', error));
     };
     check();
     const timer = window.setInterval(check, 30000);
@@ -276,9 +267,9 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
         type="button"
         className={`header-chat${messagesOpen ? ' open' : ''}`}
         onClick={() => setMessagesOpen((value) => !value)}
-        aria-label={unreadMessages ? `Mở tin nhắn, ${unreadMessages} tin chưa đọc` : 'Mở tin nhắn với con hoặc thầy cô'}
+        aria-label={unreadMessages ? `Mở tin nhắn, ${unreadMessages} tin chưa đọc` : 'Mở tin nhắn với thầy cô'}
         aria-expanded={messagesOpen}
-        title="Tin nhắn gia đình và thầy cô"
+        title="Tin nhắn với thầy cô"
       >
         <ParentIcon name="chat" size={28} />
         {unreadMessages > 0 && <b className="header-chat-badge">{unreadMessages > 9 ? '9+' : unreadMessages}</b>}

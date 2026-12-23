@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <script src="/public/games/lesson-game-frame.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Trạng Tí: Bí Mật Biểu Thức Chứa Chữ - Toán Lớp 4</title>
@@ -1292,12 +1293,13 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            renderIntro(false);
+            const speechReady = window.LESSON_GAME_SPEECH_READY === true;
+            renderIntro(speechReady);
             setupTokenDragDrop();
             const unlockSpeechOnce = () => {
                 ensureAudio();
                 loadVietnameseVoice();
-                if (!document.getElementById('screen-intro').classList.contains('hidden')) {
+                if (!speechReady && !document.getElementById('screen-intro').classList.contains('hidden')) {
                     renderIntro(true);
                 }
                 window.removeEventListener('pointerdown', unlockSpeechOnce);

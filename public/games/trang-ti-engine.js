@@ -717,12 +717,15 @@
     validate(cfg);
     const boot = () => {
       shell();
-      renderIntro(false);
+      // Trong khung của trang bài học, game mượn giọng đọc của trang đó nên được nói ngay.
+      // Mở riêng thì trình duyệt chặn đọc tới khi bé chạm vào trang lần đầu.
+      const speechReady = window.LESSON_GAME_SPEECH_READY === true;
+      renderIntro(speechReady);
       const unlock = () => {
         ensureAudio();
         loadVoice();
         window.removeEventListener('pointerdown', unlock);
-        if (!$('tt-screen-intro').classList.contains('tt-hidden')) renderIntro(true);
+        if (!speechReady && !$('tt-screen-intro').classList.contains('tt-hidden')) renderIntro(true);
       };
       window.addEventListener('pointerdown', unlock);
     };

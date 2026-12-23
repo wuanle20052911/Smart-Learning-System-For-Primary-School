@@ -1,7 +1,7 @@
 const { VERSION, getQuizPrompts } = require('../prompts/quiz');
 const { randomInt } = require('node:crypto');
 const { verifyArithmetic } = require('./quizArithmetic');
-const TYPES = new Set(['multiple-choice']);
+const TYPES = new Set(['multiple-choice', 'true-false', 'fill-blank', 'short-answer', 'matching']);
 const text = (s) => typeof s === 'string' ? s.trim() : '';
 const key = (s) => text(s).normalize('NFKC').toLocaleLowerCase('vi').replace(/[\p{P}\p{Z}\s]+/gu, ' ').trim();
 const stringSchema = { type: 'string', minLength: 1 };
@@ -15,6 +15,13 @@ function optionKey(value) {
   return `${n/a}/${denominator/a} ${key(match[3])}`;
 }
 function shuffleChoices(question, pick = randomInt) {
+  if (question.type === 'matching') {
+    const order=question.pairs.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){const j=pick(i+1);[order[i],order[j]]=[order[j],order[i]];}
+    const pairs=question.pairs.map((pair,i)=>({...pair,right:question.pairs[order[i]].right}));
+    const correctMatches=question.correctMatches.map(i=>order.indexOf(i));
+    return {...question,pairs,correctMatches,options:pairs,answer:correctMatches};
+  }
   if (question.type !== 'multiple-choice') return question;
   const order = question.options.map((_, index) => index);
   for (let i=order.length-1;i>0;i--) {const j=pick(i+1);[order[i],order[j]]=[order[j],order[i]];}
@@ -22,25 +29,57 @@ function shuffleChoices(question, pick = randomInt) {
   return {...question, options:order.map(i=>question.options[i]),correctIndex,answer:correctIndex};
 }
 function questionSchema(type, count) {
-  if (type !== 'multiple-choice') throw new Error('Dạng câu hỏi không được hỗ trợ.');
+  if (!TYPES.has(type)) throw new Error('Dạng câu hỏi không được hỗ trợ.');
   const properties = { type: { type: 'string', enum: [type] }, question: stringSchema, explanation: stringSchema };
-  Object.assign(properties, {
-    options: { type: 'array', items: stringSchema, minItems: 4, maxItems: 4 },
-    correctIndex: { type: 'integer', minimum: 0, maximum: 3 }
+  if (['multiple-choice', 'true-false'].includes(type)) Object.assign(properties, {
+    options: { type: 'array', items: stringSchema, minItems: type === 'true-false' ? 2 : 4, maxItems: type === 'true-false' ? 2 : 4 },
+    correctIndex: { type: 'integer', minimum: 0, maximum: type === 'true-false' ? 1 : 3 }
   });
+  else if (type === 'matching') Object.assign(properties, {
+    pairs: { type: 'array', minItems: 3, maxItems: 5, items: { type: 'object', properties: { left: stringSchema, right: stringSchema }, required: ['left', 'right'], additionalProperties: false } },
+    correctMatches: { type: 'array', minItems: 3, maxItems: 5, items: { type: 'integer', minimum: 0, maximum: 4 } }
+  });
+  else properties.answer = stringSchema;
   return { type: 'object', properties: { questions: { type: 'array', minItems: count, maxItems: count, items: { type: 'object', properties, required: Object.keys(properties), additionalProperties: false } } }, required: ['questions'], additionalProperties: false };
 }
 function normalizeQuestion(q, type) {
-  if (type !== 'multiple-choice' || !q || Array.isArray(q) || typeof q !== 'object' || (q.type && q.type !== type)) return null;
+  if (!TYPES.has(type) || !q || Array.isArray(q) || typeof q !== 'object' || (q.type && q.type !== type)) return null;
   const result = { type, question: text(q.question), explanation: text(q.explanation) };
   if (result.question.length < 10 || result.question.length > 1800 || result.explanation.length < 12) return null;
   if (/\b(?:hình bên|hình dưới|hình trên|bảng bên|bảng dưới|biểu đồ sau)\b/iu.test(result.question)) return null;
-  if (!Array.isArray(q.options) || q.options.length !== 4 || !q.options.every(x => typeof x === 'string' && x.trim())) return null;
-  result.options = q.options.map(text);
-  if (new Set(result.options.map(optionKey)).size !== 4 || !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= 4) return null;
-  result.correctIndex = q.correctIndex;
-  result.answer = result.correctIndex;
-  return verifyArithmetic(result);
+  if (type === 'multiple-choice' || type === 'true-false') {
+    const n = type === 'true-false' ? 2 : 4;
+    if (!Array.isArray(q.options) || q.options.length !== n || !q.options.every(x => typeof x === 'string' && x.trim())) return null;
+    result.options = q.options.map(text);
+    if (new Set(result.options.map(optionKey)).size !== n || !Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= n) return null;
+    if (type === 'true-false') {
+      if (!result.options.some(x=>key(x)==='đúng') || !result.options.some(x=>key(x)==='sai')) return null;
+      result.correctIndex = key(result.options[q.correctIndex]) === 'đúng' ? 0 : 1;
+      result.options = ['Đúng', 'Sai'];
+    } else result.correctIndex = q.correctIndex;
+    result.answer = result.correctIndex;
+  } else if (type === 'matching') {
+    if (!Array.isArray(q.pairs) || q.pairs.length < 3 || q.pairs.length > 5) return null;
+    const n = q.pairs.length;
+    if (!q.pairs.every(p => p && text(p.left) && text(p.right))) return null;
+    if (new Set(q.pairs.map(p => key(p.left))).size !== n || new Set(q.pairs.map(p => optionKey(p.right))).size !== n) return null;
+    if (!Array.isArray(q.correctMatches) || q.correctMatches.length !== n || new Set(q.correctMatches).size !== n
+      || !q.correctMatches.every(x => Number.isInteger(x) && x >= 0 && x < n)) return null;
+    result.pairs = q.pairs.map(p => ({ left: text(p.left), right: text(p.right) }));result.correctMatches = [...q.correctMatches];
+  } else {
+    result.answer = typeof q.answer === 'number' && Number.isFinite(q.answer) ? String(q.answer) : text(q.answer);
+    if (!result.answer || result.answer.length > 160) return null;
+    const fraction=result.answer.match(/^([+-]?\d{1,12})\s*\/\s*(\d{1,12})$/);
+    if (fraction) {
+      let n=BigInt(fraction[1]);let den=BigInt(fraction[2]);if(!den)return null;
+      let a=n<0n?-n:n;let b=den;while(b){[a,b]=[b,a%b];}
+      n/=a;den/=a;result.answer=den===1n?String(n):`${n}/${den}`;
+    }
+    if (type === 'fill-blank' && (result.question.match(/_{3,}/g) || []).length !== 1) return null;
+  }
+  const verified = verifyArithmetic(result);
+  if (verified?.type === 'matching') return { ...verified, options: verified.pairs, answer: verified.correctMatches };
+  return verified;
 }
 function validateInput(body = {}) {
   if (!body || typeof body !== 'object') throw new Error('Dữ liệu tạo bài tập không hợp lệ.');

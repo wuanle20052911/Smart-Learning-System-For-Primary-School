@@ -11,12 +11,21 @@ function parentOrTeacher(req, res, next) {
   return next();
 }
 
-function parentOrStudent(req, res, next) {
-  if (!['parent', 'student'].includes(req.profile?.role)) {
-    return res.status(403).json({ error: 'Tin nhắn gia đình chỉ dành cho phụ huynh và học sinh.' });
+function studentOrTeacher(req, res, next) {
+  if (!['student', 'teacher'].includes(req.profile?.role)) {
+    return res.status(403).json({ error: 'Tin nhắn học sinh–giáo viên chỉ dành cho học sinh và giáo viên.' });
   }
   return next();
 }
+
+function anyMessagingRole(req, res, next) {
+  if (!['parent', 'student', 'teacher'].includes(req.profile?.role)) {
+    return res.status(403).json({ error: 'Tin nhắn chỉ dành cho học sinh, phụ huynh và giáo viên.' });
+  }
+  return next();
+}
+
+const MIGRATION_HINT = 'Quản trị viên cần chạy migration tin nhắn trong thư mục supabase: 042_parent_teacher_messages.sql và 054_message_attachments_voice.sql (phụ huynh–giáo viên), 057_student_teacher_messages.sql (học sinh–giáo viên).';
 
 function handleError(res, error, fallback) {
   if (error.code === 'FORBIDDEN') return res.status(403).json({ error: error.message });
@@ -24,22 +33,23 @@ function handleError(res, error, fallback) {
   if (error.code === 'INVALID_ATTACHMENT') return res.status(400).json({ error: error.message });
   if (['42703', 'PGRST204'].includes(error.code)) {
     console.error('Message attachment schema missing:', error);
-    return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/054_message_attachments_voice.sql cho chat giáo viên–phụ huynh và supabase/053_parent_student_message_attachments.sql cho chat gia đình.' });
+    return res.status(503).json({ error: MIGRATION_HINT });
   }
   if (['42P01', 'PGRST205'].includes(error.code)) {
     console.error('Messaging table missing:', error);
-    return res.status(503).json({ error: 'Quản trị viên cần chạy migration tin nhắn phù hợp trong thư mục supabase (042_parent_teacher_messages.sql hoặc 052_parent_student_messages.sql).' });
+    return res.status(503).json({ error: MIGRATION_HINT });
   }
   if (error.statusCode === '404' && /bucket/i.test(error.message || '')) {
     console.error('Message attachment bucket missing:', error);
-    return res.status(503).json({ error: 'Quản trị viên cần chạy migration supabase/054_message_attachments_voice.sql cho chat giáo viên–phụ huynh và supabase/053_parent_student_message_attachments.sql cho chat gia đình.' });
+    return res.status(503).json({ error: MIGRATION_HINT });
   }
   console.error(fallback, error);
   return res.status(500).json({ error: fallback });
 }
 
 function validIds(req, res) {
-  const { studentId, otherId } = req.params;
+  const { studentId } = req.params;
+  const otherId = req.params.otherId ?? req.params.teacherId;
   if (!uuidPattern.test(studentId) || !uuidPattern.test(otherId)) {
     res.status(400).json({ error: 'Cuộc trò chuyện không hợp lệ.' });
     return false;
@@ -98,51 +108,47 @@ async function send(req, res) {
   }
 }
 
-async function familyThreads(req, res) {
+function validAfter(req, res) {
+  const { after } = req.query;
+  if (after !== undefined && (typeof after !== 'string' || Number.isNaN(Date.parse(after)))) {
+    res.status(400).json({ error: 'Mốc thời gian không hợp lệ.' });
+    return false;
+  }
+  return true;
+}
+
+async function studentThread(req, res) {
   res.set('Cache-Control', 'no-store');
+  if (!validIds(req, res) || !validAfter(req, res)) return undefined;
+  const { studentId, teacherId } = req.params;
+  const { after } = req.query;
   try {
-    return res.json({ threads: await messageModel.listFamilyThreads(viewerOf(req)) });
+    if (after) {
+      return res.json(await messageModel.getStudentThreadUpdates(viewerOf(req), studentId, teacherId, new Date(after).toISOString()));
+    }
+    return res.json(await messageModel.getStudentThread(viewerOf(req), studentId, teacherId));
   } catch (error) {
-    return handleError(res, error, 'Không thể tải danh sách tin nhắn gia đình.');
+    return handleError(res, error, 'Không thể tải cuộc trò chuyện.');
   }
 }
 
-async function familyUnread(req, res) {
-  res.set('Cache-Control', 'no-store');
-  try {
-    return res.json({ unread: await messageModel.countFamilyUnread(viewerOf(req)) });
-  } catch (error) {
-    return handleError(res, error, 'Không thể tải số tin nhắn gia đình chưa đọc.');
-  }
-}
-
-async function familyThread(req, res) {
-  res.set('Cache-Control', 'no-store');
+async function sendStudent(req, res) {
   if (!validIds(req, res)) return undefined;
   try {
-    return res.json(await messageModel.getFamilyThread(viewerOf(req), req.params.studentId, req.params.otherId));
-  } catch (error) {
-    return handleError(res, error, 'Không thể tải cuộc trò chuyện gia đình.');
-  }
-}
-
-async function sendFamily(req, res) {
-  if (!validIds(req, res)) return undefined;
-  try {
-    const message = await messageModel.sendFamilyMessage(
+    const message = await messageModel.sendStudentMessage(
       viewerOf(req),
       req.params.studentId,
-      req.params.otherId,
+      req.params.teacherId,
       req.body?.body,
       req.body?.attachment
     );
     return res.status(201).json({ message });
   } catch (error) {
-    return handleError(res, error, 'Không thể gửi tin nhắn gia đình.');
+    return handleError(res, error, 'Không thể gửi tin nhắn.');
   }
 }
 
 module.exports = {
-  parentOrTeacher, parentOrStudent, threads, unread, thread, send,
-  familyThreads, familyUnread, familyThread, sendFamily
+  parentOrTeacher, studentOrTeacher, anyMessagingRole, threads, unread, thread, send,
+  studentThread, sendStudent
 };

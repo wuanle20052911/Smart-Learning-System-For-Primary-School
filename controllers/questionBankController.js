@@ -1,6 +1,7 @@
 const questionBankModel = require('../models/questionBankModel');
 const { getSupabaseClient } = require('../models/supabaseClient');
 const { publicErrorMessage } = require('../services/publicError');
+const { questionError } = require('../services/questionValidation');
 
 function teacherOnly(req, res, next) {
   if (!['teacher', 'admin'].includes(req.profile?.role)) {
@@ -17,13 +18,8 @@ function studentOnly(req, res, next) {
 }
 
 function normalize(body = {}) {
-  if (body.type !== 'multiple-choice' || typeof body.question !== 'string' || !body.question.trim()
-    || !Array.isArray(body.options) || body.options.length !== 4
-    || !body.options.every((option) => typeof option === 'string' && option.trim())
-    || new Set(body.options.map((option) => option.trim().toLocaleLowerCase('vi-VN'))).size !== 4
-    || !Number.isInteger(body.answer) || body.answer < 0 || body.answer >= 4) {
-    throw new Error('Chỉ hỗ trợ tạo câu trắc nghiệm có 4 lựa chọn và đáp án hợp lệ.');
-  }
+  const error = questionError(body);
+  if (error) throw new Error(error);
   return {
     question_key: typeof body.question_key === 'string' && body.question_key.trim()
       ? body.question_key.trim().slice(0, 80)

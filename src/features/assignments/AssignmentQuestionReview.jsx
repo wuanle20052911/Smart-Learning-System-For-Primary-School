@@ -1,4 +1,5 @@
 import React from 'react';
+import { questionTypeLabel } from './questionTypes';
 
 function EditableQuestion({
   item,
@@ -6,15 +7,23 @@ function EditableQuestion({
   isSaved,
   onUpdate,
   onUpdateOption,
+  onUpdateMatchingPair,
+  onUpdateMatchingAnswer,
   onRemove,
   onSave
 }) {
   return <article className="editable-question">
-    <div className="editable-question-head"><b>Câu {index + 1} · Trắc nghiệm</b><button type="button" onClick={onRemove}>Xóa</button></div>
+    <div className="editable-question-head"><b>Câu {index + 1} · {questionTypeLabel(item.type)}</b><button type="button" onClick={onRemove}>Xóa</button></div>
     <textarea value={item.question} onChange={(event) => onUpdate('question', event.target.value)} rows="2" />
-    {item.options.map((option, optionIndex) => <label key={optionIndex}>
+    {item.type === 'matching' ? item.options.map((pair, pairIndex) => <div className="editable-matching-pair" key={pairIndex}>
+      <input aria-label={`Vế trái ${pairIndex + 1}`} value={pair.left} onChange={(event) => onUpdateMatchingPair(pairIndex, 'left', event.target.value)} placeholder="Vế trái" />
+      <input aria-label={`Vế phải ${pairIndex + 1}`} value={pair.right} onChange={(event) => onUpdateMatchingPair(pairIndex, 'right', event.target.value)} placeholder="Vế phải" />
+      <select aria-label={`Đáp án cho vế trái ${pairIndex + 1}`} value={item.answer[pairIndex]} onChange={(event) => onUpdateMatchingAnswer(pairIndex, event.target.value)}>
+        {item.options.map((choice, choiceIndex) => <option value={choiceIndex} key={choiceIndex}>{choice.right || `Vế phải ${choiceIndex + 1}`}</option>)}
+      </select>
+    </div>) : item.type === 'fill-blank' || item.type === 'short-answer' ? <label className="editable-answer-label">Đáp án<input value={item.answer} onChange={(event) => onUpdate('answer', event.target.value)} /></label> : item.options.map((option, optionIndex) => <label key={optionIndex}>
       <span>{String.fromCharCode(65 + optionIndex)}</span>
-      <input value={option} onChange={(event) => onUpdateOption(optionIndex, event.target.value)} />
+      <input value={option} readOnly={item.type === 'true-false'} onChange={(event) => onUpdateOption(optionIndex, event.target.value)} />
       <input className="answer-radio" type="radio" checked={item.answer === optionIndex} onChange={() => onUpdate('answer', optionIndex)} />
     </label>)}
     <input value={item.explanation || ''} onChange={(event) => onUpdate('explanation', event.target.value)} placeholder="Giải thích đáp án (không bắt buộc)" />
@@ -25,14 +34,16 @@ function EditableQuestion({
 function GeneratedCandidate({ item, busy, onKeep, onRegenerate, onDiscard }) {
   return <article className="generated-candidate">
     <div className="generated-candidate-head">
-      <b>Câu trắc nghiệm mới</b>
+      <b>Câu mới · {questionTypeLabel(item.type)}</b>
     </div>
     <p className="generated-candidate-question">{item.question}</p>
-    <ul className="generated-candidate-answers">
+    {item.type === 'matching' ? <ul className="generated-candidate-answers">
+      {item.options.map((pair, pairIndex) => <li key={pairIndex}>{pair.left} <span>→</span> {item.options[item.answer[pairIndex]]?.right}</li>)}
+    </ul> : item.type === 'fill-blank' || item.type === 'short-answer' ? <p className="generated-candidate-answer"><b>Đáp án:</b> {item.answer}</p> : <ul className="generated-candidate-answers">
       {item.options.map((option, optionIndex) => <li className={item.answer === optionIndex ? 'correct' : ''} key={optionIndex}>
         {String.fromCharCode(65 + optionIndex)}. {option}{item.answer === optionIndex ? ' ✓' : ''}
       </li>)}
-    </ul>
+    </ul>}
     {item.explanation && <p className="generated-candidate-explanation">{item.explanation}</p>}
     <div className="generated-candidate-actions">
       <button type="button" className="teacher-create" onClick={onKeep} disabled={busy}>＋ Đưa vào hàng chờ</button>
@@ -120,6 +131,8 @@ export default function AssignmentQuestionReview({
       isSaved={savedQuestionIndexes.includes(index)}
       onUpdate={(key, value) => onUpdateQuestion(index, key, value)}
       onUpdateOption={(optionIndex, value) => onUpdateOption(index, optionIndex, value)}
+      onUpdateMatchingPair={(pairIndex, key, value) => onUpdateMatchingPair(index, pairIndex, key, value)}
+      onUpdateMatchingAnswer={(pairIndex, value) => onUpdateMatchingAnswer(index, pairIndex, value)}
       onRemove={() => onRemoveQuestion(index)}
       onSave={() => onSaveQuestion(item, index)}
     />) : <div className="studio-empty">Chọn “Đưa vào hàng chờ” ở câu hỏi phía trên để thêm vào bài tập.</div>}

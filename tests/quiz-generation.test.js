@@ -10,7 +10,8 @@ function geminiError(status,message) {
 }
 test('quiz input requires source, validates bounds and supports legacy source extraction',()=>{
  assert.throws(()=>validateInput({material:'ngắn'}));assert.throws(()=>validateInput({material,questionCount:11}));
- for(const questionType of ['essay','true-false','fill-blank','short-answer','matching']) assert.throws(()=>validateInput({material,questionType}));
+ assert.throws(()=>validateInput({material,questionType:'essay'}));
+ for(const questionType of ['true-false','fill-blank','short-answer','matching']) assert.equal(validateInput({material,questionType}).type,questionType);
  assert.throws(()=>validateInput({material,grade:9}));
  assert.equal(validateInput({userPrompt:`Nguồn """${material}"""`}).material,material);
 });
@@ -104,6 +105,33 @@ test('arithmetic validation rejects wrong numeric keys for generated multiple-ch
  const wrong={...q(),correctIndex:0};assert.equal(normalizeQuestion(wrong,'multiple-choice'),null);
 });
 
+test('matching must be a bijection and blanks must contain exactly one blank',()=>{
+ const matching={type:'matching',question:'Nối các phép tính với kết quả tương ứng.',pairs:[{left:'1+1',right:'3'},{left:'1+2',right:'4'},{left:'2+2',right:'2'}],correctMatches:[2,0,1],explanation:'1+1=2; 1+2=3; 2+2=4.'};
+ const result=normalizeQuestion(matching,'matching');
+ assert.ok(result);assert.deepEqual(result.options,result.pairs);assert.deepEqual(result.answer,result.correctMatches);
+ assert.equal(normalizeQuestion({...matching,correctMatches:[0,0,1]},'matching'),null);
+ const blank={type:'fill-blank',question:'Điền kết quả vào chỗ trống: 2 + 3 = ___.',answer:'5',explanation:'Cộng hai số 2 và 3 được tổng bằng 5.'};
+ assert.ok(normalizeQuestion(blank,'fill-blank'));assert.equal(normalizeQuestion({...blank,question:'Tính tổng của hai số 2 và 3.'},'fill-blank'),null);
+});
+
+test('reversed true-false labels preserve their meaning when normalized',()=>{
+ const result=normalizeQuestion({type:'true-false',question:'Phép cộng hai với ba bằng sáu.',options:['Sai','Đúng'],correctIndex:0,explanation:'Hai cộng ba bằng năm, không phải sáu nên mệnh đề sai.'},'true-false');
+ assert.deepEqual(result.options,['Đúng','Sai']);assert.equal(result.correctIndex,1);assert.equal(result.answer,1);
+});
+
+test('short numerical fraction answers use canonical simplest form',()=>{
+ const item={type:'short-answer',question:'Tính tổng của hai phân số 4/7 và 3/7.',answer:'7/7',explanation:'Cộng tử số 4+3=7, giữ mẫu 7, được 7/7=1.'};
+ assert.equal(normalizeQuestion(item,'short-answer').answer,'1');
+ assert.equal(normalizeQuestion({...item,answer:'5/0'},'short-answer'),null);
+});
+
+test('matching keys are recalculated exactly and survive shuffling in editor form',()=>{
+ const matching={type:'matching',question:'Nối phép tính với kết quả đúng.',pairs:[{left:'2/9 + 5/9',right:'7/9'},{left:'3/11 + 4/11',right:'7/11'},{left:'6/13 + 2/13',right:'8/13'}],correctMatches:[1,2,0],explanation:'Kết quả được tính theo quy tắc cộng phân số.'};
+ const result=normalizeQuestion(matching,'matching');assert.deepEqual(result.correctMatches,[0,1,2]);
+ const {shuffleChoices}=require('../services/quizGeneration');const shuffled=shuffleChoices(result,()=>0);
+ shuffled.pairs.forEach((pair,i)=>assert.equal(shuffled.options[shuffled.answer[i]].right,result.pairs[i].right));
+});
+
 test('exact arithmetic handles fractions and skips unsupported formulas safely',()=>{
  const {calculate,format}=require('../services/quizArithmetic');
  assert.equal(format(calculate('1/2 + 1/3')),'5/6');
@@ -115,20 +143,32 @@ test('natural Vietnamese sums are checked by arithmetic helper',()=>{
  const {calculate,format}=require('../services/quizArithmetic');assert.equal(format(calculate('Cộng 2/9 và 4/9')),'2/3');
 });
 
-test('only multiple-choice prompts can generate and review questions', async () => {
+test('each question type sends its own generator and reviewer prompts', async () => {
  const {getQuizPrompts, VERSION}=require('../prompts/quiz');
- const systems=[];
- const fetchImpl=async(url,opts)=>{
-  const body=JSON.parse(opts.body);systems.push(body.systemInstruction.parts[0].text);
-  const content=systems.length===1?{questions:[q()]}:{reviews:[{index:0,approved:true,reason:'Đã kiểm tra đáp án và giải thích.'}]};
-  return geminiResponse(content);
- };
- const result=await generateQuiz(validateInput({material,questionType:'multiple-choice',questionCount:1}),{fetchImpl,apiKey:'test-gemini-key'});
- const expected=getQuizPrompts('multiple-choice');
- assert.deepEqual(systems,[expected.generator,expected.reviewer]);
- assert.ok(systems.every(prompt=>prompt.includes('DẠNG: multiple-choice')));
- assert.equal(result.questions[0].type,'multiple-choice');assert.equal(result.promptVersion,VERSION);
- for(const type of ['true-false','fill-blank','short-answer','matching','essay']) assert.throws(()=>getQuizPrompts(type),/không được hỗ trợ/);
+ const fixtures=[
+  q(),
+  {type:'true-false',question:'Tổng của 12 và 7 bằng 20.',options:['Đúng','Sai'],correctIndex:1,explanation:'12 + 7 = 19, khác 20 nên mệnh đề sai.'},
+  {type:'fill-blank',question:'Điền số còn thiếu: ___ + 7 = 19.',answer:'12',explanation:'19 - 7 = 12. Kiểm tra: 12 + 7 = 19.'},
+  {type:'short-answer',question:'Tổng của 12 và 7 là bao nhiêu? Chỉ nhập số.',answer:'19',explanation:'Cộng 12 với 7 được 19.'},
+  {type:'matching',question:'Nối phép tính với kết quả đúng.',pairs:[{left:'12 + 7',right:'19'},{left:'15 - 6',right:'9'},{left:'4 × 3',right:'12'}],correctMatches:[0,1,2],explanation:'12 + 7 = 19; 15 - 6 = 9; 4 × 3 = 12.'}
+ ];
+ const sentGenerators=new Set(),sentReviewers=new Set();
+ for(const item of fixtures){
+  const systems=[];
+  const fetchImpl=async(url,opts)=>{
+   const body=JSON.parse(opts.body);systems.push(body.systemInstruction.parts[0].text);
+   const content=systems.length===1?{questions:[item]}:{reviews:[{index:0,approved:true,reason:'Đã kiểm tra đáp án và giải thích.'}]};
+   return geminiResponse(content);
+  };
+  const result=await generateQuiz(validateInput({material,questionType:item.type,questionCount:1}),{fetchImpl,apiKey:'test-gemini-key'});
+  const expected=getQuizPrompts(item.type);
+  assert.deepEqual(systems,[expected.generator,expected.reviewer]);
+  assert.ok(systems.every(prompt=>prompt.includes(`DẠNG: ${item.type}`)));
+  sentGenerators.add(systems[0]);sentReviewers.add(systems[1]);
+  assert.equal(result.questions[0].type,item.type);assert.equal(result.promptVersion,VERSION);
+ }
+ assert.equal(sentGenerators.size,5);assert.equal(sentReviewers.size,5);
+ assert.throws(()=>getQuizPrompts('essay'),/không được hỗ trợ/);
  assert.throws(()=>getQuizPrompts('constructor'),/không được hỗ trợ/);
 });
 

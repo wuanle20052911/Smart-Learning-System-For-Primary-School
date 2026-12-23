@@ -1,3 +1,4 @@
+const { questionError } = require('./questionValidation');
 const WEAK_ACCURACY_THRESHOLD = 70;
 const MAX_WEAK_LESSONS = 3;
 const MAX_ASSIGNMENT_QUESTIONS = 10;
@@ -40,9 +41,7 @@ function buildPersonalizedDraft(attempts, bankQuestions) {
   const eligibleByLesson = new Map(weakestLessons.map((lesson) => [lesson.lesson_id, []]));
   for (const question of bankQuestions) {
     const lessonQuestions = eligibleByLesson.get(question.lesson_id);
-    if (!lessonQuestions || question.type !== 'multiple-choice' || typeof question.question !== 'string'
-      || !question.question.trim() || !Array.isArray(question.options) || question.options.length !== 4
-      || !Number.isInteger(question.answer) || question.answer < 0 || question.answer >= 4) continue;
+    if (!lessonQuestions || questionError(question)) continue;
     lessonQuestions.push({
       ...question,
       lesson_title: weakestLessons.find((lesson) => lesson.lesson_id === question.lesson_id).lesson_title

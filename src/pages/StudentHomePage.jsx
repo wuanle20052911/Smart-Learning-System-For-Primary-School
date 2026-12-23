@@ -106,10 +106,10 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
   const [leaderboardError, setLeaderboardError] = useState('');
   const [leaderboardPosition, setLeaderboardPosition] = useState(null);
   const [leaderboardRefresh, setLeaderboardRefresh] = useState(0);
-  const [familyMessagesOpen, setFamilyMessagesOpen] = useState(false);
-  const [unreadFamilyMessages, setUnreadFamilyMessages] = useState(0);
-  const familyChatButtonRef = useRef(null);
-  const closeFamilyMessages = useCallback(() => setFamilyMessagesOpen(false), []);
+  const [messagesOpen, setMessagesOpen] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const chatButtonRef = useRef(null);
+  const closeMessages = useCallback(() => setMessagesOpen(false), []);
   const leaderboardIcon = leaderboardPosition === 1
     ? leaderboardFirstPlace
     : leaderboardPosition === 2
@@ -122,9 +122,9 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
     let active = true;
     const checkUnread = () => {
       if (document.hidden) return;
-      api('/api/messages/family/unread')
-        .then((data) => { if (active) setUnreadFamilyMessages(data.unread || 0); })
-        .catch((error) => { if (active) console.error('Could not load unread family messages:', error); });
+      api('/api/messages/unread')
+        .then((data) => { if (active) setUnreadMessages(data.unread || 0); })
+        .catch((error) => { if (active) console.error('Could not load unread teacher messages:', error); });
     };
     checkUnread();
     const timer = window.setInterval(checkUnread, 30000);
@@ -344,26 +344,27 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
         <img className={`leaderboard-chip-icon ${leaderboardPosition >= 1 && leaderboardPosition <= 3 ? 'is-rank-badge' : 'is-default-emblem'}`} src={leaderboardIcon} alt="" />
       </a>
       <button
-        ref={familyChatButtonRef}
+        ref={chatButtonRef}
         type="button"
-        className={`student-family-chat-trigger${familyMessagesOpen ? ' open' : ''}`}
-        onClick={() => setFamilyMessagesOpen((value) => !value)}
-        aria-label={unreadFamilyMessages ? `Nhắn tin với phụ huynh, ${unreadFamilyMessages} tin chưa đọc` : 'Nhắn tin với phụ huynh đã liên kết'}
-        aria-expanded={familyMessagesOpen}
-        title="Nhắn tin với phụ huynh"
+        className={`student-family-chat-trigger${messagesOpen ? ' open' : ''}`}
+        onClick={() => setMessagesOpen((value) => !value)}
+        aria-label={unreadMessages ? `Nhắn tin với thầy cô, ${unreadMessages} tin chưa đọc` : 'Nhắn tin với thầy cô'}
+        aria-expanded={messagesOpen}
+        title="Nhắn tin với thầy cô"
       >
         <ParentIcon name="chat" size={26} />
-        {unreadFamilyMessages > 0 && <b className="student-family-chat-badge">{unreadFamilyMessages > 9 ? '9+' : unreadFamilyMessages}</b>}
+        {unreadMessages > 0 && <b className="student-family-chat-badge">{unreadMessages > 9 ? '9+' : unreadMessages}</b>}
       </button>
       {session?.profile?.role === 'teacher' && <a className="nav-chip" href="/teacher" onClick={(event) => { event.preventDefault(); go('/teacher'); }}>Bảng giáo viên</a>}
     </Header>
-    {familyMessagesOpen && <MessagePopup
+    {messagesOpen && <MessagePopup
       api={api}
       viewerRole="student"
-      title="Trò chuyện với phụ huynh"
-      onClose={closeFamilyMessages}
-      onUnreadChange={setUnreadFamilyMessages}
-      returnFocusRef={familyChatButtonRef}
+      title="Trò chuyện với thầy cô"
+      subtitle="Nhắn tin riêng với giáo viên các lớp em đang học"
+      onClose={closeMessages}
+      onUnreadChange={setUnreadMessages}
+      returnFocusRef={chatButtonRef}
     />}
     <main className={`home ${selectedLesson ? 'lesson-focus-mode' : ''}`}>
       <section className="stats">
@@ -414,11 +415,6 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
             {studyPlanError && <p className="study-plan-error" role="alert">{studyPlanError}</p>}
             <button className="study-plan-button" type="button" onClick={loadStudyPlan} disabled={studyPlanLoading}>
               {studyPlanLoading ? 'Đang tạo kế hoạch...' : studyPlan ? 'Cập nhật kế hoạch' : 'Xem kế hoạch học'}
-            </button>
-          </section>
-          <section className="meteor-game-card christmas-frame">
-            <button className="meteor-game-artwork" type="button" onClick={() => go('/meteor-game')} aria-label="Chơi game Bắn Thiên Thạch">
-              <img src="/public/img/B%E1%BA%AFn%20Thi%C3%AAn%20Th%E1%BA%A1ch_%20Neon%20Space%20Battle.png" alt="Bắn Thiên Thạch" />
             </button>
           </section>
           <section className="assigned-work-card christmas-frame"><Cane position="tr" /><div className="assigned-work-heading"><div><span>📚</span><h2>Bài tập cần làm</h2></div><b>{assignments.length}</b></div><p className="assigned-work-subtitle">Bài tập cô giao cho em</p>{assignments.length ? <div className="assigned-work-list">{assignments.map((item) => {

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { subscribeToFamilyMessages } from '../../services/messagingRealtime.js';
+import { subscribeToStudentTeacherMessages } from '../../services/messagingRealtime.js';
+import './messages.css';
 
 const MAX_LENGTH = 2000;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -73,24 +74,41 @@ function fileToBase64(file) {
   });
 }
 
-// Người ở phía bên kia và dòng mô tả, tùy theo người đang xem là phụ huynh hay giáo viên
-function describe(thread, viewerRole, familyChat = false) {
-  if (familyChat) {
-    return viewerRole === 'parent'
-      ? { otherId: thread.student.id, name: thread.student.full_name, sub: 'Con của bạn' }
-      : { otherId: thread.parent.id, name: thread.parent.full_name, sub: 'Phụ huynh đã liên kết' };
-  }
+// Hai loại cuộc trò chuyện: 'parent' (phụ huynh ↔ giáo viên) và 'student' (học sinh ↔ giáo viên).
+const isStudentThread = (thread) => thread.kind === 'student';
+
+// Người ở phía bên kia, dòng mô tả và màu avatar, tùy loại cuộc trò chuyện và người đang xem.
+function describe(thread, viewerRole) {
   const classes = thread.classes.join(', ');
+  if (isStudentThread(thread)) {
+    return viewerRole === 'student'
+      ? { otherId: thread.teacher.id, name: `Cô/Thầy ${thread.teacher.full_name}`, sub: classes, tone: 'teacher', avatarName: thread.teacher.full_name, otherLabel: 'thầy cô này' }
+      : { otherId: thread.student.id, name: thread.student.full_name, sub: `Học sinh · ${classes}`, tone: 'student', avatarName: thread.student.full_name, tag: 'Học sinh', otherLabel: 'học sinh này' };
+  }
   return viewerRole === 'parent'
-    ? { otherId: thread.teacher.id, name: `Cô/Thầy ${thread.teacher.full_name}`, sub: `${classes} · về ${thread.student.full_name}` }
-    : { otherId: thread.parent.id, name: thread.parent.full_name, sub: `Phụ huynh của ${thread.student.full_name} · ${classes}` };
+    ? { otherId: thread.teacher.id, name: `Cô/Thầy ${thread.teacher.full_name}`, sub: `${classes} · về ${thread.student.full_name}`, tone: 'teacher', avatarName: thread.teacher.full_name, otherLabel: 'giáo viên này' }
+    : { otherId: thread.parent.id, name: thread.parent.full_name, sub: `Phụ huynh của ${thread.student.full_name} · ${classes}`, tone: 'parent', avatarName: thread.parent.full_name, tag: 'Phụ huynh', otherLabel: 'phụ huynh này' };
 }
 
-export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHint, familyChat = false }) {
+// Đường dẫn API của một cuộc trò chuyện.
+function threadPath(thread, viewerRole) {
+  return isStudentThread(thread)
+    ? `/api/messages/student-threads/${thread.student.id}/${thread.teacher.id}`
+    : `/api/messages/threads/${thread.student.id}/${describe(thread, viewerRole).otherId}`;
+}
+
+const KIND_FILTERS = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'parent', label: 'Phụ huynh' },
+  { id: 'student', label: 'Học sinh' }
+];
+
+export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHint }) {
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
+  const [kindFilter, setKindFilter] = useState('all');
   const [activeKey, setActiveKey] = useState('');
   const [conversation, setConversation] = useState(null);
   const [conversationLoading, setConversationLoading] = useState(false);
@@ -115,8 +133,6 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
   conversationRef.current = conversation;
 
   const activeThread = threads.find((thread) => thread.key === activeKey) || null;
-  const activeThreadRef = useRef(activeThread);
-  activeThreadRef.current = activeThread;
 
   useEffect(() => () => {
     recordingRequestRef.current += 1;
@@ -131,7 +147,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
   const loadThreads = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const data = await api(familyChat ? '/api/messages/family/threads' : '/api/messages/threads');
+      const data = await api('/api/messages/threads');
       setThreads(data.threads || []);
       setError('');
     } catch (loadError) {
@@ -139,15 +155,13 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [api, familyChat]);
+  }, [api]);
 
   const loadConversation = useCallback(async (thread, silent = false) => {
     if (!thread) return;
-    const { otherId } = describe(thread, viewerRole, familyChat);
     if (!silent) { setConversationLoading(true); setConversationError(''); }
     try {
-      const endpoint = familyChat ? '/api/messages/family/threads' : '/api/messages/threads';
-      const data = await api(`${endpoint}/${thread.student.id}/${otherId}`);
+      const data = await api(threadPath(thread, viewerRole));
       if (activeKeyRef.current !== thread.key) return;
       setConversation(data);
       setThreads((current) => current.map((item) => (item.key === thread.key ? { ...item, unread: 0 } : item)));
@@ -156,7 +170,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     } finally {
       if (!silent) setConversationLoading(false);
     }
-  }, [api, familyChat, viewerRole]);
+  }, [api, viewerRole]);
 
   useEffect(() => { loadThreads(); }, [loadThreads]);
 
@@ -168,11 +182,17 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     return () => window.clearInterval(timer);
   }, [loadThreads]);
 
-  // Cuộc trò chuyện đang mở: chỉ hỏi những tin từ tin cuối cùng đã có trở đi
+  // Cuộc trò chuyện đang mở: chỉ hỏi những tin từ tin cuối cùng đã có trở đi.
+  // Chat học sinh–giáo viên còn nhận Supabase Realtime để hỏi ngay khi có tin mới.
   useEffect(() => {
     if (!activeKey) return undefined;
     let busy = false;
-    const poll = async () => {
+    let again = false;
+    let stopped = false;
+    // urgent: lượt hỏi do Realtime báo có tin mới; nếu đang bận thì hỏi lại ngay sau lượt hiện tại.
+    const poll = async (urgent = false) => {
+      if (stopped) return;
+      if (busy) { again = again || urgent; return; }
       const thread = threadsRef.current.find((item) => item.key === activeKey);
       const current = conversationRef.current;
       if (busy || document.hidden || !thread || !current) return;
@@ -180,15 +200,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
       if (!last) { loadConversation(thread, true); return; }
       busy = true;
       try {
-        const { otherId } = describe(thread, viewerRole, familyChat);
-        if (familyChat) {
-          const update = await api(`/api/messages/family/threads/${thread.student.id}/${otherId}`);
-          if (activeKeyRef.current !== activeKey) return;
-          setConversation(update);
-          setThreads((list) => list.map((item) => (item.key === activeKey ? { ...item, unread: 0 } : item)));
-          return;
-        }
-        const update = await api(`/api/messages/threads/${thread.student.id}/${otherId}?after=${encodeURIComponent(last.created_at)}`);
+        const update = await api(`${threadPath(thread, viewerRole)}?after=${encodeURIComponent(last.created_at)}`);
         if (activeKeyRef.current !== activeKey) return;
         setConversation((value) => (value ? mergeUpdates(value, update) : value));
         const incoming = update.messages.filter((message) => !message.from_me);
@@ -202,30 +214,16 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
         // Lần sau hỏi lại; không làm phiền người dùng vì lỗi mạng thoáng qua.
       } finally {
         busy = false;
+        if (again) { again = false; poll(true); }
       }
     };
-    const timer = window.setInterval(poll, familyChat ? POLL_MS : ACTIVE_POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [activeKey, api, familyChat, viewerRole, loadConversation]);
-
-  useEffect(() => {
-    if (!familyChat || !activeKey) return undefined;
-    const thread = activeThreadRef.current;
-    if (!thread) return undefined;
-    const parentId = thread.parent.id;
-    const studentId = thread.student.id;
-    return subscribeToFamilyMessages({
-      studentId,
-      parentId,
-      onMessage: () => {
-        loadThreads(true);
-        const current = activeThreadRef.current;
-        if (current?.student.id === studentId && current.parent.id === parentId) {
-          loadConversation(current, true);
-        }
-      }
-    });
-  }, [activeKey, familyChat, loadConversation, loadThreads]);
+    const timer = window.setInterval(() => poll(), ACTIVE_POLL_MS);
+    const thread = threadsRef.current.find((item) => item.key === activeKey);
+    const unsubscribe = thread && isStudentThread(thread)
+      ? subscribeToStudentTeacherMessages({ studentId: thread.student.id, teacherId: thread.teacher.id, onMessage: () => poll(true) })
+      : () => {};
+    return () => { stopped = true; window.clearInterval(timer); unsubscribe(); };
+  }, [activeKey, api, viewerRole, loadConversation]);
 
   useEffect(() => {
     onUnreadChange?.(threads.reduce((sum, thread) => sum + thread.unread, 0));
@@ -368,7 +366,6 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     if ((!body && !attachmentFile) || !activeThread || sending || recording) return;
     const thread = activeThread;
     const file = attachmentFile;
-    const { otherId } = describe(thread, viewerRole, familyChat);
     const tempId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const createdAt = new Date().toISOString();
     setDraft('');
@@ -387,7 +384,6 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
       }]
     } : current));
     try {
-      const endpoint = familyChat ? '/api/messages/family/threads' : '/api/messages/threads';
       const attachment = file
         ? {
           name: file.name,
@@ -396,7 +392,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
           base64: await fileToBase64(file)
         }
         : undefined;
-      const data = await api(`${endpoint}/${thread.student.id}/${otherId}`, {
+      const data = await api(threadPath(thread, viewerRole), {
         method: 'POST',
         body: JSON.stringify({ body, ...(attachment ? { attachment } : {}) })
       });
@@ -439,12 +435,23 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) send(event);
   };
 
+  // Giáo viên có cả hai loại cuộc trò chuyện nên được lọc theo phụ huynh / học sinh.
+  const showKindFilter = viewerRole === 'teacher' && threads.some(isStudentThread) && threads.some((thread) => !isStudentThread(thread));
+  const kindUnread = useMemo(() => threads.reduce((totals, thread) => {
+    totals.all += thread.unread;
+    totals[isStudentThread(thread) ? 'student' : 'parent'] += thread.unread;
+    return totals;
+  }, { all: 0, parent: 0, student: 0 }), [threads]);
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('vi');
-    if (!needle) return threads;
-    return threads.filter((thread) => [thread.student.full_name, thread.parent.full_name, ...(familyChat ? [] : [thread.teacher.full_name, ...thread.classes])]
-      .some((text) => text.toLocaleLowerCase('vi').includes(needle)));
-  }, [threads, query, familyChat]);
+    return threads.filter((thread) => {
+      if (showKindFilter && kindFilter !== 'all' && (isStudentThread(thread) ? 'student' : 'parent') !== kindFilter) return false;
+      if (!needle) return true;
+      return [thread.student.full_name, thread.parent?.full_name, thread.teacher.full_name, ...thread.classes]
+        .some((text) => text?.toLocaleLowerCase('vi').includes(needle));
+    });
+  }, [threads, query, kindFilter, showKindFilter]);
 
   const grouped = useMemo(() => {
     const items = [];
@@ -464,41 +471,35 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
   if (!threads.length) {
     return <div className="msg-center msg-state">
       <span className="msg-empty-icon" aria-hidden="true">💬</span>
-      <strong>{familyChat ? 'Chưa có phụ huynh hoặc học sinh đã liên kết' : 'Chưa có ai để nhắn tin'}</strong>
-      <p>{emptyHint || (familyChat
-        ? viewerRole === 'parent'
-          ? 'Khi tài khoản học sinh được liên kết với bạn, hai người có thể trò chuyện riêng tại đây.'
-          : 'Khi phụ huynh xác nhận liên kết tài khoản, hai người có thể trò chuyện riêng tại đây.'
-        : viewerRole === 'parent'
+      <strong>{viewerRole === 'student' ? 'Chưa có thầy cô để nhắn tin' : 'Chưa có ai để nhắn tin'}</strong>
+      <p>{emptyHint || (viewerRole === 'parent'
         ? 'Khi con được xếp vào lớp có giáo viên, bạn sẽ nhắn tin được với giáo viên của lớp đó tại đây.'
-        : 'Khi học sinh trong lớp của bạn được liên kết với phụ huynh, cuộc trò chuyện sẽ hiện ở đây.')}</p>
+        : viewerRole === 'student'
+          ? 'Khi em được xếp vào lớp có giáo viên, em sẽ nhắn tin được với thầy cô của lớp đó tại đây.'
+          : 'Khi lớp của bạn có học sinh, bạn sẽ nhắn tin được với học sinh và phụ huynh đã liên kết của các em tại đây.')}</p>
     </div>;
   }
 
-  const other = activeThread ? describe(activeThread, viewerRole, familyChat) : null;
-  const activeAvatarTone = familyChat
-  ? viewerRole === 'parent' ? 'student' : 'parent'
-  : viewerRole === 'parent' ? 'teacher' : 'parent';
-  const activeAvatarName = familyChat
-  ? viewerRole === 'parent' ? activeThread?.student.full_name : activeThread?.parent.full_name
-  : viewerRole === 'parent' ? activeThread?.teacher.full_name : activeThread?.parent.full_name;
+  const other = activeThread ? describe(activeThread, viewerRole) : null;
+  const searchPlaceholder = viewerRole === 'parent' ? 'Tìm giáo viên, tên con...'
+    : viewerRole === 'student' ? 'Tìm thầy cô, lớp...'
+      : 'Tìm phụ huynh, học sinh, lớp...';
   return <div className="msg-wrap"><div className={`msg-center${activeThread ? ' has-active' : ''}`}>
     <aside className="msg-list" aria-label="Danh sách cuộc trò chuyện">
-      {threads.length > 4 && <input className="msg-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={viewerRole === 'parent' ? 'Tìm giáo viên, tên con...' : 'Tìm phụ huynh, học sinh, lớp...'} aria-label="Tìm cuộc trò chuyện" />}
+      {showKindFilter && <div className="msg-kind-filter" role="group" aria-label="Lọc theo loại cuộc trò chuyện">
+        {KIND_FILTERS.map((filter) => <button key={filter.id} type="button" aria-pressed={kindFilter === filter.id} className={kindFilter === filter.id ? 'active' : ''} onClick={() => setKindFilter(filter.id)}>
+          {filter.label}{kindUnread[filter.id] > 0 && <b aria-label={`${kindUnread[filter.id]} tin chưa đọc`}>{kindUnread[filter.id]}</b>}
+        </button>)}
+      </div>}
+      {threads.length > 4 && <input className="msg-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={searchPlaceholder} aria-label="Tìm cuộc trò chuyện" />}
       <ul>
         {filtered.map((thread) => {
-          const info = describe(thread, viewerRole, familyChat);
-          const avatarTone = familyChat
-            ? viewerRole === 'parent' ? 'student' : 'parent'
-            : viewerRole === 'parent' ? 'teacher' : 'parent';
-          const avatarName = familyChat
-            ? viewerRole === 'parent' ? thread.student.full_name : thread.parent.full_name
-            : viewerRole === 'parent' ? thread.teacher.full_name : thread.parent.full_name;
+          const info = describe(thread, viewerRole);
           return <li key={thread.key}>
             <button type="button" className={`msg-thread${thread.key === activeKey ? ' active' : ''}${thread.unread ? ' unread' : ''}`} onClick={() => openThread(thread)} aria-current={thread.key === activeKey ? 'true' : undefined}>
-              <span className={`msg-avatar ${avatarTone}`} aria-hidden="true">{initials(avatarName)}</span>
+              <span className={`msg-avatar ${info.tone}`} aria-hidden="true">{initials(info.avatarName)}</span>
               <span className="msg-thread-text">
-                <span className="msg-thread-top"><b>{info.name}</b>{thread.last_message && <time>{timeLabel(thread.last_message.created_at)}</time>}</span>
+                <span className="msg-thread-top"><b>{info.tag && <span className={`msg-kind-tag ${info.tone}`}>{info.tag}</span>}{info.name}</b>{thread.last_message && <time>{timeLabel(thread.last_message.created_at)}</time>}</span>
                 <small>{info.sub}</small>
                 <span className="msg-preview">{thread.last_message ? `${thread.last_message.from_me ? 'Bạn: ' : ''}${thread.last_message.body}` : 'Chưa có tin nhắn — bắt đầu trò chuyện'}</span>
               </span>
@@ -514,13 +515,13 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
       {!activeThread ? <div className="msg-placeholder"><span aria-hidden="true">✉️</span><p>Chọn một cuộc trò chuyện để xem tin nhắn.</p></div> : <>
         <header className="msg-head">
           <button type="button" className="msg-back" onClick={() => setActiveKey('')} aria-label="Quay lại danh sách">←</button>
-          <span className={`msg-avatar ${activeAvatarTone}`} aria-hidden="true">{initials(activeAvatarName)}</span>
-          <div><b>{other.name}</b><small>{other.sub}</small></div>
+          <span className={`msg-avatar ${other.tone}`} aria-hidden="true">{initials(other.avatarName)}</span>
+          <div><b>{other.tag && <span className={`msg-kind-tag ${other.tone}`}>{other.tag}</span>}{other.name}</b><small>{other.sub}</small></div>
         </header>
         <div className="msg-scroll" aria-live="polite">
           {conversationLoading ? <p className="msg-hint">Đang tải...</p>
             : conversationError ? <p className="msg-hint msg-error" role="alert">{conversationError}</p>
-              : !grouped.length ? <p className="msg-hint">Hãy gửi lời chào đầu tiên! Tin nhắn chỉ {familyChat ? 'hai người trong gia đình' : viewerRole === 'parent' ? 'giáo viên này' : 'phụ huynh này'} và bạn xem được.</p>
+              : !grouped.length ? <p className="msg-hint">Hãy gửi lời chào đầu tiên! Tin nhắn chỉ {other.otherLabel} và {viewerRole === 'student' ? 'em' : 'bạn'} xem được.</p>
                 : <>
                   {conversation?.truncated && <p className="msg-hint">Đang hiện 200 tin nhắn gần nhất.</p>}
                   {grouped.map((item) => item.type === 'day'

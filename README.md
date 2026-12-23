@@ -10,7 +10,6 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
 - Hỗ trợ upload file văn bản `.txt`, `.docx`, `.pdf` hoặc nhập nội dung thủ công
 - Sinh câu hỏi theo chủ đề và số lượng yêu cầu
 - Tự động kiểm tra và lọc câu hỏi không hợp lệ
-- Xuất câu hỏi ra file HTML hoặc TXT
 - Chatbot hỏi đáp chỉ dựa trên Markdown trong Supabase Storage, tìm kiếm bằng Ollama embedding và hiển thị nguồn trích dẫn
 - Phụ huynh đăng ký tài khoản, xem tiến độ/điểm mạnh-yếu và khuyến nghị dựa trên học sinh được quản trị viên liên kết
 - Hội thoại chatbot chỉ tồn tại trong phiên giao diện hiện tại, không lưu vào Supabase
@@ -93,7 +92,8 @@ Tài liệu thiết kế, user stories, bảng truy vết, sơ đồ kiến trú
   - Chạy `supabase/040_lesson_story_slides.sql` để bật truyện ảnh mở đầu bài học. Giáo viên có thể thêm tối đa 20 ảnh (JPG, PNG, WEBP hoặc GIF, tối đa 5 MB/ảnh), sắp xếp bằng kéo-thả hoặc nút mũi tên và thêm chú thích; học sinh xem lần lượt câu chuyện trước khi đọc bài.
   - Chạy `supabase/041_lesson_games.sql` để gắn trò chơi theo từng bài học (cột `lessons.game_slugs`). Migration tự gắn ba trò chơi số đến 100 000 cho các bài trước đây được nhận diện theo tiêu đề/nội dung.
   - Chạy `supabase/046_move_math_games_to_assignments.sql`, `supabase/047_restore_compare_lesson_game.sql` và `supabase/048_add_detective_pattern_game_type.sql` để chuyển các game sang **Bài tập trò chơi**, đồng thời chỉ giữ **Phố Số Chẵn Số Lẻ** và **So sánh số** trong danh sách game của bài học. So sánh số có ở cả hai nơi.
-  - Chạy lần lượt `supabase/042_parent_teacher_messages.sql`, `supabase/052_parent_student_messages.sql`, `supabase/053_parent_student_message_attachments.sql` và `supabase/054_message_attachments_voice.sql` để bật nhắn tin giáo viên–phụ huynh, chat gia đình, gửi ảnh/tệp và ghi âm. Phụ huynh mở icon tin nhắn để chọn **Con của tôi** hoặc **Thầy cô**; học sinh dùng icon chat cạnh bảng xếp hạng. Trong một cuộc trò chuyện đã mở, hai bên có thể gửi ảnh JPG/PNG/WEBP/GIF, PDF, TXT hoặc ghi âm bằng micro (tối đa 5 MB). Tệp được lưu trong bucket riêng tư và chỉ tạo link có thời hạn cho thành viên được phép. Tin nhắn cập nhật qua Supabase Realtime, có kiểm tra dự phòng định kỳ. Giáo viên chỉ được trao đổi với phụ huynh của học sinh trong lớp mình dạy.
+  - Chạy lần lượt `supabase/042_parent_teacher_messages.sql`, `supabase/052_parent_student_messages.sql`, `supabase/053_parent_student_message_attachments.sql`, `supabase/054_message_attachments_voice.sql` và `supabase/057_student_teacher_messages.sql` để bật nhắn tin (054 vẫn sửa bảng của 052/053 nên cần giữ thứ tự này). Chỉ có hai kiểu trò chuyện: **phụ huynh ↔ giáo viên** (theo từng con, bảng `parent_teacher_messages`) và **học sinh ↔ giáo viên** (bảng `student_teacher_messages`). Phụ huynh mở icon tin nhắn để thấy danh sách thầy cô đang dạy con; học sinh dùng icon chat cạnh bảng xếp hạng để nhắn với giáo viên các lớp mình học; giáo viên mở mục **Tin nhắn** trong trang giáo viên, nơi hội thoại với phụ huynh và với học sinh được gắn nhãn riêng và lọc được theo **Phụ huynh** / **Học sinh**. Giáo viên chỉ trao đổi được với học sinh trong lớp mình dạy và phụ huynh của các em. Trong một cuộc trò chuyện đã mở, hai bên có thể gửi ảnh JPG/PNG/WEBP/GIF, PDF, TXT hoặc ghi âm bằng micro (tối đa 5 MB). Tệp được lưu trong bucket riêng tư (`parent-teacher-chat-attachments`, `student-teacher-chat-attachments`) và chỉ tạo link có thời hạn cho thành viên được phép. Tin mới được kiểm tra định kỳ; chat học sinh–giáo viên còn nhận Supabase Realtime (RLS chỉ cho hai người trong cuộc đọc). API: `GET /api/messages/threads` và `GET /api/messages/unread` gộp mọi cuộc trò chuyện của người dùng (mỗi mục có `kind` là `parent` hoặc `student`); `GET/POST /api/messages/threads/:studentId/:otherId` cho phụ huynh–giáo viên; `GET/POST /api/messages/student-threads/:studentId/:teacherId` cho học sinh–giáo viên.
+  - Chat gia đình phụ huynh ↔ học sinh đã bị gỡ khỏi giao diện và API. Bảng `parent_student_messages` và bucket `family-chat-attachments` (từ `052_parent_student_messages.sql`, `053_parent_student_message_attachments.sql`) được giữ nguyên trong cơ sở dữ liệu để không mất dữ liệu cũ nhưng không còn được dùng.
   - Nếu danh sách môn/chương thiếu dữ liệu từ các bài học đã có, chạy `supabase/019_sync_catalog_from_lessons.sql` trong Supabase SQL Editor để đồng bộ `subjects`, `topics` và `lessons.topic_id` từ `lessons.subject`/`lessons.topic`. Có thể chạy lại an toàn sau khi thêm bài học; tải lại trang **Bài học** sau khi chạy.
   - Chạy `supabase/019_backfill_lesson_source_filenames.sql` để điền `source_filename` còn thiếu từ `source_path` cho bài học thuộc `Chapter1`–`Chapter3`.
   - Chạy `supabase/022_fix_chapter_lesson_material_paths.sql` để sửa liên kết `C2B4.docx`–`C2B6.docx` sang các file thực có `Chapter1/C1B4.docx`–`C1B6.docx`.
@@ -284,25 +284,6 @@ File game nằm trong repo (không tải lên Supabase) để code chạy trong 
 1. Tạo `public/games/<slug>.html` (dùng chung `public/games/game-ui.css`).
 2. Thêm một mục vào `services/lessonGames.json` với `slug`, `href`, `icon`, `title`, `description`. Server chỉ chấp nhận slug có trong danh mục này.
 3. Mở trang soạn bài và tích chọn trò chơi cho bài học.
-
-### POST /api/download-quiz
-
-Xuất bộ câu hỏi ra file HTML hoặc TXT.
-
-```json
-{
-  "quiz": [
-    {
-      "question": "...",
-      "options": ["A", "B", "C", "D"],
-      "correctIndex": 0,
-      "explanation": "..."
-    }
-  ],
-  "format": "html",
-  "filename": "de-on-tap"
-}
-```
 
 ## Lưu ý
 

@@ -1,9 +1,11 @@
 import React from 'react';
+import { QUESTION_TYPES } from './questionTypes';
 
 export default function AssignmentSourcePanel({
   lessons,
   selectedLessonId,
   questionCount,
+  questionType,
   materialName,
   material,
   busy,
@@ -11,6 +13,7 @@ export default function AssignmentSourcePanel({
   getLessonTitle,
   onSelectLesson,
   onQuestionCountChange,
+  onQuestionTypeChange,
   onFileChange,
   onMaterialChange,
   onGenerate
@@ -23,7 +26,11 @@ export default function AssignmentSourcePanel({
         {lessons.map((lesson) => <option value={lesson.id} key={lesson.id}>{lesson.subject} · {lesson.grade} · {getLessonTitle(lesson)}</option>)}
       </select>
     </label>
-    <div className="lesson-question-source"><span>Dạng câu hỏi</span><strong>Trắc nghiệm · 4 lựa chọn</strong></div>
+    <label className="lesson-question-source">Dạng câu hỏi
+      <select value={questionType} onChange={(event) => onQuestionTypeChange(event.target.value)} disabled={busy}>
+        {QUESTION_TYPES.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+      </select>
+    </label>
     <label className="lesson-question-source question-count-control">
       <span className="question-count-heading"><span>Số câu hỏi</span><output>{questionCount} câu</output></span>
       <input type="range" min="1" max="10" step="1" value={questionCount} onChange={(event) => onQuestionCountChange(Number(event.target.value))} disabled={busy} aria-label="Số câu hỏi muốn tạo" />
