@@ -64,7 +64,7 @@ export default function TeacherStudents({ classes, onMessage, api }) {
       {students.map((student, index) => <React.Fragment key={student.id}>
         <article className="student-list-row">
           <span className="student-number">{index + 1}</span>
-          <span className="student-list-avatar">{student.avatar_url ? <img src={student.avatar_url} alt="" /> : '👧'}</span>
+          <span className="student-list-avatar"><img src={student.avatar_url || (index % 2 ? '/img/avatar hs nữ.png' : '/img/avatar hs nam.png')} alt="" /></span>
           <div><strong>{student.full_name || 'Chưa cập nhật tên'}</strong><small>{student.email}</small></div>
           <time>Tham gia {new Date(student.joined_at).toLocaleDateString('vi-VN')}</time>
           <button className="student-profile-button" type="button" onClick={() => toggleCompetencyProfile(student)}>{profileStudentId === student.id ? 'Đóng hồ sơ' : 'Hồ sơ năng lực'}</button>

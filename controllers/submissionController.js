@@ -4,6 +4,8 @@ const { isAssignmentClosed } = require('../services/assignmentDeadline');
 const { isCorrect } = require('../services/answerReview');
 const gradeExportModel = require('../models/gradeExportModel');
 const gradeExport = require('../services/gradeExport');
+const avatarModel = require('../models/avatarModel');
+const { buildIdempotencyKey } = require('../services/rewardService');
 const { publicErrorMessage } = require('../services/publicError');
 
 async function create(req, res) {
@@ -21,7 +23,28 @@ async function create(req, res) {
     const submission = await submissionModel.create(req.accessToken, req.user.id, assignment.id, answers, {
       score, correct_count: correctCount, total_questions: totalQuestions
     });
-    return res.status(201).json({ submission, score, correctCount, totalQuestions });
+    const rewards = [];
+    if (req.profile?.role === 'student') {
+      const completeReward = await avatarModel.awardCoins({
+        studentId: req.user.id,
+        ruleKey: 'assignment_complete',
+        idempotencyKey: buildIdempotencyKey('assignment_complete', req.user.id, assignment.id),
+        referenceId: assignment.id,
+        description: `Hoàn thành bài tập: ${assignment.title || 'Bài tập'}`
+      }).catch(() => null);
+      if (completeReward?.awarded) rewards.push(completeReward);
+      if (score >= 80) {
+        const highScoreReward = await avatarModel.awardCoins({
+          studentId: req.user.id,
+          ruleKey: 'high_score',
+          idempotencyKey: buildIdempotencyKey('high_score_assignment', req.user.id, assignment.id),
+          referenceId: assignment.id,
+          description: `Đạt điểm cao (${score}/100) bài tập: ${assignment.title || 'Bài tập'}`
+        }).catch(() => null);
+        if (highScoreReward?.awarded) rewards.push(highScoreReward);
+      }
+    }
+    return res.status(201).json({ submission, score, correctCount, totalQuestions, ...(rewards.length ? { rewards } : {}) });
   } catch (error) {
     console.error('Could not submit assignment:', error);
     const status = ['ALREADY_SUBMITTED', 'ASSIGNMENT_CLOSED'].includes(error.code) ? 409 : 400;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
+import SystemIcon from '../components/SystemIcon.jsx';
 
 function summarizeAttempts(attempts) {
   const competencies = new Map();
@@ -50,15 +51,15 @@ export default function StudentCompetencyPage({ api, readSession, Header, Brand,
       <a className="back-link" href="/learn" onClick={(event) => { event.preventDefault(); go('/learn'); }}>← Về trang học tập</a>
       <div className="student-competency-page-heading">
         <div><span className="student-competency-eyebrow">HÀNH TRÌNH HỌC TẬP CỦA EM</span><h1>Hồ sơ năng lực</h1><p>{session?.profile?.full_name ? `Cùng xem ${session.profile.full_name} đang tiến bộ thế nào nhé!` : 'Xem kết quả luyện tập và những kỹ năng em đang rèn luyện.'}</p></div>
-        <span className="student-competency-trophy" aria-hidden="true">🏅</span>
+        <span className="student-competency-trophy" aria-hidden="true"><SystemIcon name="badge" className="ui-trophy-icon" /></span>
       </div>
       {error && <div className="student-competency-alert" role="alert">{error}</div>}
       {loading ? <section className="account-card student-competency-empty">Đang tải kết quả học tập...</section> : <>
         <section className="student-competency-summary" aria-label="Tổng quan kết quả học tập">
-          <article className="student-competency-stat"><span>🎯</span><strong>{summary.accuracy}%</strong><small>Độ chính xác chung</small></article>
-          <article className="student-competency-stat"><span>📝</span><strong>{attempts.length}</strong><small>Lượt luyện tập</small></article>
-          <article className="student-competency-stat"><span>✅</span><strong>{summary.correct}/{summary.total}</strong><small>Câu trả lời đúng</small></article>
-          <article className="student-competency-stat"><span>⭐</span><strong>{summary.average}%</strong><small>Điểm trung bình</small></article>
+          <article className="student-competency-stat"><img className="system-icon ui-stat-icon" src="/img/report-card/bullseye.png" alt="" aria-hidden="true" /><strong>{summary.accuracy}%</strong><small>Độ chính xác chung</small></article>
+          <article className="student-competency-stat"><SystemIcon name="assignment" className="ui-stat-icon" /><strong>{attempts.length}</strong><small>Lượt luyện tập</small></article>
+          <article className="student-competency-stat"><SystemIcon name="completed" className="ui-stat-icon" /><strong>{summary.correct}/{summary.total}</strong><small>Câu trả lời đúng</small></article>
+          <article className="student-competency-stat"><SystemIcon name="star" className="ui-stat-icon" /><strong>{summary.average}%</strong><small>Điểm trung bình</small></article>
         </section>
         <section className="account-card student-competency-card">
           <div className="student-competency-section-heading"><div><span className="student-competency-eyebrow">KẾT QUẢ THEO CHỦ ĐỀ</span><h2>Kỹ năng của em</h2></div><a href="/history" onClick={(event) => { event.preventDefault(); go('/history'); }}>Xem lịch sử làm bài →</a></div>
@@ -69,7 +70,7 @@ export default function StudentCompetencyPage({ api, readSession, Header, Brand,
               <div className="student-competency-progress" role="progressbar" aria-label={`Độ chính xác ${item.title}`} aria-valuenow={accuracy} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${accuracy}%` }} /></div>
               <div className="student-competency-item-footer"><span>{item.correct}/{item.total} câu đúng</span><span>{item.attempts} lượt làm</span><time>{new Date(item.latestAt).toLocaleDateString('vi-VN')}</time></div>
             </article>;
-          })}</div> : <div className="student-competency-empty"><span>🌱</span><strong>Chưa có kết quả luyện tập</strong><p>Hoàn thành một lượt luyện tập, hồ sơ năng lực sẽ cập nhật tại đây.</p><a href="/learn" onClick={(event) => { event.preventDefault(); go('/learn'); }}>Bắt đầu học nào →</a></div>}
+          })}</div> : <div className="student-competency-empty"><SystemIcon name="hardworking" className="ui-hero-icon" /><strong>Chưa có kết quả luyện tập</strong><p>Hoàn thành một lượt luyện tập, hồ sơ năng lực sẽ cập nhật tại đây.</p><a href="/learn" onClick={(event) => { event.preventDefault(); go('/learn'); }}>Bắt đầu học nào →</a></div>}
         </section>
       </>}
     </main>

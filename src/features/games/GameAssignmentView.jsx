@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import GamePlayer from './GamePlayer.jsx';
 import GameResult from './GameResult.jsx';
 import { GAME_BY_ID } from './gameCatalog.js';
@@ -44,12 +45,12 @@ export default function GameAssignmentView({ assignment, api, onBack, onStudyAct
     </section>;
   }
   if (isClosed) {
-    return <section className="gm-view">{header}<div className="gm-start"><span className="gm-result-emoji">🔒</span><h3>Bài tập đã đóng</h3><p>Đã hết hạn nộp bài vào {new Date(assignment.due_at).toLocaleString('vi-VN')}.</p></div></section>;
+    return <section className="gm-view">{header}<div className="gm-start"><span className="gm-result-emoji"><SystemIcon name="unlock" className="ui-hero-icon" /></span><h3>Bài tập đã đóng</h3><p>Đã hết hạn nộp bài vào {new Date(assignment.due_at).toLocaleString('vi-VN')}.</p></div></section>;
   }
   if (pending) {
     return <section className="gm-view">{header}<div className="gm-start">
-      {busy ? <><span className="gm-result-emoji">⏳</span><p>Đang nộp bài…</p></> : <>
-        <span className="gm-result-emoji">⚠️</span><p className="gm-error">{error}</p>
+      {busy ? <><span className="gm-result-emoji"><SystemIcon name="in-progress" className="ui-hero-icon" /></span><p>Đang nộp bài…</p></> : <>
+        <span className="gm-result-emoji"><SystemIcon name="alert" className="ui-hero-icon" /></span><p className="gm-error">{error}</p>
         <button className="gm-primary" type="button" onClick={() => submit(pending)}>Thử nộp lại</button>
       </>}
     </div></section>;

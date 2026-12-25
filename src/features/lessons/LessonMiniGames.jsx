@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import LessonGameSession from './LessonGameSession.jsx';
 import LessonGameFrame from './LessonGameFrame.jsx';
 
@@ -21,7 +22,7 @@ export default function LessonMiniGames({ lessonTitle, games, hasStory, storyFin
         : <>
           <div className="lesson-game-banner">
             <div className="lesson-game-select-heading">
-              <span aria-hidden="true">🎮</span>
+              <span aria-hidden="true"><SystemIcon name="video-lesson" className="ui-icon-xl" /></span>
               <div>
                 <small>CHẶNG TIẾP THEO</small>
                 <h1><span>Cùng chinh phục</span><strong>{lessonTitle}!</strong></h1>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import StoryReader from './StoryReader.jsx';
 import { getLessonDescription } from '../../services/learningMaterials.js';
 import { getLessonSourceCode, renderDocxHtml } from '../../services/learningMaterials.js';
@@ -176,7 +177,7 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
     </div>
     {!readingLesson && <section className="lesson-story-view" aria-label="Câu chuyện mở đầu bài học">
       <StoryCornerArt />
-      <div className="lesson-story-view-heading"><span>📖</span><div><small>TRƯỚC KHI VÀO BÀI</small><h2>Cùng xem câu chuyện nhé!</h2></div></div>
+      <div className="lesson-story-view-heading"><span aria-hidden="true"><SystemIcon name="lesson" className="ui-icon-xl" /></span><div><small>TRƯỚC KHI VÀO BÀI</small><h2>Cùng xem câu chuyện nhé!</h2></div></div>
       {storyLoading ? <p className="lesson-story-status">Đang tải câu chuyện...</p> : storyError ? <p className="ai-error" role="alert">{storyError}</p> : storySlides.length ? <>
         <StoryReader slides={storySlides} index={storyIndex} visited={visitedStorySlides} onSelect={visitStorySlide} />
       </> : !storyLoading && <p className="lesson-story-status">Câu chuyện chưa có ảnh để hiển thị.</p>}
@@ -198,7 +199,7 @@ export default function LessonView({ lesson, onBack, onComplete, onStudyActivity
       <div className="lesson-content">
         <LessonContentSticker />
         <LessonContentBottomArt />
-        <h2 className="lesson-content-title"><LessonContentHeadingIcon /><span>Nội dung bài học</span></h2>{lesson.source_filename && <p className="lesson-material">📎 Tài liệu: <b>{lesson.source_filename}</b>{materialEndpoint && <button className="lesson-material-open" type="button" onClick={downloadMaterial}>Tải về</button>}</p>}{docxLoading && <p className="lesson-material-status">Đang tải nội dung Word...</p>}{materialError && <p className="ai-error">{materialError}</p>}{docxHtml ? <div className="lesson-content-text lesson-docx-content" dangerouslySetInnerHTML={{ __html: docxHtml }} /> : content ? <div className="lesson-content-text">{content}</div> : <p>{docxLoading ? 'Đang đọc tài liệu bài học...' : 'Bài học này chưa có tài liệu chi tiết. Hãy xem hướng dẫn của giáo viên để bắt đầu nhé.'}</p>}</div>
+        <h2 className="lesson-content-title"><LessonContentHeadingIcon /><span>Nội dung bài học</span></h2>{lesson.source_filename && <p className="lesson-material ui-inline-row"><SystemIcon name="materials" className="ui-icon-sm" /><span>Tài liệu: <b>{lesson.source_filename}</b></span>{materialEndpoint && <button className="lesson-material-open" type="button" onClick={downloadMaterial}>Tải về</button>}</p>}{docxLoading && <p className="lesson-material-status">Đang tải nội dung Word...</p>}{materialError && <p className="ai-error">{materialError}</p>}{docxHtml ? <div className="lesson-content-text lesson-docx-content" dangerouslySetInnerHTML={{ __html: docxHtml }} /> : content ? <div className="lesson-content-text">{content}</div> : <p>{docxLoading ? 'Đang đọc tài liệu bài học...' : 'Bài học này chưa có tài liệu chi tiết. Hãy xem hướng dẫn của giáo viên để bắt đầu nhé.'}</p>}</div>
       <div className="lesson-actions">
         <button className="lesson-action-button lesson-start" type="button" onClick={onComplete}><img src="/public/img/medal.png" alt="" />ĐÃ HỌC XONG BÀI NÀY ✓</button>
         <button className="lesson-action-button lesson-ai" type="button" onClick={startPractice} disabled={practiceLoading}><img src="/public/img/star.png" alt="" />{practiceLoading ? 'ĐANG TẢI CÂU HỎI...' : 'LUYỆN TẬP NGAY'}</button>

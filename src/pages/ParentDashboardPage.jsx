@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import SystemIcon from '../components/SystemIcon.jsx';
 import ParentIcon from '../components/ParentIcons.jsx';
 import ParentActivity from '../components/ParentActivity.jsx';
 import ParentTimeline from '../components/ParentTimeline.jsx';
@@ -145,12 +146,12 @@ function ReviewPanel({ state, onClose }) {
           <input type="checkbox" checked={onlyWrong} onChange={(event) => setOnlyWrong(event.target.checked)} /> Chỉ hiện câu con làm sai
         </label>
         {!review.questions.length ? <p className="parent-muted">Lượt làm bài này không lưu chi tiết câu hỏi.</p>
-          : !questions.length ? <p className="parent-muted">🎉 Con đã trả lời đúng tất cả các câu.</p>
+          : !questions.length ? <p className="parent-muted ui-inline-row"><SystemIcon name="teacher-trophy" className="ui-icon-sm" /><span>Con đã trả lời đúng tất cả các câu.</span></p>
             : <ol className="parent-review-questions">{questions.map((item) => <li key={item.position} className={item.is_correct ? 'correct' : 'wrong'}>
               <strong>Câu {item.position}. {item.question}</strong>
               <p>Con trả lời: <b>{item.chosen_answer}</b> {item.is_correct ? '✓' : '✗'}</p>
               {!item.is_correct && item.correct_answer && <p>Đáp án đúng: <b>{item.correct_answer}</b></p>}
-              {item.explanation && <small>💡 {item.explanation}</small>}
+              {item.explanation && <small className="ui-inline-row"><ParentIcon name="bulb" size={16} /><span>{item.explanation}</span></small>}
             </li>)}</ol>}
       </>}
     </section>
@@ -315,14 +316,14 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
       </section>}
       {loading ? <section className="parent-empty">Đang tải tiến độ học tập...</section>
         : children.length === 0 ? <section className="parent-empty">
-          <div className="parent-empty-art" aria-hidden="true"><ParentIcon name="school" size={52} /><i>✨</i></div>
+          <div className="parent-empty-art" aria-hidden="true"><ParentIcon name="school" size={52} /><i><SystemIcon name="star" className="ui-icon-md" /></i></div>
           <span className="parent-eyebrow">BẮT ĐẦU HÀNH TRÌNH CÙNG CON</span>
           <h2>Chờ kết nối với con nhé!</h2>
           <p>Thêm số điện thoại trong hồ sơ để học sinh gửi yêu cầu cho bạn, hoặc nhờ nhà trường tạo liên kết. Sau khi xác nhận, tiến bộ của con sẽ được cập nhật tại đây.</p>
           <div className="parent-onboarding">
-            <article><span>1</span><div><strong>Tạo tài khoản phụ huynh</strong><small>Bạn đã hoàn thành bước này.</small></div><b>✓</b></article>
-            <article><span>2</span><div><strong>Cập nhật số điện thoại</strong><small>Con gửi yêu cầu để bạn xác nhận, hoặc nhà trường có thể kết nối giúp.</small></div><b>📱</b></article>
-            <article><span>3</span><div><strong>Cùng theo dõi hành trình học tập</strong><small>Xem tiến độ, điểm mạnh và gợi ý ôn tập.</small></div><b>⭐</b></article>
+            <article><span>1</span><div><strong>Tạo tài khoản phụ huynh</strong><small>Bạn đã hoàn thành bước này.</small></div><b><SystemIcon name="completed" className="ui-icon-md" /></b></article>
+            <article><span>2</span><div><strong>Cập nhật số điện thoại</strong><small>Con gửi yêu cầu để bạn xác nhận, hoặc nhà trường có thể kết nối giúp.</small></div><b><SystemIcon name="messages" className="ui-icon-md" /></b></article>
+            <article><span>3</span><div><strong>Cùng theo dõi hành trình học tập</strong><small>Xem tiến độ, điểm mạnh và gợi ý ôn tập.</small></div><b><SystemIcon name="star" className="ui-icon-md" /></b></article>
           </div>
         </section>
           : <div className="parent-children">
@@ -399,7 +400,7 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
                   {assignment.submission_id
                     ? <button type="button" className="parent-review-open" onClick={() => openReview(child.student.id, 'submission', assignment.submission_id, assignment.title)}>Xem bài làm</button>
                     : <span />}
-                  {assignment.feedback?.length > 0 && <blockquote className="parent-inline-feedback"><b>💬 Giáo viên nhận xét · {formatDate(assignment.feedback[0].created_at)}</b>{assignment.feedback[0].comment}</blockquote>}
+                  {assignment.feedback?.length > 0 && <blockquote className="parent-inline-feedback"><b className="ui-inline-row"><SystemIcon name="discussion" className="ui-icon-xs" /><span>Giáo viên nhận xét · {formatDate(assignment.feedback[0].created_at)}</span></b>{assignment.feedback[0].comment}</blockquote>}
                 </article>)}</div> : <p className="parent-muted">Chưa có bài tập được giao trong các lớp của con.</p>}
               </section>
 
@@ -417,7 +418,7 @@ export default function ParentDashboardPage({ api, readSession, Header, Brand, g
               <section className="parent-section" id="parent-sec-lessons">
                 <div className="parent-section-heading"><div><span className="parent-eyebrow">HÀNH TRÌNH BÀI HỌC</span><h3>Bài học con đã hoàn thành</h3></div></div>
                 {child.completed_lessons?.length ? <div className="parent-lesson-list">{child.completed_lessons.map((lesson) => <article key={lesson.id}>
-                  <span aria-hidden="true">✓</span>
+                  <span aria-hidden="true"><SystemIcon name="completed" className="ui-icon-sm" /></span>
                   <div><strong>{lesson.title}</strong><small>{lesson.topic ? `${lesson.topic} · ` : ''}{formatDate(lesson.completed_at)}</small></div>
                 </article>)}</div> : <p className="parent-muted">Con chưa hoàn thành bài học nào.</p>}
               </section>

@@ -9,7 +9,7 @@ export const MUSIC_FILE = '/audio/christmas-bgm.mp3';
 // Âm lượng mặc định, từ 0 (tắt tiếng) đến 1 (to nhất).
 export const DEFAULT_VOLUME = 0.25;
 // Các trang học sinh có nhạc nền (trang trò chơi có âm thanh riêng nên không phát).
-export const MUSIC_PATHS = ['/learn', '/profile', '/history', '/competency', '/leaderboard'];
+export const MUSIC_PATHS = ['/learn', '/profile', '/history', '/competency', '/leaderboard', '/companion'];
 // =================================
 
 const STORAGE_KEY = 'student-bgm';

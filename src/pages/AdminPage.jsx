@@ -3,6 +3,7 @@ import { authHeaders, readSession } from '../services/api.js';
 import AdminAccountManagement from '../features/teacher/AdminAccountManagement.jsx';
 import AdminSubjectManagement from '../features/teacher/AdminSubjectManagement.jsx';
 import AdminAgentChat from '../features/admin/AdminAgentChat.jsx';
+import AdminAvatarShopPanel from '../features/admin/AdminAvatarShopPanel.jsx';
 import SchoolBreakSettings from '../features/admin/SchoolBreakSettings.jsx';
 import AdminSidebar, { scrollToAdminSection } from '../features/admin/AdminSidebar.jsx';
 import AdminAuditLog from '../features/teacher/AdminAuditLog.jsx';
@@ -484,18 +485,18 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
 
       <div className="ov-grid">
         <section className="ov-card admin-activity-card">
-          <div className="admin-overview-section-heading"><span aria-hidden="true">📋</span><h3>Hoạt động gần đây</h3></div>
+          <div className="admin-overview-section-heading"><span aria-hidden="true"><SystemIcon name="attendance" className="ui-icon-lg" /></span><h3>Hoạt động gần đây</h3></div>
           <div className="ov-scroll"><table className="admin-activity-table"><thead><tr><th>Thời gian</th><th>Người dùng</th><th>Thao tác</th><th>Kết quả</th></tr></thead>
             <tbody>{auditLogs.slice(0, 5).map((log) => <tr key={log.id}>
               <td>{new Date(log.created_at).toLocaleString('vi-VN')}</td>
               <td>{log.actor_name || log.actor_email || 'Không xác định'}</td>
               <td>{log.action}</td>
-              <td><span className={`admin-activity-result ${log.decision === 'denied' ? 'bad' : 'good'}`}><SystemIcon name={log.decision === 'denied' ? 'close-red' : 'check-circle'} />{log.decision === 'denied' ? 'Bị từ chối' : 'Được phép'}</span></td>
+              <td><span className={`admin-activity-result ${log.decision === 'denied' ? 'bad' : 'good'}`}><SystemIcon name={log.decision === 'denied' ? 'close-red' : 'completed'} />{log.decision === 'denied' ? 'Bị từ chối' : 'Được phép'}</span></td>
             </tr>)}
             {!auditLogs.length && <tr><td colSpan="4">{auditStatus || 'Chưa có hoạt động nào.'}</td></tr>}</tbody></table></div>
         </section>
         <section className="ov-card admin-quick-stats-card">
-          <div className="admin-overview-section-heading"><span aria-hidden="true">📈</span><h3>Thống kê nhanh</h3></div>
+          <div className="admin-overview-section-heading"><span aria-hidden="true"><SystemIcon name="analytics" className="ui-icon-lg" /></span><h3>Thống kê nhanh</h3></div>
           {(() => {
             const denied = auditLogs.filter((log) => log.decision === 'denied').length;
             const percent = auditLogs.length ? Math.round(((auditLogs.length - denied) / auditLogs.length) * 100) : 0;
@@ -536,12 +537,12 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
         {aiUsageError && <p className="ai-usage-error" role="alert">{aiUsageError} Đang thử kết nối lại.</p>}
         {aiUsage && <>
           <div className="ai-usage-metrics">
-            <article className="ai-metric-success"><span className="ai-usage-metric-icon" aria-hidden="true">✅</span><small>Yêu cầu thành công</small><strong>{aiUsage.successfulRequestCount}</strong><span>{aiUsage.failedRequestCount} lỗi</span></article>
-            <article className="ai-metric-speed"><span className="ai-usage-metric-icon" aria-hidden="true">⚡</span><small>Thời gian phản hồi trung bình</small><strong>{formatLatency(aiUsage.averageLatencyMs)}</strong><span>Trong 30 ngày</span></article>
-            <article className="ai-metric-tokens"><span className="ai-usage-metric-icon" aria-hidden="true">🪙</span><small>Token vào / ra</small><strong>{Number(aiUsage.promptTokens || 0).toLocaleString()} / {Number(aiUsage.completionTokens || 0).toLocaleString()}</strong><span>Đã ghi nhận</span></article>
+            <article className="ai-metric-success"><span className="ai-usage-metric-icon" aria-hidden="true"><SystemIcon name="completed" className="ui-icon-xl" /></span><small>Yêu cầu thành công</small><strong>{aiUsage.successfulRequestCount}</strong><span>{aiUsage.failedRequestCount} lỗi</span></article>
+            <article className="ai-metric-speed"><span className="ai-usage-metric-icon" aria-hidden="true"><SystemIcon name="overdue" className="ui-icon-xl" /></span><small>Thời gian phản hồi trung bình</small><strong>{formatLatency(aiUsage.averageLatencyMs)}</strong><span>Trong 30 ngày</span></article>
+            <article className="ai-metric-tokens"><span className="ai-usage-metric-icon" aria-hidden="true"><SystemIcon name="diamond" className="ui-icon-xl" /></span><small>Token vào / ra</small><strong>{Number(aiUsage.promptTokens || 0).toLocaleString()} / {Number(aiUsage.completionTokens || 0).toLocaleString()}</strong><span>Đã ghi nhận</span></article>
           </div>
           {aiUsage.recentRequests?.length > 0 ? <div className="ai-usage-recent">
-            <h3><span aria-hidden="true">✨</span>Yêu cầu AI gần đây</h3>
+            <h3 className="ui-inline-heading"><span aria-hidden="true"><SystemIcon name="star" className="ui-icon-md" /></span>Yêu cầu AI gần đây</h3>
             <div className="ai-usage-row ai-usage-table-head" aria-hidden="true"><span>Chức năng</span><span>Mô hình</span><span>Token</span><span>Thời gian</span><span>Công cụ</span><span>Kết quả</span></div>
             {aiUsage.recentRequests.map((request, index) => <div className="ai-usage-row" key={`${request.created_at}-${index}`}>
               <span className="ai-usage-feature">{request.feature === 'admin-agent' ? 'Trợ lý dữ liệu AI' : request.feature === 'ai-chat' ? 'Trợ lý học tập' : request.feature === 'study-plan' ? 'Diễn đạt gợi ý học' : 'Tạo câu hỏi'}</span>
@@ -585,9 +586,9 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
             <div className="management-card-icon"><img src="/img/teacher.png" alt="" /></div>
             <h3>Tạo tài khoản giáo viên</h3>
             <form onSubmit={createTeacher}>
-              <label className="management-field"><span>Họ tên giáo viên</span><span className="management-input-wrap"><i aria-hidden="true">♙</i><input name="fullName" placeholder="Nhập họ tên giáo viên" required minLength="2" /></span></label>
-              <label className="management-field"><span>Email</span><span className="management-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" placeholder="Nhập email" required /></span></label>
-              <label className="management-field"><span>Mật khẩu tạm thời</span><span className="management-input-wrap"><i aria-hidden="true">▣</i><input name="password" type="password" placeholder="Nhập mật khẩu tạm thời" required minLength="6" /></span></label>
+              <label className="management-field"><span>Họ tên giáo viên</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="user" className="ui-icon-sm" /></i><input name="fullName" placeholder="Nhập họ tên giáo viên" required minLength="2" /></span></label>
+              <label className="management-field"><span>Email</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="email" className="ui-icon-sm" /></i><input name="email" type="email" placeholder="Nhập email" required /></span></label>
+              <label className="management-field"><span>Mật khẩu tạm thời</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="unlock" className="ui-icon-sm" /></i><input name="password" type="password" placeholder="Nhập mật khẩu tạm thời" required minLength="6" /></span></label>
               <button className="primary" type="submit"><span aria-hidden="true">⊕</span>Tạo tài khoản</button>
             </form>
           </section>
@@ -595,9 +596,9 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
             <div className="management-card-icon"><img src="/img/school.png" alt="" /></div>
             <h3>Tạo lớp học</h3>
             <form onSubmit={createClass}>
-              <label className="management-field"><span>Tên lớp</span><span className="management-input-wrap"><i aria-hidden="true">▤</i><input name="name" placeholder="Ví dụ: 1A, 2B, 3C..." required /></span></label>
-              <label className="management-field"><span>Khối</span><span className="management-input-wrap"><i aria-hidden="true">▦</i><input name="grade" placeholder="Chọn khối lớp" required /></span></label>
-              <label className="management-field"><span>Giáo viên</span><span className="management-input-wrap"><i aria-hidden="true">♙</i><select name="teacher_id"><option value="">Chưa chỉ định</option>{data.teachers.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.full_name} · {teacher.email}</option>)}</select></span></label>
+              <label className="management-field"><span>Tên lớp</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="classroom" className="ui-icon-sm" /></i><input name="name" placeholder="Ví dụ: 1A, 2B, 3C..." required /></span></label>
+              <label className="management-field"><span>Khối</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="library" className="ui-icon-sm" /></i><input name="grade" placeholder="Chọn khối lớp" required /></span></label>
+              <label className="management-field"><span>Giáo viên</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="user" className="ui-icon-sm" /></i><select name="teacher_id"><option value="">Chưa chỉ định</option>{data.teachers.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.full_name} · {teacher.email}</option>)}</select></span></label>
               <button className="primary" type="submit"><span aria-hidden="true">⊕</span>Tạo lớp</button>
             </form>
           </section>
@@ -605,17 +606,17 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
             <div className="management-card-icon"><img src="/img/students.png" alt="" /></div>
             <h3>Thêm học sinh</h3>
             <form onSubmit={addMember}>
-              <label className="management-field"><span>Lớp học</span><span className="management-input-wrap"><i aria-hidden="true">⌂</i><select name="class_id" required disabled={managementLoading || Boolean(managementError) || !data.classes.length}><option value="">Chọn lớp học</option>{data.classes.map((item) => <option value={item.id} key={item.id}>{item.name} · {item.grade}</option>)}</select></span></label>
-              <label className="management-field"><span>Email học sinh</span><span className="management-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" placeholder="Nhập email học sinh" required /></span></label>
+              <label className="management-field"><span>Lớp học</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="classroom" className="ui-icon-sm" /></i><select name="class_id" required disabled={managementLoading || Boolean(managementError) || !data.classes.length}><option value="">Chọn lớp học</option>{data.classes.map((item) => <option value={item.id} key={item.id}>{item.name} · {item.grade}</option>)}</select></span></label>
+              <label className="management-field"><span>Email học sinh</span><span className="management-input-wrap"><i aria-hidden="true"><SystemIcon name="email" className="ui-icon-sm" /></i><input name="email" type="email" placeholder="Nhập email học sinh" required /></span></label>
               <button className="primary" type="submit"><span aria-hidden="true">⊕</span>Thêm vào lớp</button>
             </form>
           </section>
         </div>
         <div className="managed-classes">
-          <div className="management-list-heading"><div><span aria-hidden="true">📚</span><div><h3>Danh sách lớp</h3><p>Xem và quản lý các lớp học hiện có</p></div></div>{!managementLoading && !managementError && <span>{data.classes.length} lớp</span>}</div>
+          <div className="management-list-heading"><div><span aria-hidden="true"><SystemIcon name="library" className="ui-icon-lg" /></span><div><h3>Danh sách lớp</h3><p>Xem và quản lý các lớp học hiện có</p></div></div>{!managementLoading && !managementError && <span>{data.classes.length} lớp</span>}</div>
           {!managementLoading && !managementError && data.classes.length ? <div className="managed-class-grid">{data.classes.map((item) => <article className="managed-class-row managed-class-tile" key={item.id}>
-            <div className="managed-class-banner" aria-hidden="true"><img src="/img/anh truong hoc 2.png" alt="" /><img className="managed-class-kids" src="/img/students.png" alt="" /><span>☀️</span></div>
-            <div className="managed-class-details"><div className="managed-class-title"><strong>{item.name} · {item.grade}</strong><span aria-hidden="true">⭐</span></div><small>Giáo viên: <b>{item.assigned_teacher_name || 'Chưa chỉ định'}</b></small></div>
+            <div className="managed-class-banner" aria-hidden="true"><img src="/img/anh truong hoc 2.png" alt="" /><img className="managed-class-kids" src="/img/students.png" alt="" /><span><SystemIcon name="sun" className="ui-icon-lg" /></span></div>
+            <div className="managed-class-details"><div className="managed-class-title"><strong>{item.name} · {item.grade}</strong><span aria-hidden="true"><SystemIcon name="star" className="ui-icon-sm" /></span></div><small>Giáo viên: <b>{item.assigned_teacher_name || 'Chưa chỉ định'}</b></small></div>
             <button className="secondary-action admin-icon-label class-edit-button" type="button" onClick={() => setEditingClass(item)} aria-label={`Chỉnh sửa lớp ${item.name}`}><SystemIcon name="edit" /><span>Chỉnh sửa</span></button>
           </article>)}</div> : !managementLoading && !managementError && <p>Chưa có lớp học.</p>}
           {!managementLoading && !managementError && data.classes.length > 0 && <section className="managed-class-members">
@@ -640,18 +641,19 @@ export default function AdminPage({ Brand, api, logout, go, settingsView = false
           </section>}
         </div>
         {editingClass && <div className="edit-class-panel">
-          <div className="edit-class-heading"><div><span aria-hidden="true">✏️</span><h2>Chỉnh sửa lớp học</h2></div><button className="edit-class-close" type="button" onClick={() => setEditingClass(null)}>Đóng</button></div>
+          <div className="edit-class-heading"><div><span aria-hidden="true"><SystemIcon name="comment" className="ui-icon-lg" /></span><h2>Chỉnh sửa lớp học</h2></div><button className="edit-class-close" type="button" onClick={() => setEditingClass(null)}>Đóng</button></div>
           <form onSubmit={updateClass} className="edit-class-form">
-            <label className="edit-class-field">Tên lớp<span className="edit-class-input"><input name="name" defaultValue={editingClass.name} required /><i aria-hidden="true">⭐</i></span></label>
-            <label className="edit-class-field">Khối<span className="edit-class-input"><input name="grade" defaultValue={editingClass.grade} required /><i aria-hidden="true">📚</i></span></label>
+            <label className="edit-class-field">Tên lớp<span className="edit-class-input"><input name="name" defaultValue={editingClass.name} required /><i aria-hidden="true"><SystemIcon name="star" className="ui-icon-sm" /></i></span></label>
+            <label className="edit-class-field">Khối<span className="edit-class-input"><input name="grade" defaultValue={editingClass.grade} required /><i aria-hidden="true"><SystemIcon name="library" className="ui-icon-sm" /></i></span></label>
             <label className="edit-class-field">Giáo viên phụ trách<select name="teacher_id" defaultValue={editingClass.assigned_teacher_id || ''}><option value="">Chưa chỉ định</option>{data.teachers.map((teacher) => <option value={teacher.id} key={teacher.id}>{teacher.full_name} · {teacher.email}</option>)}</select></label>
-            <button className="primary edit-class-save" type="submit"><span aria-hidden="true">▣</span>Lưu thay đổi</button>
+            <button className="primary edit-class-save ui-inline-btn" type="submit"><SystemIcon name="completed" className="ui-icon-sm" /><span>Lưu thay đổi</span></button>
           </form>
         </div>}
       </section>
       <div className="admin-governance-grid">
         <AdminSubjectManagement api={api} onError={(title, text) => addNotification(title, text)} />
       </div>
+      <AdminAvatarShopPanel api={api} onToast={setToast} />
       <div className="admin-logs-section" id="admin-logs">
         <AdminAuditLog api={api} />
         <AdminErrorLog api={api} />

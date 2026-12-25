@@ -1,4 +1,6 @@
 const leaderboardModel = require('../models/leaderboardModel');
+const avatarModel = require('../models/avatarModel');
+const { buildIdempotencyKey } = require('../services/rewardService');
 
 async function getClassLeaderboard(req, res) {
   if (req.profile?.role !== 'student') {
@@ -27,7 +29,14 @@ async function completeLesson(req, res) {
 
   try {
     const completion = await leaderboardModel.completeLesson(req.accessToken, lessonId);
-    return res.json({ completion });
+    const reward = await avatarModel.awardCoins({
+      studentId: req.user.id,
+      ruleKey: 'lesson_complete',
+      idempotencyKey: buildIdempotencyKey('lesson_complete', req.user.id, lessonId),
+      referenceId: lessonId,
+      description: 'Hoàn thành bài học mới'
+    }).catch(() => null);
+    return res.json({ completion, ...(reward?.awarded ? { reward } : {}) });
   } catch (error) {
     console.error('Could not record lesson completion points:', error);
     return res.status(500).json({ error: 'Không thể ghi nhận điểm hoàn thành bài học.' });

@@ -4,6 +4,7 @@ import TeacherIcon from '../components/TeacherIcon.jsx';
 import MessageCenter from '../features/messages/MessageCenter.jsx';
 import GameAssignmentStudio from '../features/games/GameAssignmentStudio.jsx';
 import TeacherReportCard from '../features/teacher/TeacherReportCard.jsx';
+import TeacherRewardsPanel from '../features/teacher/TeacherRewardsPanel.jsx';
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
 import { readSession } from '../services/api.js';
 import './TeacherPage.css';
@@ -19,6 +20,7 @@ const navItems = [
   ['question-bank', 'teacher-search', 'Ngân hàng câu hỏi'],
   ['submissions', 'submission', 'Bài nộp & nhận xét'],
   ['report-cards', 'ranking', 'Phiếu điểm'],
+  ['rewards', 'teacher-trophy', 'Điểm thưởng & Thành tích'],
   ['analytics', 'analytics', 'Phân tích học tập'],
   ['account', 'teacher-settings', 'Tài khoản']
 ];
@@ -189,7 +191,7 @@ export default function TeacherPage({
             <div className="teacher-welcome-copy">
               <span className="teacher-welcome-kicker">{new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
               <h1>Xin chào, {teacherName}! <span aria-hidden="true"></span></h1>
-              <p>Chúc thầy cô một ngày dạy học thật vui và truyền cảm hứng! <span aria-hidden="true">🌈</span></p>
+              <p className="ui-inline-row"><span>Chúc thầy cô một ngày dạy học thật vui và truyền cảm hứng!</span><SystemIcon name="star" className="ui-icon-sm" /></p>
             </div>
             <span className="teacher-welcome-sun" aria-hidden="true"><TeacherIcon name="sun" /></span>
             <span className="teacher-welcome-cloud teacher-welcome-cloud-one" aria-hidden="true" />
@@ -267,7 +269,8 @@ export default function TeacherPage({
                   : activeView === 'students' ? <TeacherStudents api={api} classes={classes} onMessage={setMessage} />
                     : activeView === 'submissions' ? <TeacherSubmissions api={api} classes={classes} onMessage={setMessage} />
                       : activeView === 'report-cards' ? <TeacherReportCard api={api} classes={classes} onMessage={setMessage} />
-                        : activeView === 'messages' ? <section className="teacher-card teacher-messages"><div className="card-heading"><div><h3>Tin nhắn phụ huynh và học sinh</h3><small>Trao đổi với phụ huynh và học sinh trong các lớp bạn dạy</small></div></div><MessageCenter api={api} viewerRole="teacher" onUnreadChange={setUnreadMessages} /></section>
+                        : activeView === 'rewards' ? <TeacherRewardsPanel api={api} classes={classes} onMessage={setMessage} />
+                          : activeView === 'messages' ? <section className="teacher-card teacher-messages"><div className="card-heading"><div><h3>Tin nhắn phụ huynh và học sinh</h3><small>Trao đổi với phụ huynh và học sinh trong các lớp bạn dạy</small></div></div><MessageCenter api={api} viewerRole="teacher" onUnreadChange={setUnreadMessages} /></section>
                           : activeView === 'analytics' ? <TeacherAnalytics analytics={analytics} onRetry={loadAnalytics} />
                           : activeView === 'account' ? <ChangePasswordForm api={api} user={readSession()?.user} className="teacher-card teacher-account" />
                             : <section className="teacher-placeholder teacher-card"><span><SystemIcon name="info" /></span><h2>{currentLabel}</h2><p>Khu vực này đang được chuẩn bị.</p><button className="teacher-create" type="button" onClick={() => setActiveView('overview')}>Về tổng quan</button></section>}

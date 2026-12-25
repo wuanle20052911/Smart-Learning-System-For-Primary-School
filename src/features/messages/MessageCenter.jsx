@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import { subscribeToStudentTeacherMessages } from '../../services/messagingRealtime.js';
 import './messages.css';
 
@@ -470,7 +471,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
   if (error) return <div className="msg-center msg-state msg-error" role="alert">{error}<button type="button" onClick={() => loadThreads()}>Thử lại</button></div>;
   if (!threads.length) {
     return <div className="msg-center msg-state">
-      <span className="msg-empty-icon" aria-hidden="true">💬</span>
+      <span className="msg-empty-icon" aria-hidden="true"><SystemIcon name="messages" className="ui-hero-icon" /></span>
       <strong>{viewerRole === 'student' ? 'Chưa có thầy cô để nhắn tin' : 'Chưa có ai để nhắn tin'}</strong>
       <p>{emptyHint || (viewerRole === 'parent'
         ? 'Khi con được xếp vào lớp có giáo viên, bạn sẽ nhắn tin được với giáo viên của lớp đó tại đây.'
@@ -512,7 +513,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
     </aside>
 
     <section className="msg-conversation" aria-label="Cuộc trò chuyện">
-      {!activeThread ? <div className="msg-placeholder"><span aria-hidden="true">✉️</span><p>Chọn một cuộc trò chuyện để xem tin nhắn.</p></div> : <>
+      {!activeThread ? <div className="msg-placeholder"><span aria-hidden="true"><SystemIcon name="email" className="ui-hero-icon" /></span><p>Chọn một cuộc trò chuyện để xem tin nhắn.</p></div> : <>
         <header className="msg-head">
           <button type="button" className="msg-back" onClick={() => setActiveKey('')} aria-label="Quay lại danh sách">←</button>
           <span className={`msg-avatar ${other.tone}`} aria-hidden="true">{initials(other.avatarName)}</span>
@@ -535,7 +536,7 @@ export default function MessageCenter({ api, viewerRole, onUnreadChange, emptyHi
                             <img src={item.message.attachment.url} alt={item.message.attachment.name} loading="lazy" />
                           </a>
                           : <a className="msg-attachment" href={item.message.attachment.url} target="_blank" rel="noopener noreferrer">
-                            <span className="msg-attachment-file" aria-hidden="true">📎</span>
+                            <span className="msg-attachment-file" aria-hidden="true"><SystemIcon name="materials" className="ui-icon-md" /></span>
                             <span><b>{item.message.attachment.name}</b><small>{formatFileSize(item.message.attachment.size)}</small></span>
                           </a>)}
                       <time>{item.message.pending ? 'Đang gửi...' : <>{new Date(item.message.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}{item.message.from_me && item.message.id === lastMine?.id && item.message.read_at ? ' · Đã xem' : ''}</>}</time>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { QUESTION_TYPES } from './questionTypes';
+import SystemIcon from '../../components/SystemIcon.jsx';
 
 export default function AssignmentSourcePanel({
   lessons,
@@ -37,7 +38,7 @@ export default function AssignmentSourcePanel({
       <span className="question-count-range" aria-hidden="true"><span>1</span><span>10</span></span>
     </label>
     <label className="material-upload">
-      <span>📄</span>
+      <span><SystemIcon name="materials" className="ui-icon-xl" /></span>
       <b>{materialName || 'Hoặc chọn tài liệu PDF hoặc Word'}</b>
       <small>Hỗ trợ .pdf, .docx, .txt, .md</small>
       <input type="file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" onChange={onFileChange} />

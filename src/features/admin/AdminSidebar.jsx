@@ -10,6 +10,7 @@ const SECTIONS = [
   { id: 'admin-accounts', label: 'Tài khoản', icon: <SystemIcon name="user" /> },
   { id: 'quick-management', label: 'Lớp học', icon: <SystemIcon name="graduation-cap" /> },
   { id: 'admin-subjects', label: 'Môn học', icon: <SystemIcon name="book" /> },
+  { id: 'admin-avatar-shop', label: 'Avatar Shop', icon: <SystemIcon name="gift" /> },
   { id: 'admin-logs', label: 'Nhật ký', icon: <SystemIcon name="clipboard" /> },
   { id: 'admin-ai-usage', label: 'Quan sát AI', icon: <SystemIcon name="chat-blue" /> },
   { page: 'settings', path: '/admin/settings', label: 'Cài đặt', icon: <SystemIcon name="settings" /> }

@@ -74,7 +74,7 @@ export default function AdminSubjectManagement({ api, onError }) {
 
   return <section className="dashboard-card admin-subject-card" id="admin-subjects">
     <div className="card-heading admin-subject-heading">
-      <div className="admin-subject-title"><span aria-hidden="true">📚</span><div><h2>Quản lý môn học</h2><small>Thêm, chỉnh sửa hoặc xóa môn học trong danh mục</small></div></div>
+      <div className="admin-subject-title"><span aria-hidden="true"><SystemIcon name="library" className="ui-icon-lg" /></span><div><h2>Quản lý môn học</h2><small>Thêm, chỉnh sửa hoặc xóa môn học trong danh mục</small></div></div>
       <button className="secondary-action" type="button" onClick={load} disabled={loading}><span aria-hidden="true">↻</span>Làm mới</button>
     </div>
     {error && <p className="message error" role="alert">{error}</p>}
@@ -88,7 +88,7 @@ export default function AdminSubjectManagement({ api, onError }) {
     </form>
     {loading ? <p>Đang tải môn học...</p> : subjects.length ? <div className="managed-classes admin-subject-list">
       {subjects.map((subject, index) => <article className="managed-class-row admin-subject-row" key={subject.id}>
-        <span className={`admin-subject-icon subject-tone-${index % 4}`} aria-hidden="true">{['📐', '🔤', '🔬', '🎨'][index % 4]}</span>
+        <span className={`admin-subject-icon subject-tone-${index % 4}`} aria-hidden="true"><SystemIcon name={['quiz', 'lesson', 'analytics', 'star'][index % 4]} className="ui-icon-md" /></span>
         <div className="admin-subject-details"><strong>{subject.name}</strong><small>{subject.description || 'Chưa có mô tả'}</small></div>
         <div className="admin-subject-actions">
           <button className="secondary-action admin-icon-label" type="button" onClick={() => setEditing(subject)}><SystemIcon name="edit" />Sửa</button>

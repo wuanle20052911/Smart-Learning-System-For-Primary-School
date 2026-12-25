@@ -1,4 +1,5 @@
 import React from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import { getLessonDescription, getLessonDisplayTitle } from '../../services/learningMaterials.js';
 import { ChapterHeadingIcon, LessonIllustration } from './LessonCatalogIllustrations.jsx';
 
@@ -91,7 +92,7 @@ export default function StudentLessonCatalog({
           </button>;
         })}</div> : <p className="lesson-empty">Không tìm thấy bài học theo bộ lọc này.</p>
       : visibleChapters.length ? <div className="chapter-grid">{visibleChapters.map((chapter, index) => <button className="chapter-card" type="button" key={chapter.id} onClick={() => onSelectChapter(chapter.id)}>
-        <span className="chapter-card-icon">{['📘', '🧮', '✏️', '📐'][index % 4]}</span>
+        <span className="chapter-card-icon"><SystemIcon name={['lesson', 'quiz', 'in-progress', 'library'][index % 4]} className="ui-icon-xl" /></span>
         <span className="chapter-card-copy"><small>{chapter.subject || 'Môn học'}</small><strong>{chapter.name}</strong><span>{chapter.lessons.length} bài học</span></span>
         <span className="chapter-card-arrow" aria-hidden="true">›</span>
       </button>)}</div> : <p className="lesson-empty">{lessonFilter === 'all' ? 'Chưa có bài học nào được xuất bản.' : 'Không tìm thấy bài học theo bộ lọc này.'}</p>}
