@@ -9,6 +9,7 @@ const { publicErrorMessage } = require('../services/publicError');
 const { getAIFeaturesEnabled } = require('../services/aiFeatureSettings');
 const { recordAIChatOnSuccess } = require('./learningActivityController');
 const { VERSION: QUIZ_PROMPT_VERSION, validateInput: validateQuizInput, generateQuiz } = require('../services/quizGeneration');
+const { VERSION: GAME_PROMPT_VERSION, validateInput: validateGameInput, generateGame } = require('../services/gameGeneration');
 const {
   extractProcedureSteps,
   extractDefinitionAnswer,
@@ -290,4 +291,54 @@ async function chat(req, res) {
   }
 }
 
-module.exports = { chat, generateQuiz: generateQuizRequest };
+async function generateGameRequest(req, res) {
+  if (!['teacher', 'admin'].includes(req.profile?.role)) {
+    return res.status(403).json({ error: 'Chỉ giáo viên mới có quyền tạo bài tập trò chơi bằng AI.' });
+  }
+  try {
+    if (!await getAIFeaturesEnabled()) {
+      return res.status(503).json({ error: 'Các chức năng AI hiện đang được quản trị viên tắt.' });
+    }
+  } catch (error) {
+    console.error('Could not check AI feature settings:', error);
+    return res.status(503).json({ error: 'Không thể xác nhận trạng thái AI. Vui lòng thử lại sau.' });
+  }
+
+  let input;
+  try { input = validateGameInput(req.body); }
+  catch (error) { return res.status(400).json({ error: publicErrorMessage(error, 'Thông tin tạo trò chơi chưa hợp lệ.') }); }
+
+  const startedAt = Date.now();
+  const telemetry = { model: null, promptTokens: 0, completionTokens: 0 };
+  try {
+    const result = await generateGame(input, {
+      onUsage(event) {
+        telemetry.model = event.model;
+        telemetry.promptTokens += event.promptTokens;
+        telemetry.completionTokens += event.completionTokens;
+      }
+    });
+    return res.json(result);
+  } catch (error) {
+    console.error('Game generation failed:', error);
+    const timeout = /thời gian chờ/.test(error.message);
+    const statusCode = timeout ? 504 : error.statusCode === 503 ? 503 : 502;
+    return res.status(statusCode).json({
+      error: publicErrorMessage(error, 'AI chưa tạo được bài tập trò chơi. Vui lòng thử lại sau.')
+    });
+  } finally {
+    await recordAIUsage({
+      userId: req.user.id,
+      feature: 'quiz-generation',
+      promptVersion: GAME_PROMPT_VERSION,
+      model: telemetry.model,
+      promptTokens: telemetry.promptTokens,
+      completionTokens: telemetry.completionTokens,
+      latencyMs: Date.now() - startedAt,
+      tools: ['game-generation', input.gameType],
+      statusCode: res.statusCode
+    });
+  }
+}
+
+module.exports = { chat, generateQuiz: generateQuizRequest, generateGame: generateGameRequest };

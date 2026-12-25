@@ -144,4 +144,4 @@ function normalizeGameSettings(gameType, settings = {}) {
   return {};
 }
 
-module.exports = { GAME_TYPES, BLANK, normalizeGameQuestions, normalizeGameSettings };
+module.exports = { GAME_TYPES, BLANK, normalizeItem, normalizeGameQuestions, normalizeGameSettings };

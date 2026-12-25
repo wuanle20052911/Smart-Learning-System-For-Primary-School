@@ -86,6 +86,27 @@ textarea.gm-input { resize: vertical; }
 .gm-publish { position: sticky; top: 16px; display: grid; gap: 12px; }
 .gm-publish label { display: grid; gap: 5px; color: var(--gm-muted); font-size: 13px; font-weight: 700; }
 
+/* Trợ lý AI tạo trò chơi */
+.gm-ai-panel { background: linear-gradient(160deg, #f8f5ff 0%, #f3f9ff 100%); border-color: #d7ccfb; }
+.gm-ai-body { display: grid; gap: 12px; margin-top: 10px; }
+.gm-ai-sources { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.gm-file-drop { position: relative; display: grid; align-content: center; gap: 3px; padding: 10px 12px; border: 2px dashed #b9a6f8; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+.gm-file-drop:hover { border-color: var(--gm-purple); background: #fcfaff; }
+.gm-file-drop span { font-weight: 800; font-size: 13px; color: var(--gm-ink); word-break: break-word; }
+.gm-file-drop small { font-size: 12px; color: var(--gm-muted); }
+.gm-file-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.gm-ai-field { display: grid; gap: 5px; color: var(--gm-muted); font-size: 13px; font-weight: 700; }
+.gm-ai-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.gm-ai-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.gm-ai-btn { border: 0; border-radius: 12px; cursor: pointer; font: 800 14px 'Quicksand', sans-serif; min-height: 42px; padding: 10px 18px; background: linear-gradient(135deg, #6d5dfc, #3b82c4); color: #fff; box-shadow: 0 4px 0 #4a3cc2; transition: transform .12s ease, opacity .12s ease; white-space: nowrap; }
+.gm-ai-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.gm-ai-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #4a3cc2; }
+.gm-ai-btn:disabled { opacity: .45; cursor: not-allowed; }
+.gm-ai-success { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--gm-right-bg); color: #1f7a50; font-weight: 700; font-size: 13px; }
+@media (max-width: 720px) {
+  .gm-ai-sources, .gm-ai-actions { grid-template-columns: 1fr; }
+}
+
 /* ---------- Học sinh: khung ---------- */
 .gm-view { display: grid; gap: 16px; padding: 22px; border-radius: 22px; background: #fffdf8; box-shadow: 0 10px 30px rgba(31, 49, 82, .1); }
 .gm-view-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }

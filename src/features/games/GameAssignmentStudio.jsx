@@ -8,6 +8,10 @@ import GameResult from './GameResult.jsx';
 import { isAnswerCorrect } from './gameAnswers.js';
 import './games.css';
 import { friendlyErrorMessage } from '../../services/errorMessages.js';
+import { extractLearningText } from '../../services/learningMaterials.js';
+
+const MAX_AI_MATERIAL_CHARS = 15000;
+const AI_MIN_BY_GAME = { 'match-up': 3, 'find-match': 3, 'flash-cards': 2, 'group-sort': 4 };
 
 const CHOICE_GAMES = ['quiz', 'compare-numbers', 'decode-place-value', 'open-box', 'gameshow', 'detective-pattern'];
 const PAIR_GAMES = ['match-up', 'find-match', 'flash-cards'];
@@ -173,15 +177,29 @@ export default function GameAssignmentStudio({ api, onMessage }) {
   const [theme, setTheme] = useState('garden');
   const [title, setTitle] = useState('');
   const [classes, setClasses] = useState([]);
+  const [lessons, setLessons] = useState([]);
   const [classId, setClassId] = useState('');
   const [dueAt, setDueAt] = useState('');
   const [preview, setPreview] = useState(null);
   const previewFrameRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [aiOpen, setAiOpen] = useState(true);
+  const [aiLessonId, setAiLessonId] = useState('');
+  const [aiFileName, setAiFileName] = useState('');
+  const [aiMaterial, setAiMaterial] = useState('');
+  const [aiCount, setAiCount] = useState(5);
+  const [aiGrade, setAiGrade] = useState('');
+  const [aiDifficulty, setAiDifficulty] = useState('balanced');
+  const [aiInstructions, setAiInstructions] = useState('');
+  const [aiMode, setAiMode] = useState('replace');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState('');
+  const [aiNote, setAiNote] = useState('');
 
   useEffect(() => {
     api('/api/catalog/classes').then((data) => setClasses(data.classes || [])).catch((error) => onMessage(`Không thể tải danh sách lớp: ${friendlyErrorMessage(error)}`));
+    api('/api/lessons').then((data) => setLessons(Array.isArray(data?.lessons) ? data.lessons : [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -197,12 +215,117 @@ export default function GameAssignmentStudio({ api, onMessage }) {
 
   const pick = (type) => {
     const sample = GAME_BY_ID[type].sample();
+    const min = AI_MIN_BY_GAME[type] || 1;
     setGameType(type);
     setItems(toDraft(type, sample));
     setGroups(type === 'group-sort' ? [...sample[0].options] : ['', '']);
     setTitle(GAME_BY_ID[type].name);
     setTheme('garden');
     setProblem('');
+    setAiCount(Math.max(min, type === 'group-sort' ? 6 : 5));
+    setAiError('');
+    setAiNote('');
+  };
+
+  const handleSelectLesson = (lessonId) => {
+    setAiLessonId(lessonId);
+    setAiError('');
+    setAiNote('');
+    if (!lessonId) return;
+    const found = lessons.find((lesson) => String(lesson.id) === String(lessonId));
+    if (!found) return;
+    const text = String(found.content || found.description || '').trim();
+    if (!text) {
+      setAiError('Bài học này chưa có nội dung văn bản. Hãy tải file DOCX/PDF hoặc nhập nội dung nguồn.');
+      return;
+    }
+    setAiFileName('');
+    setAiMaterial(text.slice(0, MAX_AI_MATERIAL_CHARS));
+    if (text.length > MAX_AI_MATERIAL_CHARS) {
+      setAiNote(`Nội dung bài học dài hơn ${MAX_AI_MATERIAL_CHARS.toLocaleString('vi-VN')} kí tự nên đã lấy phần đầu.`);
+    }
+  };
+
+  const handleUploadSourceFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setAiError('');
+    setAiNote('');
+    try {
+      const extracted = String(await extractLearningText(file) || '').trim();
+      if (!extracted) {
+        setAiError('Không đọc được văn bản từ tệp này. Hãy kiểm tra lại tệp DOCX, PDF, TXT hoặc Markdown.');
+        return;
+      }
+      setAiLessonId('');
+      setAiFileName(file.name);
+      setAiMaterial(extracted.slice(0, MAX_AI_MATERIAL_CHARS));
+      if (extracted.length > MAX_AI_MATERIAL_CHARS) {
+        setAiNote(`Đã đọc “${file.name}” và lấy ${MAX_AI_MATERIAL_CHARS.toLocaleString('vi-VN')} kí tự đầu tiên.`);
+      } else {
+        setAiNote(`Đã trích xuất ${extracted.length.toLocaleString('vi-VN')} kí tự từ “${file.name}”.`);
+      }
+    } catch (error) {
+      setAiError(friendlyErrorMessage(error, 'Không thể đọc tệp tài liệu.'));
+    }
+  };
+
+  const handleGenerateAI = async () => {
+    const min = AI_MIN_BY_GAME[gameType] || 1;
+    const trimmed = aiMaterial.trim();
+    if (trimmed.length < 10) {
+      setAiError('Hãy tải file DOCX/PDF, chọn bài học hoặc nhập ít nhất 10 kí tự nội dung nguồn.');
+      return;
+    }
+    const count = Math.max(min, Math.min(15, Number(aiCount) || min));
+    const selectedLesson = lessons.find((lesson) => String(lesson.id) === String(aiLessonId));
+    const sourceTitle = selectedLesson?.title || (aiFileName ? aiFileName.replace(/\.[^.]+$/, '') : '');
+
+    setAiBusy(true);
+    setAiError('');
+    setAiNote('');
+    setProblem('');
+    try {
+      const data = await api('/api/generate-game', {
+        method: 'POST',
+        body: JSON.stringify({
+          gameType,
+          material: trimmed,
+          count,
+          grade: aiGrade,
+          difficulty: aiDifficulty,
+          instructions: aiInstructions.trim(),
+          sourceTitle
+        })
+      });
+      const generatedItems = Array.isArray(data?.items) ? data.items : [];
+      if (!generatedItems.length) {
+        setAiError('AI chưa tạo được mục nào hợp lệ. Hãy thử lại hoặc bổ sung nội dung nguồn.');
+        return;
+      }
+      const draftItems = toDraft(gameType, generatedItems);
+      if (gameType === 'group-sort' && Array.isArray(data.groups) && data.groups.length >= 2) {
+        setGroups(data.groups);
+        setItems(draftItems);
+      } else if (aiMode === 'append') {
+        setItems((current) => [...current, ...draftItems].slice(0, 40));
+      } else {
+        setItems(draftItems);
+      }
+      if (sourceTitle && (!title.trim() || title.trim() === GAME_BY_ID[gameType].name)) {
+        setTitle(`${GAME_BY_ID[gameType].name}: ${sourceTitle}`.slice(0, 120));
+      }
+      setAiNote(
+        data.partial
+          ? `Gemini đã tạo ${generatedItems.length}/${count} ${GAME_BY_ID[gameType].itemLabel} hợp lệ. Thầy cô hãy xem lại và bấm Chơi thử trước khi giao.`
+          : `Gemini đã tạo xong ${generatedItems.length} ${GAME_BY_ID[gameType].itemLabel}! Thầy cô có thể chỉnh sửa hoặc bấm Chơi thử ngay.`
+      );
+    } catch (error) {
+      setAiError(friendlyErrorMessage(error, 'AI chưa tạo được nội dung trò chơi.'));
+    } finally {
+      setAiBusy(false);
+    }
   };
   if (!gameType) return <TemplatePicker onPick={pick} />;
 
@@ -261,6 +384,102 @@ export default function GameAssignmentStudio({ api, onMessage }) {
 
     <div className="gm-editor-grid">
       <div className="gm-editor-main">
+        <div className="gm-panel gm-ai-panel">
+          <div className="gm-panel-head">
+            <div>
+              <span className="gm-kicker">TRỢ LÝ GEMINI AI</span>
+              <h3>Tạo nội dung trò chơi từ tài liệu (DOCX, PDF, bài học)</h3>
+            </div>
+            <button type="button" className="gm-back" onClick={() => setAiOpen((open) => !open)}>
+              {aiOpen ? 'Thu gọn' : 'Mở tạo bằng AI'}
+            </button>
+          </div>
+          {aiOpen && <div className="gm-ai-body">
+            <div className="gm-ai-sources">
+              <label className="gm-file-drop">
+                <span>📄 {aiFileName || 'Tải file DOCX, PDF, TXT, MD'}</span>
+                <small>Trích xuất nội dung tự động để AI tạo trò chơi</small>
+                <input type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" onChange={handleUploadSourceFile} disabled={aiBusy} />
+              </label>
+              <label className="gm-ai-field">
+                <span>Hoặc chọn bài học có sẵn</span>
+                <select className="gm-input" value={aiLessonId} onChange={(event) => handleSelectLesson(event.target.value)} disabled={aiBusy}>
+                  <option value="">— Không chọn bài học —</option>
+                  {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
+                </select>
+              </label>
+            </div>
+
+            <label className="gm-ai-field">
+              <span>Nội dung nguồn ({aiMaterial.trim().length.toLocaleString('vi-VN')} / {MAX_AI_MATERIAL_CHARS.toLocaleString('vi-VN')} kí tự)</span>
+              <textarea
+                className="gm-input"
+                rows={4}
+                value={aiMaterial}
+                onChange={(event) => setAiMaterial(event.target.value.slice(0, MAX_AI_MATERIAL_CHARS))}
+                placeholder="Tải file DOCX/PDF ở trên, chọn bài học, hoặc dán nội dung bài giảng / chủ đề Toán muốn AI tạo trò chơi…"
+                disabled={aiBusy}
+              />
+            </label>
+
+            <div className="gm-ai-controls">
+              <label className="gm-ai-field">
+                <span>Số {game.itemLabel}</span>
+                <input
+                  className="gm-input"
+                  type="number"
+                  min={AI_MIN_BY_GAME[gameType] || 1}
+                  max={15}
+                  value={aiCount}
+                  onChange={(event) => setAiCount(event.target.value)}
+                  disabled={aiBusy}
+                />
+              </label>
+              <label className="gm-ai-field">
+                <span>Khối lớp</span>
+                <select className="gm-input" value={aiGrade} onChange={(event) => setAiGrade(event.target.value)} disabled={aiBusy}>
+                  <option value="">Theo tài liệu</option>
+                  <option value="1">Lớp 1</option>
+                  <option value="2">Lớp 2</option>
+                  <option value="3">Lớp 3</option>
+                  <option value="4">Lớp 4</option>
+                  <option value="5">Lớp 5</option>
+                </select>
+              </label>
+              <label className="gm-ai-field">
+                <span>Độ khó</span>
+                <select className="gm-input" value={aiDifficulty} onChange={(event) => setAiDifficulty(event.target.value)} disabled={aiBusy}>
+                  <option value="basic">Cơ bản</option>
+                  <option value="balanced">Cân bằng</option>
+                  <option value="application">Vận dụng</option>
+                </select>
+              </label>
+              {gameType !== 'group-sort' && <label className="gm-ai-field">
+                <span>Cách áp dụng</span>
+                <select className="gm-input" value={aiMode} onChange={(event) => setAiMode(event.target.value)} disabled={aiBusy}>
+                  <option value="replace">Thay thế danh sách</option>
+                  <option value="append">Thêm vào cuối</option>
+                </select>
+              </label>}
+            </div>
+
+            <div className="gm-ai-actions">
+              <input
+                className="gm-input is-soft"
+                value={aiInstructions}
+                onChange={(event) => setAiInstructions(event.target.value.slice(0, 500))}
+                placeholder="Yêu cầu thêm cho AI (không bắt buộc), ví dụ: Tập trung vào đổi đơn vị đo khối lượng"
+                disabled={aiBusy}
+              />
+              <button type="button" className="gm-ai-btn" disabled={aiBusy || aiMaterial.trim().length < 10} onClick={handleGenerateAI}>
+                {aiBusy ? 'Đang tạo bằng Gemini…' : '✨ Tạo bằng AI'}
+              </button>
+            </div>
+            {aiError && <p className="gm-error" role="alert">{aiError}</p>}
+            {aiNote && <p className="gm-ai-success" role="status">{aiNote}</p>}
+          </div>}
+        </div>
+
         {gameType === 'group-sort' && <div className="gm-panel">
           <h3>Các nhóm</h3>
           <div className="gm-group-editor">

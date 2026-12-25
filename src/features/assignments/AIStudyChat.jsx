@@ -30,8 +30,14 @@ function readReply(payload) {
   }
 }
 
-export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
-  const [open, setOpen] = useState(false);
+export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment, open: controlledOpen, onOpenChange, hideLauncher = false, anchorLeft = false }) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = typeof controlledOpen === 'boolean' ? controlledOpen : internalOpen;
+  const setOpen = (next) => {
+    const resolved = typeof next === 'function' ? next(open) : next;
+    if (typeof onOpenChange === 'function') onOpenChange(resolved);
+    else setInternalOpen(resolved);
+  };
   const [messages, setMessages] = useState([{ role: 'assistant', text: 'Chào con! Mình có thể giúp con tìm hiểu tài liệu hoặc gợi ý bài học dựa trên kết quả và bài tập của con nhé.' }]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -152,7 +158,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
       setBusy(false);
     }
   };
-  return <div className={`study-chat ${open ? 'is-open' : ''}`}>
+  return <div className={`study-chat ${open ? 'is-open' : ''} ${anchorLeft ? 'is-left-anchored' : ''}`}>
     {open && <section className="study-chat-panel" aria-label="Trợ lý học tập AI">
       <header><div><span><SystemIcon name="star" className="ui-icon-md" /></span><div><strong>Trợ lý MathJoy</strong><small>Hỏi bài và nhận gợi ý học tập cá nhân</small></div></div><div className="study-chat-header-actions"><button type="button" className={speaking ? 'is-speaking' : ''} onClick={stopSpeaking} aria-label="Dừng đọc" title="Dừng đọc"><SystemIcon name="bell" className="ui-icon-sm ui-muted-icon" /></button><button type="button" onClick={() => setOpen(false)} aria-label="Đóng chat">×</button></div></header>
       <div className="study-chat-tts-controls" aria-label="Cài đặt đọc tiếng Việt">
@@ -167,7 +173,7 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
       <button className="study-chat-debug-toggle" type="button" aria-pressed={showRetrievedChunks} onClick={() => setShowRetrievedChunks((value) => !value)}>{showRetrievedChunks ? 'Ẩn các đoạn truy xuất' : 'Xem các đoạn truy xuất'}</button>
       <form onSubmit={(event) => { event.preventDefault(); ask(input); }}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Hỏi trợ lý học tập..." aria-label="Tin nhắn" /><button type="submit" disabled={busy || !input.trim()} aria-label="Gửi tin nhắn">→</button></form>
     </section>}
-    <button className="study-chat-launcher" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
+    {!hideLauncher && <button className="study-chat-launcher" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
       <span className="study-chat-launcher-icon" aria-hidden="true">{open ? '×' : <img className="study-chat-launcher-robot" src="/img/robot.png" alt="" />}</span>
       <span className="study-chat-launcher-copy"><b>{open ? 'Đóng trợ lý' : 'Hỏi bài trong tài liệu'}</b><small>{open ? 'Hẹn gặp con nhé!' : 'Có trích dẫn nguồn'}</small></span>
       {!open && <svg className="study-chat-santa-hat" viewBox="0 0 72 62" aria-hidden="true">
@@ -175,6 +181,6 @@ export default function AIStudyChat({ api, onOpenLesson, onOpenAssignment }) {
         <path className="study-chat-santa-hat-brim" d="M8 39c15-7 37-5 53 2 6 3 6 10 0 12-16-8-36-8-52-1-7 1-8-9-1-13Z" />
         <circle className="study-chat-santa-hat-pom" cx="62" cy="44" r="7" />
       </svg>}
-    </button>
+    </button>}
   </div>;
 }
