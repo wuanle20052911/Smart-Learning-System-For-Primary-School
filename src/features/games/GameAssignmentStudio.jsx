@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import { BLANK, GAME_BY_ID, GAME_TEMPLATES } from './gameCatalog.js';
 import FlashCardThemePicker from './FlashCardThemePicker.jsx';
 import GameThumb from './GameThumb.jsx';
@@ -283,7 +284,7 @@ export default function GameAssignmentStudio({ api, onMessage }) {
                 <b>{index + 1}</b>
                 <button type="button" className="gm-icon-button" aria-label="Chuyển lên" disabled={index === 0} onClick={() => moveItem(index, -1)}>↑</button>
                 <button type="button" className="gm-icon-button" aria-label="Chuyển xuống" disabled={index === items.length - 1} onClick={() => moveItem(index, 1)}>↓</button>
-                <button type="button" className="gm-icon-button is-danger" aria-label="Xoá mục" disabled={items.length === 1} onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}>🗑</button>
+                <button type="button" className="gm-icon-button is-danger" aria-label="Xoá mục" disabled={items.length === 1} onClick={() => setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))}><SystemIcon name="delete" className="ui-icon-sm" /></button>
               </div>
               <div className="gm-item-body"><ItemEditor gameType={gameType} item={item} groups={groups} onChange={(next) => updateItem(index, next)} /></div>
             </li>)}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
 import './AdminAgentChat.css';
 import { friendlyErrorMessage } from '../../services/errorMessages.js';
 
@@ -122,7 +123,7 @@ export default function AdminAgentChat({ api, aiEnabled }) {
       <div className="admin-agent-audio">
         <img src="/img/robot.png" alt="" />
         <label className="admin-agent-volume" title={`Âm lượng đọc: ${Math.round(volume * 100)}%`}>
-          <span aria-hidden="true">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
+          <span aria-hidden="true"><SystemIcon name={volume === 0 ? 'bell' : 'bell-yellow'} className={`ui-icon-sm${volume === 0 ? ' ui-muted-icon' : ''}`} /></span>
           <input
             type="range"
             min="0"

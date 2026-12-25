@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import SystemIcon from '../../components/SystemIcon.jsx';
+import ParentIcon from '../../components/ParentIcons.jsx';
 import { BLANK, FLASH_CARD_THEMES, GAME_BY_ID, shuffle, shuffleAway } from './gameCatalog.js';
 import { isAnswerCorrect } from './gameAnswers.js';
 import FlashCardThemePicker from './FlashCardThemePicker.jsx';
@@ -159,8 +161,8 @@ function DetectivePatternPlayer({ questions, onComplete }) {
       <div><small>GIẢI MÃ · QUAN SÁT · SUY LUẬN</small><h3>Thám tử tìm quy luật</h3></div>
       <img src="/public/img/conan.png" alt="" />
     </header>
-    <Progress current={index + (chosen !== null ? 1 : 0)} total={questions.length} extra={<b className="gm-stars">⭐ {score} · ❤️ {lives}</b>} />
-    <div className={`gm-detective-clock ${left <= 5 && chosen === null ? 'is-urgent' : ''}`} role="timer" aria-live="polite">⏱ {left} giây</div>
+    <Progress current={index + (chosen !== null ? 1 : 0)} total={questions.length} extra={<b className="gm-stars ui-inline-row"><SystemIcon name="star" className="ui-icon-xs" /><span>{score}</span><span>·</span><SystemIcon name="like" className="ui-icon-xs" /><span>{lives}</span></b>} />
+    <div className={`gm-detective-clock ui-inline-row ${left <= 5 && chosen === null ? 'is-urgent' : ''}`} role="timer" aria-live="polite"><SystemIcon name="overdue" className="ui-icon-sm" /><span>{left} giây</span></div>
     <div className="gm-detective-sequence" aria-label={`Dãy số: ${sequence.join(', ')}`}>
       {sequence.map((token, tokenIndex) => <span key={tokenIndex} className={token === '?' ? 'is-missing' : ''}>
         {token === '?' ? '?' : token}
@@ -172,7 +174,7 @@ function DetectivePatternPlayer({ questions, onComplete }) {
     <div className="gm-detective-hint" aria-live="polite">
       {hintVisible && <p>{question.hint || patternHint(question.question)}</p>}
       <div>
-        <button className="gm-secondary" type="button" disabled={hintUsed || chosen !== null || paused} onClick={() => { setHintUsed(true); setHintVisible(true); }}>💡 Mở gợi ý</button>
+        <button className="gm-secondary ui-inline-btn" type="button" disabled={hintUsed || chosen !== null || paused} onClick={() => { setHintUsed(true); setHintVisible(true); }}><ParentIcon name="bulb" size={16} /><span>Mở gợi ý</span></button>
         <button className="gm-secondary" type="button" disabled={chosen !== null} onClick={() => { setPaused(true); setDialogMode('pause'); }}>⏸ Tạm dừng</button>
         <button className="gm-secondary" type="button" disabled={chosen !== null} onClick={() => { setPaused(true); setDialogMode('restart'); }}>↻ Chơi lại</button>
       </div>

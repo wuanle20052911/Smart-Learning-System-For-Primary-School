@@ -3,7 +3,9 @@ import LessonView from '../features/lessons/LessonView.jsx';
 import StudentLessonCatalog from '../features/lessons/StudentLessonCatalog.jsx';
 import AIStudyChat from '../features/assignments/AIStudyChat.jsx';
 import MessagePopup from '../features/messages/MessagePopup.jsx';
+import AvatarRoomCard from '../features/avatar/AvatarRoomCard.jsx';
 import ParentIcon from '../components/ParentIcons.jsx';
+import SystemIcon from '../components/SystemIcon.jsx';
 import { GAME_BY_ID } from '../features/games/gameCatalog.js';
 import { deduplicateLessonsBySourceNumber, getLessonChapterName, getLessonDisplayTitle, getLessonSourceCode } from '../services/learningMaterials.js';
 import fireGif from '../assets/Fire.gif';
@@ -330,6 +332,16 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
 
   return <>
     <Header Brand={Brand} readSession={readSession} go={go} logout={logout}>
+      <a
+        className="nav-chip companion-chip"
+        href="/companion"
+        onClick={(event) => { event.preventDefault(); go('/companion'); }}
+        aria-label="Mở phòng Bạn Đồng Hành"
+        title="Phòng Bạn Đồng Hành & Tủ đồ"
+      >
+        <SystemIcon name="profile" className="avatar-ui-icon" />
+        <span>Bạn đồng hành</span>
+      </a>
       <span className="nav-chip streak-chip" aria-label={`Chuỗi học liên tục: ${streak} ngày`}>
         <span className="streak-chip-bulb"><img src={fireGif} alt="" /></span>
         <span className="streak-chip-value">{streak} ngày</span>
@@ -397,19 +409,27 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
               </>}
         </section>
         <aside>
+          <AvatarRoomCard
+            api={api}
+            studentId={studentId}
+            profileGender={session?.profile?.gender}
+            points={progress.xp}
+            isStudying={Boolean(selectedLesson || selectedAssignment)}
+            onOpenRoom={() => go('/companion')}
+          />
           <section className="daily-card christmas-frame"><h2>Mục tiêu hôm nay</h2><p>Học 15 phút mỗi ngày để duy trì thói quen học tập nhé!</p><div className="daily-progress" role="progressbar" aria-label="Thời gian học hôm nay" aria-valuemin="0" aria-valuemax={dailyStudyGoalSeconds} aria-valuenow={Math.min(dailyStudyGoalSeconds, todayStudySeconds)}><span style={{ width: `${studyProgress}%` }} /></div><small>{Math.min(15, studiedMinutes)}/15 phút</small><Cane position="br" /></section>
           <section className="study-plan-card christmas-frame" aria-labelledby="study-plan-title">
-            <div className="study-plan-heading"><span aria-hidden="true">🗓️</span><h2 id="study-plan-title">Kế hoạch học tập</h2></div>
+            <div className="study-plan-heading"><SystemIcon name="schedule" className="ui-icon-lg" /><h2 id="study-plan-title">Kế hoạch học tập</h2></div>
             {studyPlan ? <>
               <h3>{studyPlan.title}</h3>
               <p>{studyPlanMessage || studyPlan.reason}</p>
               <small>Thời gian gợi ý: {studyPlan.studyMinutes} phút</small>
-              {studyPlan.lesson && <button className="study-plan-action" type="button" onClick={() => openRecommendedLesson(studyPlan.lesson.id)}>📘 Mở bài học</button>}
-              {studyPlan.assignment && <button className="study-plan-action" type="button" onClick={() => {
+              {studyPlan.lesson && <button className="study-plan-action ui-inline-btn" type="button" onClick={() => openRecommendedLesson(studyPlan.lesson.id)}><SystemIcon name="lesson" className="ui-icon-sm" /><span>Mở bài học</span></button>}
+              {studyPlan.assignment && <button className="study-plan-action ui-inline-btn" type="button" onClick={() => {
                 const assignment = assignments.find((item) => item.id === studyPlan.assignment.id);
                 if (assignment) openAssignment(assignment);
                 else setStudyPlanError('Không tìm thấy bài tập được đề xuất.');
-              }}>📝 Mở bài tập</button>}
+              }}><SystemIcon name="assignment" className="ui-icon-sm" /><span>Mở bài tập</span></button>}
             </> : <p>Xem gợi ý bài học phù hợp với tiến độ và bài tập của con.</p>}
             {studyPlanError && <p className="study-plan-error" role="alert">{studyPlanError}</p>}
             <button className="study-plan-button" type="button" onClick={loadStudyPlan} disabled={studyPlanLoading}>
@@ -421,15 +441,15 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
               <img src="/public/img/B%E1%BA%AFn%20Thi%C3%AAn%20Th%E1%BA%A1ch_%20Neon%20Space%20Battle.png" alt="Bắn Thiên Thạch" />
             </button>
           </section>
-          <section className="assigned-work-card christmas-frame"><Cane position="tr" /><div className="assigned-work-heading"><div><span>📚</span><h2>Bài tập cần làm</h2></div><b>{assignments.length}</b></div><p className="assigned-work-subtitle">Bài tập cô giao cho em</p>{assignments.length ? <div className="assigned-work-list">{assignments.map((item) => {
+          <section className="assigned-work-card christmas-frame"><Cane position="tr" /><div className="assigned-work-heading"><div><SystemIcon name="library" className="ui-icon-lg" /><h2>Bài tập cần làm</h2></div><b>{assignments.length}</b></div><p className="assigned-work-subtitle">Bài tập cô giao cho em</p>{assignments.length ? <div className="assigned-work-list">{assignments.map((item) => {
             const isClosed = item.due_at && new Date(item.due_at).getTime() <= Date.now();
             const canReview = Boolean(item.submission);
             return <button className={`assigned-work-item ${item.submission ? 'is-done' : ''} ${isClosed && !canReview ? 'is-closed' : ''}`} key={item.id} onClick={() => openAssignment(item)} disabled={isClosed && !canReview}>
-              <span className="assigned-work-icon">{item.submission ? '✅' : isClosed ? '🔒' : item.game_type ? '🎮' : '📝'}</span>
+              <span className="assigned-work-icon"><SystemIcon name={item.submission ? 'completed' : isClosed ? 'unlock' : item.game_type ? 'video-lesson' : 'assignment'} className="ui-icon-md" /></span>
               <span className="assigned-work-content"><strong>{item.title}</strong><small>{item.submission ? `Đã làm · ${item.submission.score}/100${item.submission.feedback?.length ? ' · Cô đã nhận xét' : ''} · Bấm để xem lại` : isClosed ? 'Đã hết hạn nộp' : item.game_type ? `Trò chơi: ${GAME_BY_ID[item.game_type]?.name || 'Bài tập trò chơi'} · ${item.question_count || 0} mục` : `${item.question_count || 0} câu · ${item.difficulty === 'hard' ? 'Khó' : item.difficulty === 'medium' ? 'Vừa' : 'Dễ'}`}{item.due_at ? ` · Hạn: ${new Date(item.due_at).toLocaleString('vi-VN')}` : ''}</small></span>
               <span className="assigned-work-arrow">{isClosed && !canReview ? 'Đã đóng' : '›'}</span>
             </button>;
-          })}</div> : <div className="assigned-work-empty">Hiện chưa có bài tập cô giao. 🎉</div>}<Stocking className="stocking-bl" /></section>
+          })}</div> : <div className="assigned-work-empty ui-inline-row"><SystemIcon name="completed" className="ui-icon-sm" /><span>Hiện chưa có bài tập cô giao.</span></div>}<Stocking className="stocking-bl" /></section>
         </aside>
       </div>
     </main>
@@ -442,6 +462,6 @@ export default function StudentHomePage({ api, readSession, Header, Brand, Lesso
         else setError('Không tìm thấy bài tập được đề xuất.');
       }}
     />
-    {onAskAI && <button className="ai-fab" type="button" onClick={onAskAI}><span aria-hidden="true">✨</span> Hỏi AI học gì?</button>}
+    {onAskAI && <button className="ai-fab ui-inline-btn" type="button" onClick={onAskAI}><SystemIcon name="star" className="ui-icon-sm" /><span>Hỏi AI học gì?</span></button>}
   </>;
 }
