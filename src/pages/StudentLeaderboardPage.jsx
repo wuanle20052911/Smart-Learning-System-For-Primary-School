@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import SystemIcon from '../components/SystemIcon.jsx';
 import goldBadge from '../assets/leaderboard/Glossy Golden First Place Trophy Badge.png';
 import silverBadge from '../assets/leaderboard/Glossy Second Place Trophy Badge.png';
 import bronzeBadge from '../assets/leaderboard/Glossy Bronze Top 3 Trophy Badge.png';
@@ -147,14 +148,14 @@ export default function StudentLeaderboardPage({ api, readSession, Header, Brand
             <span className="lb-row-main">
               <span className="lb-row-name">{entry.student_name}{isMe && <em className="lb-me-tag">Em</em>}</span>
               <span className="lb-bar" aria-hidden="true"><span /></span>
-              <small>📖 {entry.completed_lessons} bài học đã hoàn thành</small>
+              <small className="ui-inline-row"><SystemIcon name="lesson" className="ui-icon-xs" /><span>{entry.completed_lessons} bài học đã hoàn thành</span></small>
             </span>
             <span className="lb-row-points"><CountUp value={Number(entry.points)} delay={700 + index * 60} /> điểm</span>
           </li>;
         })}
       </ol>}
 
-      <p className="lb-tip">⭐ Hoàn thành bài học và luyện tập mỗi ngày để tăng điểm nhé!</p>
+      <p className="lb-tip ui-inline-row"><SystemIcon name="star" className="ui-icon-sm" /><span>Hoàn thành bài học và luyện tập mỗi ngày để tăng điểm nhé!</span></p>
     </>;
   }
 

@@ -12,6 +12,8 @@ const { recordAIUsage } = require('../services/aiUsage');
 const { buildTeacherRiskStudents } = require('../services/riskAssessment');
 const learningActivityModel = require('../models/learningActivityModel');
 const { getSchoolBreaks } = require('../services/schoolBreaks');
+const avatarModel = require('../models/avatarModel');
+const { buildIdempotencyKey } = require('../services/rewardService');
 const { publicErrorMessage } = require('../services/publicError');
 
 function normalizeAttempt(body = {}) {
@@ -46,13 +48,28 @@ function teacherOnly(req, res, next) {
 
 async function create(req, res) {
   try {
+    const normalized = normalizeAttempt(req.body);
+    const attempt = await quizAttemptModel.create(
+      req.accessToken,
+      req.user.id,
+      req.profile,
+      normalized
+    );
+    const rewards = [];
+    if (req.profile?.role === 'student' && normalized.total > 0 && (normalized.score / normalized.total) >= 0.8) {
+      const refId = normalized.lesson_id || attempt?.id || normalized.title;
+      const highScoreReward = await avatarModel.awardCoins({
+        studentId: req.user.id,
+        ruleKey: 'high_score',
+        idempotencyKey: buildIdempotencyKey('high_score_quiz', req.user.id, refId),
+        referenceId: String(refId),
+        description: `Đạt điểm cao bài luyện tập: ${normalized.title}`
+      }).catch(() => null);
+      if (highScoreReward?.awarded) rewards.push(highScoreReward);
+    }
     return res.status(201).json({
-      attempt: await quizAttemptModel.create(
-        req.accessToken,
-        req.user.id,
-        req.profile,
-        normalizeAttempt(req.body)
-      )
+      attempt,
+      ...(rewards.length ? { rewards } : {})
     });
   } catch (error) {
     console.error('Could not save quiz attempt:', error);

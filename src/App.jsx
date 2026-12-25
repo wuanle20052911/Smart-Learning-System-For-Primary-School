@@ -5,6 +5,7 @@ import AccountPage from './pages/AccountPage.jsx';
 import StudentHomePage from './pages/StudentHomePage.jsx';
 import StudentLeaderboardPage from './pages/StudentLeaderboardPage.jsx';
 import StudentCompetencyPage from './pages/StudentCompetencyPage.jsx';
+import AvatarCompanionPage from './pages/AvatarCompanionPage.jsx';
 import ParentDashboardPage from './pages/ParentDashboardPage.jsx';
 import MeteorGamePage from './pages/MeteorGamePage.jsx';
 import TeacherPage from './pages/TeacherPage.jsx';
@@ -30,7 +31,7 @@ import './pages/AdminPage.css';
 
 const APP_PATHS = new Set([
   '/', '/auth', '/auth/callback', '/learn', '/profile', '/history', '/competency', '/leaderboard',
-  '/meteor-game', '/teacher', '/parent', '/admin', '/admin/settings', '/admin/audit-logs'
+  '/companion', '/meteor-game', '/teacher', '/parent', '/admin', '/admin/settings', '/admin/audit-logs'
 ]);
 
 function normalizePath(pathname) {
@@ -133,6 +134,10 @@ function AppRoutes() {
   if (path === '/leaderboard') {
     if (role !== 'student') return <AccessDenied destination={homePath} go={go} />;
     return <StudentLeaderboardPage api={api} readSession={readSession} Header={Header} Brand={Brand} go={go} logout={logout} />;
+  }
+  if (path === '/companion') {
+    if (role !== 'student') return <AccessDenied destination={homePath} go={go} />;
+    return <AvatarCompanionPage api={api} readSession={readSession} Header={Header} Brand={Brand} go={go} logout={logout} />;
   }
   if (path === '/meteor-game') {
     if (role !== 'student') return <AccessDenied destination={homePath} go={go} />;

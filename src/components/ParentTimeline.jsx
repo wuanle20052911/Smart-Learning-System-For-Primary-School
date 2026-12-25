@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
+import SystemIcon from './SystemIcon.jsx';
 
 const TYPE_ICONS = {
-  lesson_view: '📖',
-  lesson_complete: '🏅',
-  quiz_attempt: '✏️',
-  assignment_submit: '📝',
-  game_play: '🎮',
-  ai_chat: '💬'
+  lesson_view: 'lesson',
+  lesson_complete: 'badge',
+  quiz_attempt: 'in-progress',
+  assignment_submit: 'assignment',
+  game_play: 'video-lesson',
+  ai_chat: 'messages'
 };
 
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -98,7 +99,9 @@ export default function ParentTimeline({ api, studentId, onOpenReview }) {
           const reviewKind = item.type === 'quiz_attempt' ? 'attempt' : item.type === 'assignment_submit' ? 'submission' : null;
           return <li key={item.id} className={`type-${item.type}`}>
             <time>{item.time}</time>
-            <span className="parent-timeline-icon" aria-hidden="true">{TYPE_ICONS[item.type] || '•'}</span>
+            <span className="parent-timeline-icon" aria-hidden="true">
+              {TYPE_ICONS[item.type] ? <SystemIcon name={TYPE_ICONS[item.type]} className="ui-icon-md" /> : '•'}
+            </span>
             <div>
               <strong>{item.label}{item.title && item.type !== 'ai_chat' ? `: ${item.title}` : ''}</strong>
               {(result || duration) && <small>{[result, duration && `${duration}`].filter(Boolean).join(' · ')}</small>}

@@ -19,6 +19,7 @@ const parentRoutes = require('./routes/parentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const reportCardRoutes = require('./routes/reportCardRoutes');
 const learningActivityRoutes = require('./routes/learningActivityRoutes');
+const avatarRoutes = require('./routes/avatarRoutes');
 const requireAuth = require('./middleware/requireAuth');
 const { startEmailAutomationSchedule } = require('./services/emailAutomation');
 const { notifyCriticalError } = require('./services/emailNotification');
@@ -134,6 +135,7 @@ app.use('/api/catalog', catalogRoutes);
 app.use('/api/questions', questionBankRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/activities', learningActivityRoutes);
+app.use('/api/avatar', avatarRoutes);
 
 async function proxyTts(req, res, suffix) {
   try {
@@ -279,7 +281,7 @@ function sendErrorPage(res, status) {
   });
 }
 
-app.get(['/parent', '/competency', '/leaderboard'], (req, res) => {
+app.get(['/parent', '/competency', '/leaderboard', '/companion'], (req, res) => {
   res.sendFile(SPA_INDEX);
 });
 

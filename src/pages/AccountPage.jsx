@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { updateStoredProfile } from '../services/api.js';
 import { friendlyErrorMessage } from '../services/errorMessages.js';
 import ChangePasswordForm from '../components/ChangePasswordForm.jsx';
+import SystemIcon from '../components/SystemIcon.jsx';
 
 export default function AccountPage({ history = false, api, readSession, sessionKey, Header, Brand, go, logout }) {
   const session = readSession(); const [profile, setProfile] = useState(session?.profile || {}); const [studentClass, setStudentClass] = useState(null); const [avatars, setAvatars] = useState([]); const [selectedAvatar, setSelectedAvatar] = useState(profile.avatar_url || ''); const [showAvatarPicker, setShowAvatarPicker] = useState(false); const [message, setMessage] = useState(''); const [attempts, setAttempts] = useState([]); const [selectedAttemptId, setSelectedAttemptId] = useState(null);
@@ -73,12 +74,12 @@ export default function AccountPage({ history = false, api, readSession, session
               <b>{correctCount}/{totalQuestions}</b>
               </header>
             <section className="ai-card assignment-result history-result">
-              <div className="ai-result">✅</div>
+              <div className="ai-result"><SystemIcon name="completed" className="ui-hero-icon" /></div>
               <h2>Con đã hoàn thành lượt làm bài!</h2>
               <strong className="ai-score">{correctCount}/{totalQuestions}</strong>
               <p>Điểm: {score}/100 · Nộp lúc {new Date(item.created_at).toLocaleString('vi-VN')}</p>
               {Array.isArray(item.questions) && <div className="assignment-review">
-                <h3>📖 Xem lại bài làm</h3>
+                <h3 className="ui-inline-heading"><SystemIcon name="lesson" className="ui-icon-md" /><span>Xem lại bài làm</span></h3>
                 {item.questions.map((question, index) => <article className={question.isCorrect ? 'correct' : 'wrong'} key={`${item.id}-${index}`}>
                   <strong>Câu {index + 1}: {question.isCorrect ? '✓ Đúng' : '✗ Chưa đúng'}</strong>
                   <p>{question.question}</p>
