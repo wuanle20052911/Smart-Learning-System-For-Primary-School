@@ -422,6 +422,7 @@ export default function AvatarCompanionPage({ api, readSession, Header, Brand, g
 
       {activeTab === 'wardrobe' ? (
         <AvatarWardrobeStudio
+          studentId={studentId}
           avatar={avatar}
           draftAppearance={draftAppearance}
           catalog={catalog}

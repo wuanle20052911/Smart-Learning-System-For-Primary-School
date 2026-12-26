@@ -304,7 +304,7 @@ export default function ChibiAvatar({
           </g>
 
           {interactive && (
-            <g className="chibi-hitboxes">
+            <g className="chibi-hitboxes" fill="transparent" stroke="none">
               <ellipse className="chibi-hitbox" cx="160" cy="86" rx="74" ry="40" onClick={triggerZone('head')}>
                 <title>Xoa đầu nhân vật</title>
               </ellipse>

@@ -271,7 +271,7 @@ export default function TeacherPage({
                       : activeView === 'report-cards' ? <TeacherReportCard api={api} classes={classes} onMessage={setMessage} />
                         : activeView === 'rewards' ? <TeacherRewardsPanel api={api} classes={classes} onMessage={setMessage} />
                           : activeView === 'messages' ? <section className="teacher-card teacher-messages"><div className="card-heading"><div><h3>Tin nhắn phụ huynh và học sinh</h3><small>Trao đổi với phụ huynh và học sinh trong các lớp bạn dạy</small></div></div><MessageCenter api={api} viewerRole="teacher" onUnreadChange={setUnreadMessages} /></section>
-                          : activeView === 'analytics' ? <TeacherAnalytics analytics={analytics} onRetry={loadAnalytics} />
+                          : activeView === 'analytics' ? <TeacherAnalytics api={api} analytics={analytics} onRetry={loadAnalytics} onMessage={setMessage} />
                           : activeView === 'account' ? <ChangePasswordForm api={api} user={readSession()?.user} className="teacher-card teacher-account" />
                             : <section className="teacher-placeholder teacher-card"><span><SystemIcon name="info" /></span><h2>{currentLabel}</h2><p>Khu vực này đang được chuẩn bị.</p><button className="teacher-create" type="button" onClick={() => setActiveView('overview')}>Về tổng quan</button></section>}
       </div>

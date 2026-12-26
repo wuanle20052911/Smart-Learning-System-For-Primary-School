@@ -10,6 +10,7 @@ import {
   normalizeAvatarState
 } from './avatarConfig.js';
 import { STARTER_OWNED_IDS, sanitizeAppearanceForGender, stripUnownedItems } from './avatarCatalog.js';
+import { AVATAR_BACKDROPS, getBackdropById, readStoredBackdrop, saveStoredBackdrop } from './avatarBackdrops.js';
 import { playAvatarSound } from './avatarSound.js';
 import './avatar.css';
 
@@ -31,10 +32,23 @@ function readAvatarPreview(studentId, profileGender) {
 
 export default function AvatarRoomCard({ api, studentId, profileGender, points = 0, isStudying = false, onOpenRoom }) {
   const [avatar, setAvatar] = useState(() => readAvatarPreview(studentId, profileGender));
+  const [backdropId, setBackdropId] = useState(() => readStoredBackdrop(studentId));
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [coins, setCoins] = useState(0);
   const [animation, setAnimation] = useState('idle');
   const [bubble, setBubble] = useState('Chạm vào tớ hoặc vào phòng chơi nhé!');
   const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    setBackdropId(readStoredBackdrop(studentId));
+  }, [studentId]);
+
+  const handleSelectBackdrop = (nextId) => {
+    const saved = saveStoredBackdrop(studentId, nextId);
+    setBackdropId(saved);
+    setPickerOpen(false);
+    setBubble(`Đã đổi sang phông nền ${getBackdropById(saved).name}!`);
+  };
 
   useEffect(() => {
     setAvatar(readAvatarPreview(studentId, profileGender));
@@ -90,7 +104,35 @@ export default function AvatarRoomCard({ api, studentId, profileGender, points =
         <h2><SystemIcon name="star" className="avatar-ui-icon" /> {avatar.name}</h2>
         <span className="student-buddy-level">Cấp {levelInfo.level} · <SystemIcon name="star" className="avatar-ui-icon-tiny" /> {coins}</span>
       </div>
-      <div className="student-buddy-stage">
+      <div className={`student-buddy-stage avatar-bg-${backdropId}`}>
+        <div className="avatar-bg-picker-wrap">
+          <button
+            type="button"
+            className="avatar-bg-toggle"
+            onClick={() => setPickerOpen((open) => !open)}
+            aria-expanded={pickerOpen}
+            title="Đổi phông nền nhân vật"
+          >
+            <span>{getBackdropById(backdropId).icon}</span>
+            <small>Đổi nền</small>
+          </button>
+          {pickerOpen && (
+            <div className="avatar-bg-popover" role="listbox" aria-label="Chọn phông nền">
+              {AVATAR_BACKDROPS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  className={`avatar-bg-option${backdropId === bg.id ? ' is-selected' : ''}`}
+                  onClick={() => handleSelectBackdrop(bg.id)}
+                  title={bg.name}
+                >
+                  <i style={{ background: bg.swatch }}>{bg.icon}</i>
+                  <span>{bg.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <ChibiAvatar
           appearance={avatar.appearance}
           animation={animation}

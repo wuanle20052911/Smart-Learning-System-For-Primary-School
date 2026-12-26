@@ -818,3 +818,70 @@
 .teacher-account .profile-message { margin: 14px 0 0; font-weight: 700; }
 .teacher-account .profile-message.success { color: #198754; }
 .teacher-account .profile-message.error { color: #d14a1e; }
+
+
+/* Nút gửi email cảnh báo từ giáo viên đến phụ huynh */
+.risk-alert-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.risk-email-all-btn,
+.risk-email-btn {
+  border: 1.5px solid #f0b6a8;
+  border-radius: 10px;
+  background: #fff5f2;
+  color: #b5341d;
+  font: 700 13px/1.2 'Quicksand', 'Segoe UI', sans-serif;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .14s ease, border-color .14s ease, transform .12s ease;
+}
+.risk-email-all-btn {
+  background: linear-gradient(135deg, #e5484d, #d9383e);
+  border-color: #c92d33;
+  color: #ffffff;
+}
+.risk-email-all-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+.risk-email-btn {
+  margin-left: auto;
+  align-self: center;
+}
+.risk-email-btn:hover:not(:disabled) {
+  background: #ffe7e0;
+  border-color: #e5484d;
+}
+.risk-email-btn.is-sent {
+  background: #e7f7ee;
+  border-color: #84d6a8;
+  color: #1f7a50;
+}
+.risk-email-all-btn:disabled,
+.risk-email-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+.risk-email-notice {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.risk-email-notice.is-ok {
+  background: #e7f7ee;
+  color: #1f7a50;
+}
+.risk-email-notice.is-warn {
+  background: #fff6dc;
+  color: #8f5600;
+}
+.risk-email-notice.is-error {
+  background: #fdecec;
+  color: #b4262c;
+}

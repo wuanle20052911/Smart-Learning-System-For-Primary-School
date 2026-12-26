@@ -104,9 +104,31 @@ async function notifyParentsForAlerts(client, alerts, { notify, now }) {
       .update({ parent_notified_level: alert.risk_level, parent_notified_at: new Date(now).toISOString() })
       .eq('id', alert.id)
       .eq('status', 'active');
-    if (error) throw error;
+    if (error && error.code !== '42703') throw error;
   }
   return { sent, skipped };
+}
+
+// Giáo viên chủ động gửi email cảnh báo cho phụ huynh của 1 cảnh báo hoặc toàn bộ cảnh báo đang mở.
+async function sendRiskAlertsForTeacher({
+  teacherId,
+  alertId = null,
+  client = getSupabaseAdminClient(),
+  notify = notifyLearningRisk,
+  now = Date.now()
+}) {
+  if (!teacherId) throw new Error('Thiếu mã giáo viên.');
+  let query = client.from('risk_alerts')
+    .select('id,teacher_id,student_id,risk_level,reason,status')
+    .eq('teacher_id', teacherId)
+    .eq('status', 'active');
+  if (alertId) query = query.eq('id', alertId);
+  const alerts = await must(query);
+  if (!alerts.length) {
+    return { alerts: 0, sent: 0, skipped: 0, reason: alertId ? 'alert_not_found' : 'no_active_alerts' };
+  }
+  const { sent, skipped } = await notifyParentsForAlerts(client, alerts, { notify, now });
+  return { alerts: alerts.length, sent, skipped };
 }
 
 // Job hằng ngày: đánh giá lại rủi ro của mọi học sinh rồi gửi email cho phụ huynh
@@ -147,4 +169,4 @@ async function sendLearningRiskAlerts({
   return { teachers: teacherIds.length, activeAlerts: activeAlerts.length, pending: pending.length, sent, skipped };
 }
 
-module.exports = { sendLearningRiskAlerts };
+module.exports = { sendLearningRiskAlerts, sendRiskAlertsForTeacher };

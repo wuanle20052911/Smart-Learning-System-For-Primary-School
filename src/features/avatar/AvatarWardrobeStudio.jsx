@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import SystemIcon from '../../components/SystemIcon.jsx';
 import ChibiAvatar from './ChibiAvatar.jsx';
+import {
+  AVATAR_BACKDROPS,
+  drawBackdropOnCanvas,
+  getBackdropById,
+  readStoredBackdrop,
+  saveStoredBackdrop
+} from './avatarBackdrops.js';
 import DressingRoomBackdrop from './DressingRoomBackdrop.jsx';
 import {
   ANIMATION_BY_ID,
@@ -85,6 +92,7 @@ function FacePartThumb({ type, option, hairColor = '#6A4433' }) {
 }
 
 export default function AvatarWardrobeStudio({
+  studentId = '',
   avatar,
   draftAppearance,
   catalog = CATALOG_ITEMS,
@@ -236,12 +244,27 @@ export default function AvatarWardrobeStudio({
     setEditingName(false);
   };
 
+  const [backdropId, setBackdropId] = useState(() => readStoredBackdrop(studentId));
+  const [backdropMenuOpen, setBackdropMenuOpen] = useState(false);
+
+  const handleChooseBackdrop = (nextId) => {
+    const saved = saveStoredBackdrop(studentId, nextId);
+    setBackdropId(saved);
+    setBackdropMenuOpen(false);
+    onTriggerAnimation('happy', `Phông nền ${getBackdropById(saved).name} đẹp quá!`);
+  };
+
   const handleSnapshot = () => {
     const svgEl = svgRef.current;
     if (!svgEl) return;
     try {
+      const clonedSvg = svgEl.cloneNode(true);
+      clonedSvg.querySelectorAll('.chibi-hitboxes, .chibi-hitbox').forEach((node) => node.remove());
+      clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clonedSvg.setAttribute('width', '640');
+      clonedSvg.setAttribute('height', '800');
       const serializer = new XMLSerializer();
-      const svgString = serializer.serializeToString(svgEl);
+      const svgString = serializer.serializeToString(clonedSvg);
       const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const img = new Image();
@@ -251,11 +274,7 @@ export default function AvatarWardrobeStudio({
         canvas.height = 800;
         const ctx = canvas.getContext('2d');
         if (ctx) {
-          const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-          grad.addColorStop(0, '#4F5294');
-          grad.addColorStop(1, '#988EE0');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          drawBackdropOnCanvas(ctx, canvas.width, canvas.height, backdropId);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const link = document.createElement('a');
           link.download = `${(avatar.name || 'nhan-vat').toLowerCase().replace(/\s+/g, '-')}.png`;
@@ -276,7 +295,7 @@ export default function AvatarWardrobeStudio({
   return (
     <section className="studio-shell" aria-label="Phòng thay trang phục nhân vật">
       {/* CỘT TRÁI: PHÒNG THAY ĐỒ LUNG LINH + BỤC PHÁT SÁNG 3D */}
-      <div className="studio-stage-col">
+      <div className={`studio-stage-col avatar-bg-${backdropId}`}>
         <DressingRoomBackdrop />
 
         <button type="button" className="studio-back-circle" onClick={onBack} title="Về phòng chơi" aria-label="Về phòng chơi">
@@ -336,6 +355,10 @@ export default function AvatarWardrobeStudio({
               <SystemIcon name="download" className="avatar-dock-icon" />
               <small>Ảnh</small>
             </button>
+            <button type="button" className={backdropMenuOpen ? 'is-active' : ''} onClick={() => setBackdropMenuOpen((open) => !open)} title="Đổi phông nền">
+              <span className="avatar-dock-emoji" aria-hidden="true">{getBackdropById(backdropId).icon}</span>
+              <small>Nền</small>
+            </button>
             <button type="button" onClick={handleRandomizeOwned} title="Phối đồ ngẫu nhiên">
               <SystemIcon name="reminder" className="avatar-dock-icon" />
               <small>Ngẫu nhiên</small>
@@ -349,6 +372,21 @@ export default function AvatarWardrobeStudio({
               <small>Đặt lại</small>
             </button>
           </div>
+          {backdropMenuOpen && (
+            <div className="studio-backdrop-popover" role="listbox" aria-label="Chọn phông nền">
+              {AVATAR_BACKDROPS.map((bg) => (
+                <button
+                  key={bg.id}
+                  type="button"
+                  className={`avatar-bg-option${backdropId === bg.id ? ' is-selected' : ''}`}
+                  onClick={() => handleChooseBackdrop(bg.id)}
+                >
+                  <i style={{ background: bg.swatch }}>{bg.icon}</i>
+                  <span>{bg.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <button
             type="button"

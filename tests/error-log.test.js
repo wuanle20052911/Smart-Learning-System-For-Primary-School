@@ -90,6 +90,7 @@ test('request gặp lỗi kỹ thuật được ghi nhật ký kèm người dù
       res.status(500).json({ error: 'Không thể tải tin nhắn.' });
     });
     app.get('/api/business', (req, res) => res.status(404).json({ error: 'Không tìm thấy bài học.' }));
+    app.post('/api/auth-fail', (req, res) => res.status(401).json({ error: publicErrorMessage(new Error('Invalid login credentials'), 'Email hoặc mật khẩu chưa đúng.') }));
     app.get('/api/ok', (req, res) => res.json({ ok: true }));
   }, async (base) => {
     const hidden = await fetch(`${base}/api/hidden?x=1`).then((response) => response.json());
@@ -97,6 +98,7 @@ test('request gặp lỗi kỹ thuật được ghi nhật ký kèm người dù
     await fetch(`${base}/api/raw`);
     await fetch(`${base}/api/logged`);
     await fetch(`${base}/api/business`);
+    await fetch(`${base}/api/auth-fail`, { method: 'POST' });
     await fetch(`${base}/api/ok`);
     await settle();
   }));

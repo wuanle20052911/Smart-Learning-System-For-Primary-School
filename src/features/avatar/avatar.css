@@ -2651,3 +2651,149 @@ body.companion-starry-body {
   place-items: center;
   margin-bottom: 6px;
 }
+
+
+/* ---------- Bộ 6 phông nền cho Bạn Đồng Hành (thẻ trang chủ & phòng thay đồ) ---------- */
+.student-buddy-stage {
+  position: relative;
+  overflow: visible;
+}
+.student-buddy-stage.avatar-bg-winter {
+  background:
+    radial-gradient(circle at 82% 18%, #fff5b8 0 18px, rgba(255, 245, 184, 0) 20px),
+    radial-gradient(circle at 18% 22%, rgba(255,255,255,0.85) 0 3px, transparent 4px),
+    radial-gradient(circle at 38% 14%, rgba(255,255,255,0.8) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 64% 26%, rgba(255,255,255,0.85) 0 3px, transparent 4px),
+    radial-gradient(circle at 76% 42%, rgba(255,255,255,0.75) 0 2.5px, transparent 3.5px),
+    linear-gradient(180deg, #1b3668 0%, #3c78c2 52%, #b9e2ff 69%, #e7f4ff 69%, #d8ecff 100%);
+}
+.student-buddy-stage.avatar-bg-sunny {
+  background:
+    radial-gradient(circle at 82% 18%, #ffe15d 0 18px, rgba(255, 225, 93, 0) 21px),
+    radial-gradient(circle at 22% 24%, rgba(255,255,255,0.9) 0 14px, transparent 15px),
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,0.9) 0 18px, transparent 19px),
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,0.88) 0 13px, transparent 14px),
+    linear-gradient(180deg, #7ed5ff 0%, #d9f4ff 68%, #f5ce8d 68%, #ecc07a 100%);
+}
+.student-buddy-stage.avatar-bg-garden {
+  background:
+    radial-gradient(circle at 82% 18%, #ffe15d 0 16px, rgba(255, 225, 93, 0) 19px),
+    radial-gradient(circle at 20% 78%, #fff3a1 0 5px, transparent 6px),
+    radial-gradient(circle at 82% 82%, #ffb3c6 0 5px, transparent 6px),
+    radial-gradient(circle at 14% 86%, #ffffff 0 4px, transparent 5px),
+    linear-gradient(180deg, #8ae0ff 0%, #e4f9ff 66%, #77cf6b 66%, #57b552 100%);
+}
+.student-buddy-stage.avatar-bg-space {
+  background:
+    radial-gradient(circle at 80% 20%, #ff9f68 0 15px, rgba(255, 159, 104, 0) 17px),
+    radial-gradient(circle at 18% 18%, #fff8cd 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 35% 28%, #fff8cd 0 2px, transparent 3px),
+    radial-gradient(circle at 60% 14%, #fff8cd 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 86% 40%, #fff8cd 0 2px, transparent 3px),
+    linear-gradient(180deg, #16133d 0%, #3e2c7a 52%, #7c5cd6 69%, #322666 69%, #23194f 100%);
+}
+.student-buddy-stage.avatar-bg-ocean {
+  background:
+    radial-gradient(circle at 20% 24%, rgba(255,255,255,0.5) 0 7px, transparent 8px),
+    radial-gradient(circle at 26% 36%, rgba(255,255,255,0.45) 0 4.5px, transparent 5.5px),
+    radial-gradient(circle at 80% 22%, rgba(255,255,255,0.5) 0 8px, transparent 9px),
+    radial-gradient(circle at 74% 34%, rgba(255,255,255,0.4) 0 5px, transparent 6px),
+    linear-gradient(180deg, #138ec4 0%, #4ecde6 48%, #a8f2f0 69%, #f2d399 69%, #e6c17e 100%);
+}
+.student-buddy-stage.avatar-bg-classroom {
+  background:
+    linear-gradient(180deg, #245c43 0%, #245c43 100%) center 16% / 78% 42% no-repeat,
+    linear-gradient(180deg, #9c6631 0%, #9c6631 100%) center 14.5% / 82% 46% no-repeat,
+    linear-gradient(180deg, #fff3d4 0%, #fde2a8 69%, #d8a468 69%, #c58d50 100%);
+}
+
+.studio-stage-col.avatar-bg-winter { background: linear-gradient(180deg, #1b3668 0%, #3c78c2 58%, #9ccfff 100%) !important; }
+.studio-stage-col.avatar-bg-sunny { background: linear-gradient(180deg, #6dc9ff 0%, #bceaff 64%, #f5ce8d 100%) !important; }
+.studio-stage-col.avatar-bg-garden { background: linear-gradient(180deg, #7cdbff 0%, #d4f7ff 62%, #72cc66 100%) !important; }
+.studio-stage-col.avatar-bg-space { background: linear-gradient(180deg, #16133d 0%, #3e2c7a 58%, #7c5cd6 100%) !important; }
+.studio-stage-col.avatar-bg-ocean { background: linear-gradient(180deg, #138ec4 0%, #4ecde6 60%, #a8f2f0 100%) !important; }
+.studio-stage-col.avatar-bg-classroom { background: linear-gradient(180deg, #fff3d4 0%, #f7d999 62%, #d8a468 100%) !important; }
+.studio-stage-col .dressing-room-backdrop { opacity: 0.28; }
+
+.avatar-bg-picker-wrap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+}
+.avatar-bg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 252, 244, 0.88);
+  color: #2b3f63;
+  font: 800 11px/1 'Quicksand', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(20, 42, 82, 0.16);
+  transition: transform .12s ease, background .12s ease;
+}
+.avatar-bg-toggle:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+.avatar-bg-popover,
+.studio-backdrop-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: 176px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 2px solid #f4c977;
+  box-shadow: 0 10px 24px rgba(20, 42, 82, 0.22);
+}
+.studio-backdrop-popover {
+  top: 0;
+  right: auto;
+  left: calc(100% + 10px);
+}
+.avatar-bg-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: #fff9ec;
+  color: #1f3557;
+  font: 800 11px/1.1 'Quicksand', sans-serif;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.avatar-bg-option:hover {
+  border-color: #f0b956;
+  transform: translateY(-1px);
+}
+.avatar-bg-option.is-selected {
+  border-color: #e6951d;
+  background: #ffe9b3;
+  color: #7a3c00;
+}
+.avatar-bg-option i {
+  width: 34px;
+  height: 22px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.avatar-dock-emoji {
+  font-size: 18px;
+  line-height: 1;
+}

@@ -83,12 +83,12 @@ function hookConsoleError() {
   };
 }
 
-// Gắn ngữ cảnh cho mỗi request; khi phản hồi xong, nếu là lỗi 5xx hoặc có lỗi kỹ thuật bị ẩn thì ghi nhật ký.
+// Gắn ngữ cảnh cho mỗi request; khi phản hồi xong, chỉ ghi nhật ký cho lỗi phía server (5xx).
 function trackRequestErrors(req, res, next) {
   hookConsoleError();
   const store = { hidden: false, logs: [], message: '' };
   res.on('finish', () => {
-    if (res.statusCode < 500 && !store.hidden) return;
+    if (res.statusCode < 500) return;
     recordErrorLog({
       status: res.statusCode,
       method: req.method,

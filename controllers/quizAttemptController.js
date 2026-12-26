@@ -231,6 +231,32 @@ async function analyticsForTeacher(req, res) {
   }
 }
 
+async function sendRiskAlertEmailsForTeacher(req, res) {
+  try {
+    const { getMailConfig } = require('../services/emailNotification');
+    const { user, appPassword } = getMailConfig();
+    if (!user || !appPassword) {
+      return res.status(503).json({ error: 'Chưa cấu hình GMAIL_USER / GMAIL_APP_PASSWORD trên máy chủ để gửi email.' });
+    }
+    const { sendRiskAlertsForTeacher } = require('../services/riskNotification');
+    const alertId = req.body?.alertId ? String(req.body.alertId).trim() : null;
+    const result = await sendRiskAlertsForTeacher({
+      teacherId: req.user.id,
+      alertId
+    });
+    if (result.reason === 'alert_not_found') {
+      return res.status(404).json({ error: 'Không tìm thấy cảnh báo đang mở này.' });
+    }
+    if (result.reason === 'no_active_alerts') {
+      return res.status(400).json({ error: 'Hiện không có cảnh báo đang mở nào để gửi.' });
+    }
+    return res.json(result);
+  } catch (error) {
+    console.error('Could not send teacher risk alert emails:', error);
+    return res.status(500).json({ error: 'Không thể gửi email cảnh báo cho phụ huynh lúc này.' });
+  }
+}
+
 module.exports = {
   create,
   listMine,
@@ -238,5 +264,6 @@ module.exports = {
   listForTeacher,
   competencyProfileForTeacher,
   analyticsForTeacher,
+  sendRiskAlertEmailsForTeacher,
   teacherOnly
 };
